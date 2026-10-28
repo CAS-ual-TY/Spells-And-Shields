@@ -61,12 +61,28 @@ public class BinaryOperation
     }
     
     public final String name;
+    private boolean pure = true;
     private List<Entry<?, ?, ?>> map;
     
     public BinaryOperation(String name)
     {
         this.name = name;
         map = new LinkedList<>();
+    }
+    
+    /**
+     * Marks this operation as not always returning the same result for the same operands (eg. random), so the
+     * compiler never folds it into a constant.
+     */
+    public BinaryOperation impure()
+    {
+        pure = false;
+        return this;
+    }
+    
+    public boolean isPure()
+    {
+        return pure;
     }
     
     public <T, U, V> BinaryOperation register(CtxVarType<T> operant1, CtxVarType<U> operant2, CtxVarType<V> result, BiFunction<T, U, V> function)

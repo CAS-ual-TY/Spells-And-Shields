@@ -34,7 +34,7 @@ public class UnaryOperation
     public static final UnaryOperation TO_RADIANS = new UnaryOperation("to_radians");
     public static final UnaryOperation TO_DEGREES = new UnaryOperation("to_degrees");
     public static final UnaryOperation UUID_FROM_STRING = new UnaryOperation("uuid_from_string");
-    public static final UnaryOperation NEXT_INT = new UnaryOperation("next_int");
+    public static final UnaryOperation NEXT_INT = new UnaryOperation("next_int").impure();
     public static final UnaryOperation TO_DOUBLE = new UnaryOperation("to_double");
     public static final UnaryOperation HEX_TO_VEC3 = new UnaryOperation("hex_to_vec3");
 
@@ -62,12 +62,28 @@ public class UnaryOperation
     }
     
     public final String name;
+    private boolean pure = true;
     private List<Entry<?, ?>> map;
     
     public UnaryOperation(String name)
     {
         this.name = name;
         map = new LinkedList<>();
+    }
+    
+    /**
+     * Marks this operation as not always returning the same result for the same operands (eg. random), so the
+     * compiler never folds it into a constant.
+     */
+    public UnaryOperation impure()
+    {
+        pure = false;
+        return this;
+    }
+    
+    public boolean isPure()
+    {
+        return pure;
     }
     
     public <T, U> UnaryOperation register(CtxVarType<T> operant, CtxVarType<U> result, Function<T, U> function)

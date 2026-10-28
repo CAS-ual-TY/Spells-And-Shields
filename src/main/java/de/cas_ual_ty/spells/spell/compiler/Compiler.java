@@ -17,6 +17,8 @@ import java.util.function.Supplier;
 public class Compiler
 {
     private static Map<String, Supplier<CtxVar<?>>> SUPPLIERS = new HashMap<>();
+    // suppliers that always return the same value, so they can be folded at compile time
+    private static Set<String> CONSTANT_SUPPLIERS = new HashSet<>();
     private static Map<String, UnaryOperation> UNARY_FUNCTIONS = new HashMap<>();
     private static Map<String, BinaryOperation> BINARY_FUNCTIONS = new HashMap<>();
     private static Map<String, TernaryOperation> TERNARY_FUNCTIONS = new HashMap<>();
@@ -25,10 +27,10 @@ public class Compiler
     
     public static <T> void registerSuppliers()
     {
-        registerSupplier("pi", CtxVarTypes.DOUBLE, () -> Math.PI);
+        registerConstant("pi", CtxVarTypes.DOUBLE, () -> Math.PI);
         
         double sqrt2 = Math.sqrt(2D);
-        registerSupplier("sqrt2", CtxVarTypes.DOUBLE, () -> sqrt2);
+        registerConstant("sqrt2", CtxVarTypes.DOUBLE, () -> sqrt2);
         
         registerSupplier("random_int", CtxVarTypes.INT, RANDOM::nextInt);
         registerSupplier("random_double", CtxVarTypes.DOUBLE, RANDOM::nextDouble);
@@ -40,6 +42,16 @@ public class Compiler
     public static <T> void registerSupplier(String name, Supplier<CtxVarType<T>> type, Supplier<T> value)
     {
         SUPPLIERS.put(name, () -> new CtxVar<>(type.get(), value.get()));
+    }
+    
+    /**
+     * Like {@link #registerSupplier}, but the value never changes (eg. {@code pi}), so it is folded at compile time.
+     * Random or config-backed values must use {@link #registerSupplier} instead.
+     */
+    public static <T> void registerConstant(String name, Supplier<CtxVarType<T>> type, Supplier<T> value)
+    {
+        registerSupplier(name, type, value);
+        CONSTANT_SUPPLIERS.add(name);
     }
     
     public static void registerUnaryFunction(String name, UnaryOperation op)
@@ -94,24 +106,96 @@ public class Compiler
             throw parser.makeException("Expected end of string.");
         }
         
+        if(part.isConstant())
+        {
+            // whole expression is constant: convert once, every evaluation returns the same result
+            Optional<T> value = part.getValue(null).map(v -> v.tryConvertTo(type));
+            return new ReferencedCtxVar<T>(type, input, (ctx) -> value);
+        }
+        
         return new ReferencedCtxVar<T>(type, input, (ctx) -> part.getValue(ctx).map(v -> v.tryConvertTo(type)));
     }
     
     private static Part makeUnaryFunc(UnaryOperation op, Part operant1)
     {
-        return new UnaryPart(op, operant1);
+        Part part = new UnaryPart(op, operant1);
+        return op.isPure() && operant1.isConstant() ? tryFold(part) : part;
     }
-
+    
     private static Part makeBinaryFunc(BinaryOperation op, Part operant1, Part operant2)
     {
-        return new BinaryPart(op, operant1, operant2);
+        Part part = new BinaryPart(op, operant1, operant2);
+        return op.isPure() && operant1.isConstant() && operant2.isConstant() ? tryFold(part) : part;
     }
-
+    
     private static Part makeTernaryFunc(TernaryOperation op, Part operant1, Part operant2, Part operant3)
     {
-        return new TernaryPart(op, operant1, operant2, operant3);
+        Part part = new TernaryPart(op, operant1, operant2, operant3);
+        return op.isPure() && operant1.isConstant() && operant2.isConstant() && operant3.isConstant() ? tryFold(part) : part;
     }
-
+    
+    /**
+     * Evaluates a part whose operands are all constant once at compile time. Stays dynamic if that fails (so the
+     * runtime behavior and debug logging stay exactly as before) or if the result is mutable (eg. a compound tag,
+     * which must not be shared between evaluations).
+     */
+    private static Part tryFold(Part part)
+    {
+        Optional<CtxVar<?>> value;
+        
+        try
+        {
+            value = part.getValue(null);
+        }
+        catch(RuntimeException e)
+        {
+            // eg. integer division by zero, or config not loaded yet (datagen) - leave it to runtime
+            return part;
+        }
+        
+        if(value.isPresent() && isFoldable(value.get()))
+        {
+            return new ConstantPart(value);
+        }
+        
+        return part;
+    }
+    
+    private static boolean isFoldable(CtxVar<?> value)
+    {
+        return value.getType() != CtxVarTypes.TAG.get();
+    }
+    
+    /**
+     * A part with a fixed value, eg. a literal or a folded subexpression - allocates nothing per evaluation.
+     */
+    private static final class ConstantPart implements Part
+    {
+        private final Optional<CtxVar<?>> value;
+        
+        private ConstantPart(Optional<CtxVar<?>> value)
+        {
+            this.value = value;
+        }
+        
+        private ConstantPart(CtxVar<?> value)
+        {
+            this(Optional.of(value));
+        }
+        
+        @Override
+        public Optional<CtxVar<?>> getValue(SpellContext ctx)
+        {
+            return value;
+        }
+        
+        @Override
+        public boolean isConstant()
+        {
+            return true;
+        }
+    }
+    
     /**
      * Caches the resolved {@link UnaryOperation.Entry} (keyed by operand type) so repeat evaluations of the same
      * compiled node - eg. every particle, every tick - skip {@link UnaryOperation#getEntry} entirely instead of
@@ -446,12 +530,12 @@ public class Compiler
             if(floatingPoint)
             {
                 double value = Double.parseDouble(s.substring(start, end));
-                return (ctx) -> Optional.of(new CtxVar<>(CtxVarTypes.DOUBLE.get(), value));
+                return new ConstantPart(new CtxVar<>(CtxVarTypes.DOUBLE.get(), value));
             }
             else
             {
                 int value = Integer.parseInt(s.substring(start, end));
-                return (ctx) -> Optional.of(new CtxVar<>(CtxVarTypes.INT.get(), value));
+                return new ConstantPart(new CtxVar<>(CtxVarTypes.INT.get(), value));
             }
         }
         
@@ -484,7 +568,7 @@ public class Compiler
             
             skipSpaces();
             
-            return (ctx) -> Optional.of(new CtxVar<>(CtxVarTypes.STRING.get(), s.toString()));
+            return new ConstantPart(new CtxVar<>(CtxVarTypes.STRING.get(), s.toString()));
         }
         
         private Part compileFactor()
@@ -557,7 +641,15 @@ public class Compiler
                         if(arguments.isEmpty())
                         {
                             Supplier<CtxVar<?>> supplier = SUPPLIERS.get(name);
-                            ref = (ctx) -> Optional.ofNullable(supplier).map(Supplier::get);
+                            
+                            if(supplier != null && CONSTANT_SUPPLIERS.contains(name))
+                            {
+                                ref = new ConstantPart(supplier.get());
+                            }
+                            else
+                            {
+                                ref = (ctx) -> Optional.ofNullable(supplier).map(Supplier::get);
+                            }
                         }
                         else if(arguments.size() == 1)
                         {
@@ -854,6 +946,12 @@ public class Compiler
     private interface Part
     {
         Optional<CtxVar<?>> getValue(SpellContext ctx);
+        
+        /** {@code true} if this part always yields the same value and never reads {@code ctx}. */
+        default boolean isConstant()
+        {
+            return false;
+        }
     }
     
     private static class InlineCompilationException extends RuntimeException

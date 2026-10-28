@@ -40,12 +40,28 @@ public class TernaryOperation
     }
     
     public final String name;
+    private boolean pure = true;
     private List<Entry<?, ?, ?, ?>> map;
     
     public TernaryOperation(String name)
     {
         this.name = name;
         map = new LinkedList<>();
+    }
+    
+    /**
+     * Marks this operation as not always returning the same result for the same operands (eg. random), so the
+     * compiler never folds it into a constant.
+     */
+    public TernaryOperation impure()
+    {
+        pure = false;
+        return this;
+    }
+    
+    public boolean isPure()
+    {
+        return pure;
     }
     
     public <T, U, V, W> TernaryOperation register(CtxVarType<T> operant1, CtxVarType<U> operant2, CtxVarType<V> operant3, CtxVarType<W> result, TriFunction<T, U, V, W> function)
