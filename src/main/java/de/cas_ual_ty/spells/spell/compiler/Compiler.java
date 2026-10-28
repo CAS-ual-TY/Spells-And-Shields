@@ -153,7 +153,7 @@ public class Compiler
             return part;
         }
         
-        if(value.isPresent() && isFoldable(value.get()))
+        if(value.isPresent() && !isMutable(value.get()))
         {
             return new ConstantPart(value);
         }
@@ -161,9 +161,21 @@ public class Compiler
         return part;
     }
     
-    private static boolean isFoldable(CtxVar<?> value)
+    /**
+     * Mutable values (compound tags) can change their contents without being replaced, so they are never folded or
+     * memoized - every evaluation must compute them fresh.
+     */
+    private static boolean isMutable(CtxVar<?> value)
     {
-        return value.getType() != CtxVarTypes.TAG.get();
+        return value.getType() == CtxVarTypes.TAG.get();
+    }
+    
+    /**
+     * Last operand values (by reference) and the result computed from them. Immutable and replaced as a whole, so a
+     * reader on another thread can never see operands and result from two different evaluations.
+     */
+    private record Memo(Object operant1, Object operant2, Object operant3, Optional<CtxVar<?>> result)
+    {
     }
     
     /**
@@ -200,6 +212,9 @@ public class Compiler
      * Caches the resolved {@link UnaryOperation.Entry} (keyed by operand type) so repeat evaluations of the same
      * compiled node - eg. every particle, every tick - skip {@link UnaryOperation#getEntry} entirely instead of
      * re-scanning its whole overload list every single call.
+     * <p>
+     * Also memoizes the last result of a pure operation: if the operand values are the very same objects as last
+     * time (eg. a variable that was not set again since), the previous result is returned without recomputing.
      */
     private static final class UnaryPart implements Part
     {
@@ -208,6 +223,7 @@ public class Compiler
 
         private CtxVarType<?> cachedType;
         private UnaryOperation.Entry<?, ?> cachedEntry;
+        private Memo memo;
 
         private UnaryPart(UnaryOperation op, Part operant1)
         {
@@ -224,6 +240,13 @@ public class Compiler
             if(optional1.isPresent())
             {
                 CtxVar<?> op1 = optional1.get();
+                Memo memo = this.memo;
+
+                if(memo != null && memo.operant1() == op1.getValue())
+                {
+                    return memo.result();
+                }
+
                 CtxVarType<?> type1 = op1.getType();
 
                 if(cachedEntry == null || cachedType != type1)
@@ -253,7 +276,14 @@ public class Compiler
                 }
             }
 
-            return Optional.ofNullable(newVar);
+            Optional<CtxVar<?>> result = Optional.ofNullable(newVar);
+
+            if(newVar != null && op.isPure() && !isMutable(optional1.get()) && !isMutable(newVar))
+            {
+                this.memo = new Memo(optional1.get().getValue(), null, null, result);
+            }
+
+            return result;
         }
     }
 
@@ -270,6 +300,7 @@ public class Compiler
         private CtxVarType<?> cachedType2;
         private BinaryOperation.Entry<?, ?, ?> cachedEntry;
         private boolean cachedReversed;
+        private Memo memo;
 
         private BinaryPart(BinaryOperation op, Part operant1, Part operant2)
         {
@@ -289,6 +320,13 @@ public class Compiler
             {
                 CtxVar<?> op1 = optional1.get();
                 CtxVar<?> op2 = optional2.get();
+                Memo memo = this.memo;
+
+                if(memo != null && memo.operant1() == op1.getValue() && memo.operant2() == op2.getValue())
+                {
+                    return memo.result();
+                }
+
                 CtxVarType<?> type1 = op1.getType();
                 CtxVarType<?> type2 = op2.getType();
 
@@ -335,7 +373,14 @@ public class Compiler
                 }
             }
 
-            return Optional.ofNullable(newVar);
+            Optional<CtxVar<?>> result = Optional.ofNullable(newVar);
+
+            if(newVar != null && op.isPure() && !isMutable(optional1.get()) && !isMutable(optional2.get()) && !isMutable(newVar))
+            {
+                this.memo = new Memo(optional1.get().getValue(), optional2.get().getValue(), null, result);
+            }
+
+            return result;
         }
     }
 
@@ -353,6 +398,7 @@ public class Compiler
         private CtxVarType<?> cachedType2;
         private CtxVarType<?> cachedType3;
         private TernaryOperation.Entry<?, ?, ?, ?> cachedEntry;
+        private Memo memo;
 
         private TernaryPart(TernaryOperation op, Part operant1, Part operant2, Part operant3)
         {
@@ -375,6 +421,13 @@ public class Compiler
                 CtxVar<?> op1 = optional1.get();
                 CtxVar<?> op2 = optional2.get();
                 CtxVar<?> op3 = optional3.get();
+                Memo memo = this.memo;
+
+                if(memo != null && memo.operant1() == op1.getValue() && memo.operant2() == op2.getValue() && memo.operant3() == op3.getValue())
+                {
+                    return memo.result();
+                }
+
                 CtxVarType<?> type1 = op1.getType();
                 CtxVarType<?> type2 = op2.getType();
                 CtxVarType<?> type3 = op3.getType();
@@ -416,10 +469,17 @@ public class Compiler
                 }
             }
 
-            return Optional.ofNullable(newVar);
+            Optional<CtxVar<?>> result = Optional.ofNullable(newVar);
+
+            if(newVar != null && op.isPure() && !isMutable(optional1.get()) && !isMutable(optional2.get()) && !isMutable(optional3.get()) && !isMutable(newVar))
+            {
+                this.memo = new Memo(optional1.get().getValue(), optional2.get().getValue(), optional3.get().getValue(), result);
+            }
+
+            return result;
         }
     }
-    
+
     /**
      * Cursor state for one {@link Compiler#compile(String, CtxVarType)} call - one instance per compile, so concurrent
      * compiles (eg. server registry load vs. client particle formulas in singleplayer) can't trample each other.
