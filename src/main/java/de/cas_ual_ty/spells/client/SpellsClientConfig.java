@@ -21,6 +21,10 @@ public class SpellsClientConfig
     public static final ModConfigSpec.IntValue SPELL_SLOTS_POSITION_CREATIVE_SPACING;
     public static final ModConfigSpec.BooleanValue SHOW_IDS;
     
+    public static final ModConfigSpec.IntValue MAX_PARTICLES_PER_EFFECT;
+    public static final ModConfigSpec.IntValue MAX_PARTICLES;
+    public static final ModConfigSpec.IntValue PARTICLE_CULL_DISTANCE;
+    
     static
     {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -74,6 +78,18 @@ public class SpellsClientConfig
                 .defineInRange("spacing", 1, 0, 10);
         builder.pop();
         
+        builder.pop();
+        
+        builder.comment("Limits for the custom particle effects of spells, to keep many or very large effects from slowing the game down.").push("particles");
+        MAX_PARTICLES_PER_EFFECT = builder
+                .comment("The maximum amount of particles a single effect can have at once. New particles beyond this are not spawned. Set to 0 for no limit.")
+                .defineInRange("maxParticlesPerEffect", 2000, 0, 100000);
+        MAX_PARTICLES = builder
+                .comment("The maximum amount of particles of all effects combined. New particles beyond this are not spawned. Set to 0 for no limit.")
+                .defineInRange("maxParticles", 10000, 0, 1000000);
+        PARTICLE_CULL_DISTANCE = builder
+                .comment("Effects further away than this distance (in blocks) are neither updated nor drawn. Set to 0 for no limit.")
+                .defineInRange("cullDistance", 160, 0, 1024);
         builder.pop();
         
         builder.comment("Settings relevant for data pack creators.").push("technical");

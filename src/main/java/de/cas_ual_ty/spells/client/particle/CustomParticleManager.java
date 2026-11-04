@@ -1,6 +1,8 @@
 package de.cas_ual_ty.spells.client.particle;
 
 import de.cas_ual_ty.spells.SpellsAndShields;
+import de.cas_ual_ty.spells.client.SpellsClientConfig;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -20,6 +22,10 @@ public class CustomParticleManager
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event)
     {
+        int cullDistance = SpellsClientConfig.PARTICLE_CULL_DISTANCE.get();
+        double cullDistanceSqr = (double) cullDistance * cullDistance;
+        Vec3 cameraPos = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+
         Iterator<CustomParticleEmitterInstance> iterator = CustomParticleRenderer.ACTIVE.iterator();
 
         while(iterator.hasNext())
@@ -33,6 +39,17 @@ public class CustomParticleManager
             }
 
             emitter.age++;
+
+            // emitters without an entity have no meaningful source position, so they are never culled
+            emitter.culled = cullDistance > 0 && emitter.attachedTo != null && emitter.attachedTo.position().distanceToSqr(cameraPos) > cullDistanceSqr;
+
+            if(emitter.culled)
+            {
+                // still age everything so effects expire on time, but skip all formulas and new batches
+                ageParticles(emitter);
+                continue;
+            }
+
             emitter.context.setFrameVars(
                     emitter.attachedTo != null ? emitter.attachedTo.getDeltaMovement() : Vec3.ZERO,
                     emitter.attachedTo != null ? emitter.attachedTo.getViewYRot(1.0F) : 0.0F,
@@ -90,5 +107,46 @@ public class CustomParticleManager
                 emitter.spawnBatch();
             }
         }
+    }
+
+    /**
+     * Ages and removes expired particles only, without evaluating any formula - used for culled emitters.
+     */
+    private static void ageParticles(CustomParticleEmitterInstance emitter)
+    {
+        List<CustomParticleInstance> particles = emitter.particles;
+        int size = particles.size();
+        int kept = 0;
+
+        for(int i = 0; i < size; i++)
+        {
+            CustomParticleInstance particle = particles.get(i);
+            particle.age++;
+
+            if(particle.maxAge < 0 || particle.age < particle.maxAge)
+            {
+                particles.set(kept++, particle);
+            }
+        }
+
+        if(kept < size)
+        {
+            particles.subList(kept, size).clear();
+        }
+    }
+
+    /**
+     * The amount of particles of all active emitters combined, for the global particle limit.
+     */
+    public static int countParticles()
+    {
+        int count = 0;
+
+        for(CustomParticleEmitterInstance emitter : CustomParticleRenderer.ACTIVE)
+        {
+            count += emitter.particles.size();
+        }
+
+        return count;
     }
 }

@@ -77,7 +77,10 @@ public class CustomParticleRenderer
 
         for(CustomParticleEmitterInstance emitter : ACTIVE)
         {
-            renderEmitter(buffer, emitter, corners, cameraPos, partialTick);
+            if(!emitter.culled)
+            {
+                renderEmitter(buffer, emitter, corners, cameraPos, partialTick);
+            }
         }
 
         bufferSource.endBatch(RENDER_TYPE);

@@ -1,5 +1,6 @@
 package de.cas_ual_ty.spells.client.particle;
 
+import de.cas_ual_ty.spells.client.SpellsClientConfig;
 import de.cas_ual_ty.spells.spell.variable.CtxVar;
 import de.cas_ual_ty.spells.spell.variable.ReferencedCtxVar;
 import net.minecraft.world.entity.Entity;
@@ -49,6 +50,8 @@ public class CustomParticleEmitterInstance
     public int age;
     /** Ever-growing across batches, unlike the particle's own {@code index} which resets per batch. */
     public int nextIndex;
+    /** Set each tick by {@link CustomParticleManager}: too far away to be updated or drawn (see client config). */
+    public boolean culled;
 
     public CustomParticleEmitterInstance(Level level, @Nullable Entity attachedTo, CustomParticleAttachMode positionAttachMode, CustomParticleAttachMode rotationAttachMode, List<CustomParticleInstance> particles, int count, int totalLifetime, int period, int delay, Vec3 spawnPosition)
     {
@@ -71,7 +74,21 @@ public class CustomParticleEmitterInstance
     {
         Vec3 batchPosition = attachedTo != null ? attachedTo.position() : spawnPosition;
 
-        for(int index = 0; index < count; index++)
+        int spawnCount = count;
+        int maxPerEffect = SpellsClientConfig.MAX_PARTICLES_PER_EFFECT.get();
+        int maxTotal = SpellsClientConfig.MAX_PARTICLES.get();
+
+        if(maxPerEffect > 0)
+        {
+            spawnCount = Math.min(spawnCount, maxPerEffect - particles.size());
+        }
+
+        if(maxTotal > 0)
+        {
+            spawnCount = Math.min(spawnCount, maxTotal - CustomParticleManager.countParticles());
+        }
+
+        for(int index = 0; index < spawnCount; index++)
         {
             int totalIndex = nextIndex++;
 
