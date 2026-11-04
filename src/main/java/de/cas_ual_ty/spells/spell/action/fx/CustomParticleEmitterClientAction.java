@@ -17,6 +17,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -174,7 +175,7 @@ public class CustomParticleEmitterClientAction implements IClientAction
         float spawnYaw = attachedTo != null ? attachedTo.getViewYRot(1.0F) : 0.0F;
         float spawnPitch = attachedTo != null ? attachedTo.getViewXRot(1.0F) : 0.0F;
 
-        List<CustomParticleInstance> particles = new LinkedList<>();
+        List<CustomParticleInstance> particles = new ArrayList<>();
         CustomParticleEmitterInstance emitter = new CustomParticleEmitterInstance(clientLevel, attachedTo, positionAttachMode, rotationAttachMode, particles, count, totalLifetime, period, delay, spawnPosition);
 
         emitter.context.setFrameVars(

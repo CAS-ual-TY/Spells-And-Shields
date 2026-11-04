@@ -43,7 +43,11 @@ public class CustomParticleRenderer
                     .setWriteMaskState(RenderStateShard.COLOR_DEPTH_WRITE)
                     .createCompositeState(false)
     );
-
+    
+    private static final float PARTICLE_SIZE = 0.1F;
+    // billboard quad corners (x, y), as unit offsets scaled by PARTICLE_SIZE
+    private static final float[] CORNERS = {1.0F, -1.0F, 1.0F, 1.0F, -1.0F, 1.0F, -1.0F, -1.0F};
+    
     @SubscribeEvent
     public static void onRenderLevelStage(RenderLevelStageEvent event)
     {
@@ -55,88 +59,105 @@ public class CustomParticleRenderer
         Camera camera = event.getCamera();
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         Vec3 cameraPos = camera.getPosition();
+
+        // the 4 billboard corner offsets are the same for every particle this frame - rotate + scale them once
+        float[] corners = new float[12];
         Quaternionf billboard = camera.rotation();
+        Vector3f corner = new Vector3f();
+        for(int i = 0; i < 4; i++)
+        {
+            corner.set(CORNERS[i * 2], CORNERS[i * 2 + 1], 0.0F).rotate(billboard).mul(PARTICLE_SIZE);
+            corners[i * 3] = corner.x();
+            corners[i * 3 + 1] = corner.y();
+            corners[i * 3 + 2] = corner.z();
+        }
 
         MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
         VertexConsumer buffer = bufferSource.getBuffer(RENDER_TYPE);
 
         for(CustomParticleEmitterInstance emitter : ACTIVE)
         {
-            for(CustomParticleInstance particle : emitter.particles)
-            {
-                renderParticle(buffer, emitter, particle, billboard, cameraPos, partialTick);
-            }
+            renderEmitter(buffer, emitter, corners, cameraPos, partialTick);
         }
 
         bufferSource.endBatch(RENDER_TYPE);
     }
 
-    private static void renderParticle(VertexConsumer buffer, CustomParticleEmitterInstance emitter, CustomParticleInstance particle, Quaternionf billboard, Vec3 cameraPos, float partialTick)
-    {
-        Vec3 worldPos = resolveWorldPosition(emitter, particle, partialTick);
-
-        float x = (float) (worldPos.x() - cameraPos.x());
-        float y = (float) (worldPos.y() - cameraPos.y());
-        float z = (float) (worldPos.z() - cameraPos.z());
-
-        float size = 0.1F;
-        float r = (float) particle.red;
-        float g = (float) particle.green;
-        float b = (float) particle.blue;
-        float a = (float) particle.alpha;
-
-        addVertex(buffer, billboard, x, y, z, 1.0F, -1.0F, size, r, g, b, a);
-        addVertex(buffer, billboard, x, y, z, 1.0F, 1.0F, size, r, g, b, a);
-        addVertex(buffer, billboard, x, y, z, -1.0F, 1.0F, size, r, g, b, a);
-        addVertex(buffer, billboard, x, y, z, -1.0F, -1.0F, size, r, g, b, a);
-    }
-
     /**
      * Position ABSOLUTE anchors to the particle's own spawnPosition; RELATIVE anchors to the entity's live
      * position. Rotation RELATIVE always uses the entity's full current yaw/pitch (never frozen at spawn),
-     * composed pitch-then-yaw like vanilla's {@code Player#getRopeHoldPosition}.
+     * composed pitch-then-yaw like vanilla's {@code Player#getRopeHoldPosition}. Anchor and rotation are resolved
+     * once per emitter, since they are the same for all of its particles.
      */
-    private static Vec3 resolveWorldPosition(CustomParticleEmitterInstance emitter, CustomParticleInstance particle, float partialTick)
+    private static void renderEmitter(VertexConsumer buffer, CustomParticleEmitterInstance emitter, float[] corners, Vec3 cameraPos, float partialTick)
     {
-        Vec3 localOffset = new Vec3(
-                Mth.lerp(partialTick, particle.prevPosition.x(), particle.position.x()),
-                Mth.lerp(partialTick, particle.prevPosition.y(), particle.position.y()),
-                Mth.lerp(partialTick, particle.prevPosition.z(), particle.position.z())
-        );
-
-        Vec3 anchor = particle.spawnPosition;
-        float yawAngle = 0.0F;
-        float pitchAngle = 0.0F;
+        Vec3 relativeAnchor = null;
+        boolean rotate = false;
+        float pitchCos = 1.0F;
+        float pitchSin = 0.0F;
+        float yawCos = 1.0F;
+        float yawSin = 0.0F;
 
         if(emitter.needsAttachedEntity())
         {
             Entity attachedTo = emitter.attachedTo;
-            float entityYaw = attachedTo.getViewYRot(partialTick);
-            float entityPitch = attachedTo.getViewXRot(partialTick);
 
             if(emitter.positionAttachMode == CustomParticleAttachMode.RELATIVE)
             {
-                anchor = attachedTo.getPosition(partialTick);
+                relativeAnchor = attachedTo.getPosition(partialTick);
             }
 
             if(emitter.rotationAttachMode == CustomParticleAttachMode.RELATIVE)
             {
-                yawAngle = entityYaw;
-                pitchAngle = entityPitch;
+                float yaw = attachedTo.getViewYRot(partialTick);
+                float pitch = attachedTo.getViewXRot(partialTick);
+
+                if(pitch != 0.0F || yaw != 0.0F)
+                {
+                    // same as Vec3#xRot(-pitch) followed by Vec3#yRot(-yaw)
+                    float pitchRad = (float) -Math.toRadians(pitch);
+                    float yawRad = (float) -Math.toRadians(yaw);
+                    pitchCos = Mth.cos(pitchRad);
+                    pitchSin = Mth.sin(pitchRad);
+                    yawCos = Mth.cos(yawRad);
+                    yawSin = Mth.sin(yawRad);
+                    rotate = true;
+                }
             }
         }
 
-        if(pitchAngle != 0.0F || yawAngle != 0.0F)
+        for(CustomParticleInstance particle : emitter.particles)
         {
-            localOffset = localOffset.xRot((float) -Math.toRadians(pitchAngle)).yRot((float) -Math.toRadians(yawAngle));
+            double localX = Mth.lerp(partialTick, particle.prevPosition.x(), particle.position.x());
+            double localY = Mth.lerp(partialTick, particle.prevPosition.y(), particle.position.y());
+            double localZ = Mth.lerp(partialTick, particle.prevPosition.z(), particle.position.z());
+
+            if(rotate)
+            {
+                double y1 = localY * pitchCos + localZ * pitchSin;
+                double z1 = localZ * pitchCos - localY * pitchSin;
+                double x2 = localX * yawCos + z1 * yawSin;
+                double z2 = z1 * yawCos - localX * yawSin;
+                localX = x2;
+                localY = y1;
+                localZ = z2;
+            }
+
+            Vec3 anchor = relativeAnchor != null ? relativeAnchor : particle.spawnPosition;
+
+            float x = (float) (anchor.x() + localX - cameraPos.x());
+            float y = (float) (anchor.y() + localY - cameraPos.y());
+            float z = (float) (anchor.z() + localZ - cameraPos.z());
+
+            float r = (float) particle.red;
+            float g = (float) particle.green;
+            float b = (float) particle.blue;
+            float a = (float) particle.alpha;
+
+            for(int i = 0; i < 4; i++)
+            {
+                buffer.addVertex(x + corners[i * 3], y + corners[i * 3 + 1], z + corners[i * 3 + 2]).setColor(r, g, b, a);
+            }
         }
-
-        return anchor.add(localOffset);
-    }
-
-    private static void addVertex(VertexConsumer buffer, Quaternionf billboard, float x, float y, float z, float xOffset, float yOffset, float size, float r, float g, float b, float a)
-    {
-        Vector3f vertex = new Vector3f(xOffset, yOffset, 0.0F).rotate(billboard).mul(size).add(x, y, z);
-        buffer.addVertex(vertex.x(), vertex.y(), vertex.z()).setColor(r, g, b, a);
     }
 }

@@ -8,6 +8,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 import java.util.Iterator;
+import java.util.List;
 
 /**
  * Advances every active {@link CustomParticleEmitterInstance} once per client tick - evaluates DSL expressions,
@@ -38,11 +39,14 @@ public class CustomParticleManager
                     emitter.attachedTo != null ? emitter.attachedTo.getViewXRot(1.0F) : 0.0F
             );
 
-            Iterator<CustomParticleInstance> particleIterator = emitter.particles.iterator();
+            // in-place compaction: surviving particles are moved down to "kept", the expired tail is cut off once
+            List<CustomParticleInstance> particles = emitter.particles;
+            int size = particles.size();
+            int kept = 0;
 
-            while(particleIterator.hasNext())
+            for(int i = 0; i < size; i++)
             {
-                CustomParticleInstance particle = particleIterator.next();
+                CustomParticleInstance particle = particles.get(i);
                 particle.prevPosition = particle.position;
                 emitter.context.beginParticle(particle);
 
@@ -66,10 +70,15 @@ public class CustomParticleManager
 
                 particle.age++;
 
-                if(particle.maxAge >= 0 && particle.age >= particle.maxAge)
+                if(particle.maxAge < 0 || particle.age < particle.maxAge)
                 {
-                    particleIterator.remove();
+                    particles.set(kept++, particle);
                 }
+            }
+
+            if(kept < size)
+            {
+                particles.subList(kept, size).clear();
             }
 
             if(emitter.delay > 0 && emitter.age == emitter.delay)
