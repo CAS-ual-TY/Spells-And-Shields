@@ -40,20 +40,7 @@
     {
       "type": "spells_and_shields:call_function",
       "activation": "active",
-      "function": "spells_and_shields:has_mana_cost"
-    },
-    {
-      "type": "spells_and_shields:boolean_activation",
-      "a/to_activate": "success",
-      "activation": "active",
-      "d/boolean/activate_if_true": true,
-      "d/boolean/deactivate_if_false": false,
-      "d/boolean/input": "<< !item_costs() >>"
-    },
-    {
-      "type": "spells_and_shields:call_function",
-      "activation": "active",
-      "function": "spells_and_shields:has_item_cost",
+      "function": "spells_and_shields:has_costs",
       "parameters": [
         {
           "type": "spells_and_shields:string",
@@ -73,27 +60,17 @@
       ]
     },
     {
-      "type": "spells_and_shields:call_function",
-      "activation": "active",
-      "function": "spells_and_shields:burn_mana_cost"
-    },
-    {
       "type": "spells_and_shields:activate",
       "a/to_activate": "success",
       "activation": "active"
     },
     {
-      "type": "spells_and_shields:boolean_activation",
-      "a/to_activate": "consume",
-      "activation": "success",
-      "d/boolean/activate_if_true": true,
-      "d/boolean/deactivate_if_false": false,
-      "d/boolean/input": "<< item_costs() >>"
-    },
-    {
       "type": "spells_and_shields:call_function",
-      "activation": "consume",
-      "function": "spells_and_shields:consume_item_cost",
+      "activation": "success",
+      "activations": {
+        "success": "_active"
+      },
+      "function": "spells_and_shields:pay_costs",
       "parameters": [
         {
           "type": "spells_and_shields:string",
@@ -135,12 +112,88 @@
     {
       "type": "spells_and_shields:spawn_particles",
       "activation": "success",
-      "d/double/spread": 0.25,
+      "d/double/spread": 0.3,
       "d/int/count": 1,
       "particle": {
-        "type": "minecraft:poof"
+        "type": "minecraft:happy_villager"
       },
       "ts/targets": "blocks"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "success",
+      "activations": {
+        "success": "_active"
+      },
+      "function": "spells_and_shields:fx_shockwave",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "3DBA2E",
+          "var/name": "fx_color_from"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "B8F060",
+          "var/name": "fx_color_to"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 32,
+          "var/name": "fx_count"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 16,
+          "var/name": "fx_lifetime"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.3,
+          "var/name": "fx_speed"
+        }
+      ],
+      "targets": {
+        "owner": "_target"
+      }
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "success",
+      "activations": {
+        "success": "_active"
+      },
+      "function": "spells_and_shields:fx_aura",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "3DBA2E",
+          "var/name": "fx_color_from"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "B8F060",
+          "var/name": "fx_color_to"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 16,
+          "var/name": "fx_count"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 20,
+          "var/name": "fx_lifetime"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.6,
+          "var/name": "fx_radius"
+        }
+      ],
+      "targets": {
+        "owner": "_target"
+      }
     },
     {
       "type": "spells_and_shields:play_sound",

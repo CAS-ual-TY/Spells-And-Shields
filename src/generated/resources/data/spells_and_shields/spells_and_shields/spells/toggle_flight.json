@@ -95,112 +95,96 @@
     },
     {
       "type": "spells_and_shields:copy_targets",
-      "activation": "renew",
+      "activation": "apply",
       "td/destination": "player",
       "ts/source": "holder"
     },
     {
-      "type": "spells_and_shields:activate",
-      "a/to_activate": "remove",
-      "activation": "renew"
-    },
-    {
-      "type": "spells_and_shields:try_burn_mana",
-      "activation": "renew",
-      "d/double/amount": "<< (mana_cost * duration) / 100 >>",
-      "t/target": "player"
-    },
-    {
-      "type": "spells_and_shields:deactivate",
-      "a/to_deactivate": "remove",
-      "activation": "renew"
-    },
-    {
-      "type": "spells_and_shields:put_string",
+      "type": "spells_and_shields:call_function",
       "activation": "active",
-      "d/string/source": "<< uuid_from_string('toggle' + 'creative_flight' + spell_slot) >>",
-      "var/result": "uuid"
+      "activations": {
+        "active": "_active",
+        "apply": "_apply",
+        "remove": "_remove"
+      },
+      "function": "spells_and_shields:toggle",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "togglecreative_flight",
+          "var/name": "_key"
+        },
+        {
+          "type": "spells_and_shields:boolean",
+          "value": true,
+          "var/name": "_can_apply"
+        }
+      ],
+      "targets": {
+        "player": "_owner"
+      }
     },
     {
-      "type": "spells_and_shields:put_string",
+      "type": "spells_and_shields:call_function",
       "activation": "on_unequip",
-      "d/string/source": "<< uuid_from_string('toggle' + 'creative_flight' + spell_slot) >>",
-      "var/result": "uuid"
+      "activations": {
+        "apply": "_apply",
+        "on_unequip": "_active",
+        "remove": "_remove"
+      },
+      "function": "spells_and_shields:toggle",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "togglecreative_flight",
+          "var/name": "_key"
+        },
+        {
+          "type": "spells_and_shields:boolean",
+          "value": false,
+          "var/name": "_can_apply"
+        }
+      ],
+      "targets": {
+        "player": "_owner"
+      }
     },
     {
-      "type": "spells_and_shields:put_string",
+      "type": "spells_and_shields:call_function",
       "activation": "living_damage_post_victim",
-      "d/string/source": "<< uuid_from_string('toggle' + 'creative_flight' + spell_slot) >>",
-      "var/result": "uuid"
+      "activations": {
+        "apply": "_apply",
+        "living_damage_post_victim": "_active",
+        "remove": "_remove"
+      },
+      "function": "spells_and_shields:toggle",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "togglecreative_flight",
+          "var/name": "_key"
+        },
+        {
+          "type": "spells_and_shields:boolean",
+          "value": false,
+          "var/name": "_can_apply"
+        }
+      ],
+      "targets": {
+        "player": "_owner"
+      }
     },
     {
       "type": "spells_and_shields:put_string",
-      "activation": "active",
+      "activation": "remove",
       "d/string/source": "<< 'spells_and_shields:creative_flight_' + spell_slot>>",
       "var/result": "attribute_mod"
-    },
-    {
-      "type": "spells_and_shields:put_string",
-      "activation": "on_unequip",
-      "d/string/source": "<< 'spells_and_shields:creative_flight_' + spell_slot>>",
-      "var/result": "attribute_mod"
-    },
-    {
-      "type": "spells_and_shields:put_string",
-      "activation": "living_damage_post_victim",
-      "d/string/source": "<< 'spells_and_shields:creative_flight_' + spell_slot>>",
-      "var/result": "attribute_mod"
-    },
-    {
-      "type": "spells_and_shields:activate",
-      "a/to_activate": "apply",
-      "activation": "active"
-    },
-    {
-      "type": "spells_and_shields:activate",
-      "a/to_activate": "remove",
-      "activation": "active"
-    },
-    {
-      "type": "spells_and_shields:activate",
-      "a/to_activate": "remove",
-      "activation": "on_unequip"
-    },
-    {
-      "type": "spells_and_shields:activate",
-      "a/to_activate": "remove",
-      "activation": "living_damage_post_victim"
-    },
-    {
-      "type": "spells_and_shields:set_cooldown",
-      "activation": "living_damage_post_victim",
-      "d/int/duration": "<<cooldown>>",
-      "d/int/slot": "<<spell_slot>>",
-      "t/target": "player"
     },
     {
       "type": "spells_and_shields:remove_attribute_modifier",
       "activation": "remove",
       "d/string/attribute": "<<attribute>>",
       "d/string/id": "<<attribute_mod>>",
-      "ts/targets": "player"
-    },
-    {
-      "type": "spells_and_shields:check_has_delayed_spell",
-      "activation": "remove",
-      "d/string/uuid": "<<uuid>>",
-      "t/target": "player"
-    },
-    {
-      "type": "spells_and_shields:deactivate",
-      "a/to_deactivate": "apply",
-      "activation": "remove"
-    },
-    {
-      "type": "spells_and_shields:remove_delayed_spell",
-      "activation": "remove",
-      "d/boolean/force_activate": false,
-      "d/string/uuid": "<<uuid>>",
       "ts/targets": "player"
     },
     {
@@ -212,19 +196,61 @@
       "ts/targets": "player"
     },
     {
-      "type": "spells_and_shields:try_burn_mana",
+      "type": "spells_and_shields:put_string",
       "activation": "apply",
-      "d/double/amount": "<< (mana_cost * duration) / 100 >>",
-      "t/target": "player"
+      "d/string/source": "<< 'spells_and_shields:creative_flight_' + spell_slot>>",
+      "var/result": "attribute_mod"
     },
     {
       "type": "spells_and_shields:activate",
-      "a/to_activate": "renew",
+      "a/to_activate": "mana_out",
       "activation": "apply"
     },
     {
-      "type": "spells_and_shields:add_attribute_modifier",
+      "type": "spells_and_shields:call_function",
       "activation": "apply",
+      "activations": {
+        "active": "_cast",
+        "apply": "_active",
+        "started": "_started"
+      },
+      "function": "spells_and_shields:renew",
+      "parameters": [
+        {
+          "type": "spells_and_shields:boolean",
+          "value": true,
+          "var/name": "_burn_mana"
+        }
+      ],
+      "targets": {
+        "player": "_owner"
+      },
+      "variables": {
+        "duration": "_interval"
+      }
+    },
+    {
+      "type": "spells_and_shields:deactivate",
+      "a/to_deactivate": "mana_out",
+      "activation": "apply"
+    },
+    {
+      "type": "spells_and_shields:remove_attribute_modifier",
+      "activation": "mana_out",
+      "d/string/attribute": "<<attribute>>",
+      "d/string/id": "<<attribute_mod>>",
+      "ts/targets": "player"
+    },
+    {
+      "type": "spells_and_shields:remove_attribute_modifier",
+      "activation": "started",
+      "d/string/attribute": "<<attribute>>",
+      "d/string/id": "<<attribute_mod>>",
+      "ts/targets": "player"
+    },
+    {
+      "type": "spells_and_shields:add_attribute_modifier",
+      "activation": "started",
       "d/double/amount": "<<value>>",
       "d/string/attribute": "<<attribute>>",
       "d/string/name": "<<attribute_mod>>",
@@ -232,24 +258,19 @@
       "ts/targets": "player"
     },
     {
-      "type": "spells_and_shields:add_delayed_spell",
-      "activation": "renew",
-      "ad/on_remove": "renew",
-      "captured_variables": [
-        "attribute",
-        "attribute_mod"
-      ],
-      "d/int/tick_time": "<<duration>>",
-      "d/string/uuid": "<<uuid>>",
-      "ts/targets": "player"
-    },
-    {
       "type": "spells_and_shields:play_sound",
-      "activation": "apply",
+      "activation": "started",
       "d/double/pitch": 1.0,
       "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:entity.generic.drink",
       "ts/targets": "player"
+    },
+    {
+      "type": "spells_and_shields:set_cooldown",
+      "activation": "living_damage_post_victim",
+      "d/int/duration": "<<cooldown>>",
+      "d/int/slot": "<<spell_slot>>",
+      "t/target": "player"
     }
   ]
 }

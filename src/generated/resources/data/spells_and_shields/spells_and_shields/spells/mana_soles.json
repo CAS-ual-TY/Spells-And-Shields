@@ -56,6 +56,44 @@
       "activation": "reduce",
       "d/double/source": "<< damage_amount - reduce_amount >>",
       "var/result": "damage_amount"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "reduce",
+      "activations": {
+        "reduce": "_active"
+      },
+      "function": "spells_and_shields:fx_shockwave",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "3FD0FF",
+          "var/name": "fx_color_from"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "B070FF",
+          "var/name": "fx_color_to"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 20,
+          "var/name": "fx_count"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 12,
+          "var/name": "fx_lifetime"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.2,
+          "var/name": "fx_speed"
+        }
+      ],
+      "targets": {
+        "owner": "_target"
+      }
     }
   ]
 }

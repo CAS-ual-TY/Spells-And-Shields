@@ -41,19 +41,15 @@
       "ts/source": "owner"
     },
     {
-      "type": "spells_and_shields:boolean_activation",
-      "a/to_activate": "no_pvp",
+      "type": "spells_and_shields:call_function",
       "activation": "active",
-      "d/boolean/activate_if_true": true,
-      "d/boolean/deactivate_if_false": false,
-      "d/boolean/input": "<< !pvp() >>"
-    },
-    {
-      "type": "spells_and_shields:filter_player_targets",
-      "activation": "no_pvp",
-      "d/boolean/move": true,
-      "td/destination": "",
-      "ts/source": "targets"
+      "activations": {
+        "active": "_active"
+      },
+      "function": "spells_and_shields:filter_pvp_targets",
+      "targets": {
+        "targets": "_targets"
+      }
     },
     {
       "type": "spells_and_shields:sourced_knockback",
@@ -71,14 +67,90 @@
       "ts/targets": "owner"
     },
     {
-      "type": "spells_and_shields:spawn_particles",
+      "type": "spells_and_shields:call_function",
       "activation": "active",
-      "d/double/spread": 0.5,
-      "d/int/count": 3,
-      "particle": {
-        "type": "minecraft:poof"
+      "activations": {
+        "active": "_active"
       },
-      "ts/targets": "targets"
+      "function": "spells_and_shields:fx_shockwave",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "C8D6DE",
+          "var/name": "fx_color_from"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "FFFFFF",
+          "var/name": "fx_color_to"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 36,
+          "var/name": "fx_count"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 14,
+          "var/name": "fx_lifetime"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.5,
+          "var/name": "fx_speed"
+        }
+      ],
+      "targets": {
+        "owner": "_target"
+      }
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "active",
+      "activations": {
+        "active": "_active"
+      },
+      "function": "spells_and_shields:fx_burst",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "C8D6DE",
+          "var/name": "fx_color_from"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "FFFFFF",
+          "var/name": "fx_color_to"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 8,
+          "var/name": "fx_count"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 10,
+          "var/name": "fx_lifetime"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.15,
+          "var/name": "fx_speed"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 1.0,
+          "var/name": "fx_y_offset"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.0,
+          "var/name": "fx_gravity"
+        }
+      ],
+      "targets": {
+        "targets": "_target"
+      }
     }
   ]
 }

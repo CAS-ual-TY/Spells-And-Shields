@@ -24,19 +24,15 @@
   ],
   "s7/spell_actions": [
     {
-      "type": "spells_and_shields:boolean_activation",
-      "a/to_activate": "no_pvp",
+      "type": "spells_and_shields:call_function",
       "activation": "living_damage_post_victim",
-      "d/boolean/activate_if_true": true,
-      "d/boolean/deactivate_if_false": false,
-      "d/boolean/input": "<< !pvp() >>"
-    },
-    {
-      "type": "spells_and_shields:filter_player_targets",
-      "activation": "no_pvp",
-      "d/boolean/move": true,
-      "td/destination": "",
-      "ts/source": "attacker"
+      "activations": {
+        "living_damage_post_victim": "_active"
+      },
+      "function": "spells_and_shields:filter_pvp_targets",
+      "targets": {
+        "attacker": "_targets"
+      }
     },
     {
       "type": "spells_and_shields:set_on_fire",
@@ -53,14 +49,100 @@
       "ts/targets": "attacker"
     },
     {
-      "type": "spells_and_shields:spawn_particles",
+      "type": "spells_and_shields:call_function",
       "activation": "living_damage_post_victim",
-      "d/double/spread": 0.5,
-      "d/int/count": 10,
-      "particle": {
-        "type": "minecraft:flame"
+      "activations": {
+        "living_damage_post_victim": "_active"
       },
-      "ts/targets": "attacker"
+      "function": "spells_and_shields:fx_burst",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "FF6A00",
+          "var/name": "fx_color_from"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "FFD23F",
+          "var/name": "fx_color_to"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 16,
+          "var/name": "fx_count"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 16,
+          "var/name": "fx_lifetime"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.15,
+          "var/name": "fx_speed"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 1.0,
+          "var/name": "fx_y_offset"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": -0.01,
+          "var/name": "fx_gravity"
+        }
+      ],
+      "targets": {
+        "attacker": "_target"
+      }
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "living_damage_post_victim",
+      "activations": {
+        "living_damage_post_victim": "_active"
+      },
+      "function": "spells_and_shields:fx_burst",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "FF6A00",
+          "var/name": "fx_color_from"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "FFD23F",
+          "var/name": "fx_color_to"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 10,
+          "var/name": "fx_count"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 12,
+          "var/name": "fx_lifetime"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.1,
+          "var/name": "fx_speed"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 1.0,
+          "var/name": "fx_y_offset"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": -0.01,
+          "var/name": "fx_gravity"
+        }
+      ],
+      "targets": {
+        "owner": "_target"
+      }
     }
   ]
 }

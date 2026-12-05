@@ -60,9 +60,10 @@
     {
       "type": "spells_and_shields:shoot",
       "activation": "shoot",
-      "ad/block_hit_activation": "on_block_hit",
+      "ad/block_hit_activation": "",
       "ad/entity_hit_activation": "on_entity_hit",
-      "ad/timeout_activation": "on_timeout",
+      "ad/hit_activation": "fx",
+      "ad/timeout_activation": "",
       "d/double/inaccuracy": 0.0,
       "d/double/velocity": "<<speed>>",
       "d/int/timeout": 200,
@@ -70,60 +71,42 @@
       "td/projectile": "projectile"
     },
     {
-      "type": "spells_and_shields:activate",
-      "a/to_activate": "animation",
-      "activation": "shoot"
-    },
-    {
-      "type": "spells_and_shields:put_string",
-      "activation": "animation",
-      "d/string/source": "<< uuid_from_string('_animation_stab') >>",
-      "var/result": "animation_uuid"
-    },
-    {
-      "type": "spells_and_shields:activate",
-      "a/to_activate": "animation_offhand",
-      "activation": "animation"
-    },
-    {
-      "type": "spells_and_shields:check_has_delayed_spell",
-      "activation": "animation_offhand",
-      "d/string/uuid": "<<animation_uuid>>",
-      "t/target": "owner"
-    },
-    {
-      "type": "spells_and_shields:deactivate",
-      "a/to_deactivate": "animation",
-      "activation": "animation_offhand"
-    },
-    {
-      "type": "spells_and_shields:add_delayed_spell",
-      "activation": "animation",
-      "ad/on_remove": "",
-      "d/int/tick_time": 20,
-      "d/string/uuid": "<<animation_uuid>>",
-      "ts/targets": "owner"
-    },
-    {
-      "type": "spells_and_shields:remove_delayed_spell",
-      "activation": "animation_offhand",
-      "d/boolean/force_activate": false,
-      "d/string/uuid": "<<animation_uuid>>",
-      "ts/targets": "owner"
-    },
-    {
-      "type": "spells_and_shields:play_animation",
-      "activation": "animation",
-      "d/string/first_person_animation": "spells_and_shields:stab_1p",
-      "d/string/third_person_animation": "spells_and_shields:stab",
-      "ts/targets": "owner"
-    },
-    {
-      "type": "spells_and_shields:play_animation",
-      "activation": "animation_offhand",
-      "d/string/first_person_animation": "spells_and_shields:stab_1p_off",
-      "d/string/third_person_animation": "spells_and_shields:stab_off",
-      "ts/targets": "owner"
+      "type": "spells_and_shields:call_function",
+      "activation": "shoot",
+      "activations": {
+        "shoot": "_active"
+      },
+      "function": "spells_and_shields:alternate_hand_animation",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "spells_and_shields:stab",
+          "var/name": "_animation"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "spells_and_shields:stab_1p",
+          "var/name": "_animation_1p"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "spells_and_shields:stab_off",
+          "var/name": "_animation_off"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "spells_and_shields:stab_1p_off",
+          "var/name": "_animation_1p_off"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "_animation_stab",
+          "var/name": "_animation_key"
+        }
+      ],
+      "targets": {
+        "owner": "_owner"
+      }
     },
     {
       "type": "spells_and_shields:play_sound",
@@ -134,85 +117,151 @@
       "ts/targets": "owner"
     },
     {
-      "type": "spells_and_shields:put_int",
+      "type": "spells_and_shields:particle_emitter",
       "activation": "shoot",
-      "d/int/source": 18,
-      "var/result": "particle_amount"
-    },
-    {
-      "type": "spells_and_shields:put_double",
-      "activation": "shoot",
-      "d/double/source": 2.0,
-      "var/result": "particle_radius"
-    },
-    {
-      "type": "spells_and_shields:custom_particle_emitter_position",
-      "activation": "shoot",
-      "captured_variables": [
-        "particle_amount",
-        "particle_radius"
+      "d/boolean/motion_spread": true,
+      "d/double/spread": 0.2,
+      "d/int/amount": 3,
+      "d/int/delay": 2,
+      "d/int/duration": 200,
+      "d/vec3/offset": [
+        0.0,
+        0.0,
+        0.0
       ],
-      "d/int/count": "<<particle_amount>>",
-      "d/int/delay": 0,
-      "d/int/period": 0,
-      "d/int/total_lifetime": 300,
-      "p1/position": "vec3(sin(to_radians(age * 10 + index * (360/particle_amount))) * 0.00015,sin(to_radians(age * particle_amount + index * (360/particle_amount))) * particle_radius,cos(to_radians(age * particle_amount + index * (360/particle_amount))) * particle_radius)",
-      "p2/color": "vec3(1.0, 0.0, 0.05)",
-      "p3/alpha": "1.0 - age / to_double(max_age)",
-      "position_attach_mode": "relative",
-      "rotation_attach_mode": "relative",
+      "particle": {
+        "type": "minecraft:large_smoke"
+      },
+      "ts/targets": "projectile"
+    },
+    {
+      "type": "spells_and_shields:particle_emitter",
+      "activation": "shoot",
+      "d/boolean/motion_spread": true,
+      "d/double/spread": 0.0,
+      "d/int/amount": 1,
+      "d/int/delay": 4,
+      "d/int/duration": 200,
+      "d/vec3/offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "particle": {
+        "type": "minecraft:lava"
+      },
+      "ts/targets": "projectile"
+    },
+    {
+      "type": "spells_and_shields:particle_emitter",
+      "activation": "shoot",
+      "d/boolean/motion_spread": true,
+      "d/double/spread": 0.1,
+      "d/int/amount": 2,
+      "d/int/delay": 4,
+      "d/int/duration": 200,
+      "d/vec3/offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "particle": {
+        "type": "minecraft:smoke"
+      },
+      "ts/targets": "projectile"
+    },
+    {
+      "type": "spells_and_shields:particle_emitter",
+      "activation": "shoot",
+      "d/boolean/motion_spread": true,
+      "d/double/spread": 0.1,
+      "d/int/amount": 2,
+      "d/int/delay": 4,
+      "d/int/duration": 200,
+      "d/vec3/offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "particle": {
+        "type": "minecraft:flame"
+      },
       "ts/targets": "projectile"
     },
     {
       "type": "spells_and_shields:custom_particle_emitter_position",
       "activation": "shoot",
-      "captured_variables": [
-        "particle_amount",
-        "particle_radius"
-      ],
-      "d/int/count": "<<particle_amount>>",
+      "d/int/count": 24,
       "d/int/delay": 0,
       "d/int/period": 0,
-      "d/int/total_lifetime": 300,
-      "p1/position": "vec3(sin(to_radians(age * particle_amount + index * (360/particle_amount))) * particle_radius,sin(to_radians(age * 10 + index * (360/particle_amount))) * 0.00015,cos(to_radians(age * particle_amount + index * (360/particle_amount))) * particle_radius)",
-      "p2/color": "vec3(1.0, 0.5, 0.05)",
-      "p3/alpha": "1.0 - age / to_double(max_age)",
+      "d/int/total_lifetime": 200,
+      "initialize": [
+        {
+          "type": "spells_and_shields:vec3",
+          "name": "dir",
+          "value": "normalize(vec3(random_double() - 0.5, random_double() - 0.5, random_double() - 0.5))"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "name": "phase",
+          "value": "random_double() * 360.0"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "name": "shade",
+          "value": "random_double()"
+        }
+      ],
+      "p1/position": "dir * (0.25 + 0.08 * sin(to_radians(to_double(age * 30) + phase)))",
+      "p2/color": "vec3(1.0, 0.35 + 0.5 * shade, 0.05)",
+      "p3/alpha": "0.9",
       "position_attach_mode": "relative",
       "rotation_attach_mode": "relative",
       "ts/targets": "projectile"
     },
     {
-      "type": "spells_and_shields:custom_particle_emitter_position",
+      "type": "spells_and_shields:custom_particle_emitter_motion",
       "activation": "shoot",
-      "captured_variables": [
-        "particle_amount",
-        "particle_radius"
-      ],
-      "d/int/count": "<<particle_amount>>",
+      "d/int/count": 6,
       "d/int/delay": 0,
-      "d/int/period": 0,
-      "d/int/total_lifetime": 300,
-      "p1/position": "vec3(sin(to_radians(age * particle_amount + index * (360/particle_amount))) * particle_radius,cos(to_radians(age * particle_amount + index * (360/particle_amount))) * particle_radius,sin(to_radians(age * 10 + index * (360/particle_amount))) * 0.00015)",
-      "p2/color": "vec3(1.0, 1.0, 0.05)",
-      "p3/alpha": "1.0 - age / to_double(max_age)",
-      "position_attach_mode": "relative",
-      "rotation_attach_mode": "relative",
+      "d/int/period": 1,
+      "d/int/total_lifetime": 200,
+      "initialize": [
+        {
+          "type": "spells_and_shields:double",
+          "name": "t",
+          "value": "to_double(index) / 6.0"
+        },
+        {
+          "type": "spells_and_shields:vec3",
+          "name": "dir",
+          "value": "normalize(vec3(random_double() - 0.5, random_double() - 0.5, random_double() - 0.5))"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "name": "shade",
+          "value": "random_double()"
+        }
+      ],
+      "p1/initial_position": "source_motion * (-t) + dir * 0.2",
+      "p2/motion": "dir * 0.02 + vec3(0.0, 0.015, 0.0)",
+      "p3/color": "vec3(1.0 - 0.4 * to_double(age) / to_double(particle_max_age), (0.75 - 0.65 * to_double(age) / to_double(particle_max_age)) * (0.8 + 0.2 * shade), 0.05)",
+      "p4/alpha": "1.0 - to_double(age) / to_double(particle_max_age)",
+      "p5/particle_lifetime": "10 + next_int(10)",
+      "position_attach_mode": "absolute",
+      "rotation_attach_mode": "absolute",
       "ts/targets": "projectile"
     },
     {
-      "type": "spells_and_shields:boolean_activation",
-      "a/to_activate": "no_pvp",
+      "type": "spells_and_shields:call_function",
       "activation": "on_entity_hit",
-      "d/boolean/activate_if_true": true,
-      "d/boolean/deactivate_if_false": false,
-      "d/boolean/input": "<< !pvp() >>"
-    },
-    {
-      "type": "spells_and_shields:filter_player_targets",
-      "activation": "no_pvp",
-      "d/boolean/move": true,
-      "td/destination": "",
-      "ts/source": "entity_hit"
+      "activations": {
+        "on_entity_hit": "_active"
+      },
+      "function": "spells_and_shields:filter_pvp_targets",
+      "targets": {
+        "entity_hit": "_targets"
+      }
     },
     {
       "type": "spells_and_shields:sourced_damage",
@@ -226,21 +275,6 @@
       "activation": "on_entity_hit",
       "d/int/fire_seconds": "<<fire_seconds>>",
       "ts/targets": "entity_hit"
-    },
-    {
-      "type": "spells_and_shields:activate",
-      "a/to_activate": "fx",
-      "activation": "on_entity_hit"
-    },
-    {
-      "type": "spells_and_shields:activate",
-      "a/to_activate": "fx",
-      "activation": "on_block_hit"
-    },
-    {
-      "type": "spells_and_shields:activate",
-      "a/to_activate": "fx",
-      "activation": "on_timeout"
     },
     {
       "type": "spells_and_shields:play_sound",

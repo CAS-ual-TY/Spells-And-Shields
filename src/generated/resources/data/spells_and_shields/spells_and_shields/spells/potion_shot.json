@@ -29,70 +29,7 @@
   "s5/spell_events": {
     "active": "active"
   },
-  "s6/spell_parameters": [
-    {
-      "type": "spells_and_shields:tag",
-      "value": {
-        "minecraft:awkward": "385DC6",
-        "minecraft:fire_resistance": "FF9900",
-        "minecraft:harming": "A9656A",
-        "minecraft:healing": "F82423",
-        "minecraft:infested": "8C9B8C",
-        "minecraft:invisibility": "F6F6F6",
-        "minecraft:leaping": "FDFF84",
-        "minecraft:long_fire_resistance": "FF9900",
-        "minecraft:long_invisibility": "F6F6F6",
-        "minecraft:long_leaping": "FDFF84",
-        "minecraft:long_night_vision": "C2FF66",
-        "minecraft:long_poison": "87A363",
-        "minecraft:long_regeneration": "CD5CAB",
-        "minecraft:long_slow_falling": "F3CFB9",
-        "minecraft:long_slowness": "8BAFE0",
-        "minecraft:long_strength": "FFC700",
-        "minecraft:long_swiftness": "33EBFF",
-        "minecraft:long_turtle_master": "8D82E6",
-        "minecraft:long_water_breathing": "98DAC0",
-        "minecraft:long_weakness": "484D48",
-        "minecraft:luck": "59C106",
-        "minecraft:mundane": "385DC6",
-        "minecraft:night_vision": "C2FF66",
-        "minecraft:oozing": "99FFA3",
-        "minecraft:poison": "87A363",
-        "minecraft:regeneration": "CD5CAB",
-        "minecraft:slow_falling": "F3CFB9",
-        "minecraft:slowness": "8BAFE0",
-        "minecraft:strength": "FFC700",
-        "minecraft:strong_harming": "A9656A",
-        "minecraft:strong_healing": "F82423",
-        "minecraft:strong_leaping": "FDFF84",
-        "minecraft:strong_poison": "87A363",
-        "minecraft:strong_regeneration": "CD5CAB",
-        "minecraft:strong_slowness": "8BAFE0",
-        "minecraft:strong_strength": "FFC700",
-        "minecraft:strong_swiftness": "33EBFF",
-        "minecraft:strong_turtle_master": "8D85E6",
-        "minecraft:swiftness": "33EBFF",
-        "minecraft:thick": "385DC6",
-        "minecraft:turtle_master": "8D82E6",
-        "minecraft:water": "385DC6",
-        "minecraft:water_breathing": "98DAC0",
-        "minecraft:weakness": "484D48",
-        "minecraft:weaving": "78695A",
-        "minecraft:wind_charged": "BDC9FF",
-        "spells_and_shields:instant_mana": "06B7BD",
-        "spells_and_shields:leaking": "3EDE63",
-        "spells_and_shields:long_leaking": "3EDE63",
-        "spells_and_shields:long_replenishment": "9E17BD",
-        "spells_and_shields:mana_bomb": "820A60",
-        "spells_and_shields:replenishment": "9E17BD",
-        "spells_and_shields:strong_instant_mana": "06B7BD",
-        "spells_and_shields:strong_leaking": "3EDE63",
-        "spells_and_shields:strong_mana_bomb": "820A60",
-        "spells_and_shields:strong_replenishment": "9E17BD"
-      },
-      "var/name": "potion_colors"
-    }
-  ],
+  "s6/spell_parameters": [],
   "s7/spell_actions": [
     {
       "type": "spells_and_shields:call_function",
@@ -100,65 +37,29 @@
       "function": "spells_and_shields:has_mana_cost"
     },
     {
-      "type": "spells_and_shields:mainhand_item_target",
+      "type": "spells_and_shields:call_function",
       "activation": "active",
-      "t/source": "owner",
-      "td/item": "item"
-    },
-    {
-      "type": "spells_and_shields:activate",
-      "a/to_activate": "shoot",
-      "activation": "active"
-    },
-    {
-      "type": "spells_and_shields:item_equals",
-      "activation": "shoot",
-      "d/boolean/ignore_tag": true,
-      "d/int/minimum_count": 1,
-      "d/int/minimum_durability": -1,
-      "item": {
-        "count": 1,
-        "id": "minecraft:potion"
+      "activations": {
+        "active": "_active",
+        "shoot": "_found"
       },
-      "t/target": "item"
-    },
-    {
-      "type": "spells_and_shields:activate",
-      "a/to_activate": "offhand",
-      "activation": "active"
-    },
-    {
-      "type": "spells_and_shields:deactivate",
-      "a/to_deactivate": "offhand",
-      "activation": "shoot"
-    },
-    {
-      "type": "spells_and_shields:clear_targets",
-      "activation": "offhand",
-      "td/destination": "item"
-    },
-    {
-      "type": "spells_and_shields:offhand_item_target",
-      "activation": "offhand",
-      "t/source": "owner",
-      "td/item": "item"
-    },
-    {
-      "type": "spells_and_shields:activate",
-      "a/to_activate": "shoot",
-      "activation": "offhand"
-    },
-    {
-      "type": "spells_and_shields:item_equals",
-      "activation": "shoot",
-      "d/boolean/ignore_tag": true,
-      "d/int/minimum_count": 1,
-      "d/int/minimum_durability": -1,
-      "item": {
-        "count": 1,
-        "id": "minecraft:potion"
+      "function": "spells_and_shields:find_hand_item",
+      "parameters": [
+        {
+          "type": "spells_and_shields:tag",
+          "value": {
+            "minecraft:potion": 1
+          },
+          "var/name": "_accepted_items"
+        }
+      ],
+      "targets": {
+        "item": "_item",
+        "owner": "_owner"
       },
-      "t/target": "item"
+      "variables": {
+        "item_id": "_item_id"
+      }
     },
     {
       "type": "spells_and_shields:get_item_attributes",
@@ -170,33 +71,36 @@
       "var/item": "item"
     },
     {
-      "type": "spells_and_shields:boolean_activation",
-      "a/to_activate": "consume",
+      "type": "spells_and_shields:call_function",
       "activation": "shoot",
-      "d/boolean/activate_if_true": true,
-      "d/boolean/deactivate_if_false": false,
-      "d/boolean/input": "<< item_costs() >>"
+      "activations": {
+        "shoot": "_active"
+      },
+      "function": "spells_and_shields:consume_item_with_remainder",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "minecraft:glass_bottle",
+          "var/name": "_remainder"
+        }
+      ],
+      "targets": {
+        "item": "_item",
+        "owner": "_owner"
+      }
     },
     {
-      "type": "spells_and_shields:override_item",
-      "activation": "consume",
-      "d/compound_tag/tag": {},
-      "d/int/amount": "<<amount>>",
-      "d/int/damage": "<<damage>>",
-      "d/string/item": "minecraft:glass_bottle",
-      "t/target": "item"
-    },
-    {
-      "type": "spells_and_shields:put_string",
+      "type": "spells_and_shields:call_function",
       "activation": "shoot",
-      "d/string/source": "<< get_nbt_string(get_nbt_tag(get_nbt_tag(item_tag, 'components'), 'minecraft:potion_contents'), 'potion') >>",
-      "var/result": "potion"
-    },
-    {
-      "type": "spells_and_shields:put_vec3",
-      "activation": "shoot",
-      "d/vec3/source": "<< nbt_contains(potion_colors, potion) ? hex_to_vec3(get_nbt_string(potion_colors, potion)) : vec3(0.22, 0.36, 0.78) >>",
-      "var/result": "potion_color"
+      "activations": {
+        "shoot": "_active"
+      },
+      "function": "spells_and_shields:potion_color",
+      "variables": {
+        "item_tag": "_item_tag",
+        "potion": "_potion",
+        "potion_color": "_color"
+      }
     },
     {
       "type": "spells_and_shields:call_function",
@@ -288,19 +192,15 @@
       "ts/targets": "owner"
     },
     {
-      "type": "spells_and_shields:boolean_activation",
-      "a/to_activate": "no_pvp",
+      "type": "spells_and_shields:call_function",
       "activation": "on_entity_hit",
-      "d/boolean/activate_if_true": true,
-      "d/boolean/deactivate_if_false": false,
-      "d/boolean/input": "<< !pvp() >>"
-    },
-    {
-      "type": "spells_and_shields:filter_player_targets",
-      "activation": "no_pvp",
-      "d/boolean/move": true,
-      "td/destination": "",
-      "ts/source": "entity_hit"
+      "activations": {
+        "on_entity_hit": "_active"
+      },
+      "function": "spells_and_shields:filter_pvp_targets",
+      "targets": {
+        "entity_hit": "_targets"
+      }
     },
     {
       "type": "spells_and_shields:apply_potion_effect",

@@ -43,20 +43,7 @@
     {
       "type": "spells_and_shields:call_function",
       "activation": "active",
-      "function": "spells_and_shields:has_mana_cost"
-    },
-    {
-      "type": "spells_and_shields:boolean_activation",
-      "a/to_activate": "success",
-      "activation": "active",
-      "d/boolean/activate_if_true": true,
-      "d/boolean/deactivate_if_false": false,
-      "d/boolean/input": "<< !item_costs() >>"
-    },
-    {
-      "type": "spells_and_shields:call_function",
-      "activation": "active",
-      "function": "spells_and_shields:has_item_cost",
+      "function": "spells_and_shields:has_costs",
       "parameters": [
         {
           "type": "spells_and_shields:string",
@@ -83,20 +70,10 @@
     {
       "type": "spells_and_shields:call_function",
       "activation": "success",
-      "function": "spells_and_shields:burn_mana_cost"
-    },
-    {
-      "type": "spells_and_shields:boolean_activation",
-      "a/to_activate": "consume",
-      "activation": "success",
-      "d/boolean/activate_if_true": true,
-      "d/boolean/deactivate_if_false": false,
-      "d/boolean/input": "<< item_costs() >>"
-    },
-    {
-      "type": "spells_and_shields:call_function",
-      "activation": "consume",
-      "function": "spells_and_shields:consume_item_cost",
+      "activations": {
+        "success": "_active"
+      },
+      "function": "spells_and_shields:pay_costs",
       "parameters": [
         {
           "type": "spells_and_shields:string",
@@ -166,6 +143,54 @@
         "id": "minecraft:firework_rocket"
       },
       "t/source": "player"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "fire",
+      "activations": {
+        "fire": "_active"
+      },
+      "function": "spells_and_shields:fx_burst",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "FF6A00",
+          "var/name": "fx_color_from"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "FFD23F",
+          "var/name": "fx_color_to"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 12,
+          "var/name": "fx_count"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 14,
+          "var/name": "fx_lifetime"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.15,
+          "var/name": "fx_speed"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.5,
+          "var/name": "fx_y_offset"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.03,
+          "var/name": "fx_gravity"
+        }
+      ],
+      "targets": {
+        "player": "_target"
+      }
     }
   ]
 }

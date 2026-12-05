@@ -50,17 +50,7 @@
     {
       "type": "spells_and_shields:call_function",
       "activation": "active",
-      "function": "spells_and_shields:has_mana_cost"
-    },
-    {
-      "type": "spells_and_shields:activate",
-      "a/to_activate": "bypass",
-      "activation": "active"
-    },
-    {
-      "type": "spells_and_shields:call_function",
-      "activation": "active",
-      "function": "spells_and_shields:has_item_cost",
+      "function": "spells_and_shields:has_costs",
       "parameters": [
         {
           "type": "spells_and_shields:string",
@@ -80,213 +70,30 @@
       ]
     },
     {
-      "type": "spells_and_shields:boolean_activation",
-      "a/to_activate": "active",
-      "activation": "bypass",
-      "d/boolean/activate_if_true": true,
-      "d/boolean/deactivate_if_false": false,
-      "d/boolean/input": "<< !item_costs() >>"
-    },
-    {
-      "type": "spells_and_shields:put_int",
+      "type": "spells_and_shields:call_function",
       "activation": "active",
-      "d/int/source": "<<max_attempts>>",
-      "var/result": "attempts"
-    },
-    {
-      "type": "spells_and_shields:label",
-      "activation": "active",
-      "label": "loop"
-    },
-    {
-      "type": "spells_and_shields:clear_targets",
-      "activation": "active",
-      "td/destination": "below"
-    },
-    {
-      "type": "spells_and_shields:clear_targets",
-      "activation": "active",
-      "td/destination": "feet"
-    },
-    {
-      "type": "spells_and_shields:clear_targets",
-      "activation": "active",
-      "td/destination": "head"
-    },
-    {
-      "type": "spells_and_shields:put_int",
-      "activation": "active",
-      "d/int/source": "<<max_inner_attempts>>",
-      "var/result": "inner_attempts"
-    },
-    {
-      "type": "spells_and_shields:put_double",
-      "activation": "active",
-      "d/double/source": "<< random_double() * 2 * range - range >>",
-      "var/result": "x"
-    },
-    {
-      "type": "spells_and_shields:get_position",
-      "activation": "active",
-      "t/source": "owner",
-      "var/position": "start_pos"
-    },
-    {
-      "type": "spells_and_shields:put_double",
-      "activation": "active",
-      "d/double/source": "<< min(max_block_height, max(min_block_height, get_y(start_pos) + random_double() * 2 * range - range)) - get_y(start_pos) >>",
-      "var/result": "y"
-    },
-    {
-      "type": "spells_and_shields:put_double",
-      "activation": "active",
-      "d/double/source": "<< random_double() * 2 * range - range >>",
-      "var/result": "z"
-    },
-    {
-      "type": "spells_and_shields:offset_block",
-      "activation": "active",
-      "d/vec3/offset": "<< vec3(x, y, z) >>",
-      "td/result": "below",
-      "ts/targets": "owner"
-    },
-    {
-      "type": "spells_and_shields:offset_block",
-      "activation": "active",
-      "d/vec3/offset": [
-        0.0,
-        1.0,
-        0.0
-      ],
-      "td/result": "feet",
-      "ts/targets": "below"
-    },
-    {
-      "type": "spells_and_shields:offset_block",
-      "activation": "active",
-      "d/vec3/offset": [
-        0.0,
-        1.0,
-        0.0
-      ],
-      "td/result": "head",
-      "ts/targets": "feet"
-    },
-    {
-      "type": "spells_and_shields:label",
-      "activation": "active",
-      "label": "inner_loop"
-    },
-    {
-      "type": "spells_and_shields:get_block",
-      "activation": "active",
-      "t/target": "below",
-      "var/block": "",
-      "var/block_state": "",
-      "var/is_air": "below_is_air"
-    },
-    {
-      "type": "spells_and_shields:get_block",
-      "activation": "active",
-      "t/target": "feet",
-      "var/block": "",
-      "var/block_state": "",
-      "var/is_air": "feet_is_air"
-    },
-    {
-      "type": "spells_and_shields:get_block",
-      "activation": "active",
-      "t/target": "head",
-      "var/block": "",
-      "var/block_state": "",
-      "var/is_air": "head_is_air"
-    },
-    {
-      "type": "spells_and_shields:boolean_activation",
-      "a/to_activate": "success",
-      "activation": "active",
-      "d/boolean/activate_if_true": true,
-      "d/boolean/deactivate_if_false": true,
-      "d/boolean/input": "<< !below_is_air && feet_is_air && head_is_air >>"
-    },
-    {
-      "type": "spells_and_shields:deactivate",
-      "a/to_deactivate": "active",
-      "activation": "success"
-    },
-    {
-      "type": "spells_and_shields:clear_targets",
-      "activation": "active",
-      "td/destination": "below"
-    },
-    {
-      "type": "spells_and_shields:pick_target",
-      "activation": "active",
-      "boolean/random": false,
-      "boolean/remove": true,
-      "td/destination": "below",
-      "ts/source": "feet"
-    },
-    {
-      "type": "spells_and_shields:pick_target",
-      "activation": "active",
-      "boolean/random": false,
-      "boolean/remove": true,
-      "td/destination": "feet",
-      "ts/source": "head"
-    },
-    {
-      "type": "spells_and_shields:offset_block",
-      "activation": "active",
-      "d/vec3/offset": [
-        0.0,
-        1.0,
-        0.0
-      ],
-      "td/result": "head",
-      "ts/targets": "feet"
-    },
-    {
-      "type": "spells_and_shields:put_int",
-      "activation": "active",
-      "d/int/source": "<< inner_attempts - 1 >>",
-      "var/result": "inner_attempts"
-    },
-    {
-      "type": "spells_and_shields:branch",
-      "activation": "active",
-      "d/boolean/conditional": "<< inner_attempts > 0 >>",
-      "label": "inner_loop"
-    },
-    {
-      "type": "spells_and_shields:put_int",
-      "activation": "active",
-      "d/int/source": "<< attempts - 1 >>",
-      "var/result": "attempts"
-    },
-    {
-      "type": "spells_and_shields:branch",
-      "activation": "active",
-      "d/boolean/conditional": "<< attempts > 0 >>",
-      "label": "loop"
+      "activations": {
+        "active": "_active",
+        "success": "_success"
+      },
+      "function": "spells_and_shields:find_teleport_position",
+      "targets": {
+        "owner": "_center",
+        "teleport_position": "_teleport_position"
+      },
+      "variables": {
+        "max_attempts": "_max_attempts",
+        "max_inner_attempts": "_max_inner_attempts",
+        "range": "_range"
+      }
     },
     {
       "type": "spells_and_shields:call_function",
       "activation": "success",
-      "function": "spells_and_shields:burn_mana_cost"
-    },
-    {
-      "type": "spells_and_shields:boolean_activation",
-      "a/to_activate": "consume",
-      "activation": "success",
-      "d/boolean/activate_if_true": true,
-      "d/boolean/deactivate_if_false": false,
-      "d/boolean/input": "<< item_costs() >>"
-    },
-    {
-      "type": "spells_and_shields:call_function",
-      "activation": "consume",
-      "function": "spells_and_shields:consume_item_cost",
+      "activations": {
+        "success": "_active"
+      },
+      "function": "spells_and_shields:pay_costs",
       "parameters": [
         {
           "type": "spells_and_shields:string",
@@ -304,25 +111,6 @@
           "var/name": "must_be_in_hand"
         }
       ]
-    },
-    {
-      "type": "spells_and_shields:get_position",
-      "activation": "success",
-      "t/source": "feet",
-      "var/position": "feet_pos"
-    },
-    {
-      "type": "spells_and_shields:put_double",
-      "activation": "success",
-      "d/double/source": "<< get_y(feet_pos) - floor(get_y(feet_pos))>>",
-      "var/result": "feet_pos_floor"
-    },
-    {
-      "type": "spells_and_shields:offset_block",
-      "activation": "success",
-      "d/vec3/offset": "<<vec3(0, -feet_pos_floor, 0)>>",
-      "td/result": "teleport_position",
-      "ts/targets": "feet"
     },
     {
       "type": "spells_and_shields:play_sound",
@@ -333,10 +121,97 @@
       "ts/targets": "owner"
     },
     {
+      "type": "spells_and_shields:offset_block",
+      "activation": "success",
+      "d/vec3/offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "td/result": "departure",
+      "ts/targets": "owner"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "success",
+      "activations": {
+        "success": "_active"
+      },
+      "function": "spells_and_shields:fx_helix",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "6A0DAD",
+          "var/name": "fx_color_from"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "D58CFF",
+          "var/name": "fx_color_to"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 24,
+          "var/name": "fx_count"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 20,
+          "var/name": "fx_lifetime"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.6,
+          "var/name": "fx_radius"
+        }
+      ],
+      "targets": {
+        "departure": "_target"
+      }
+    },
+    {
       "type": "spells_and_shields:teleport_to",
       "activation": "success",
       "t/position": "teleport_position",
       "ts/targets": "owner"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "success",
+      "activations": {
+        "success": "_active"
+      },
+      "function": "spells_and_shields:fx_helix",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "6A0DAD",
+          "var/name": "fx_color_from"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "D58CFF",
+          "var/name": "fx_color_to"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 24,
+          "var/name": "fx_count"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 20,
+          "var/name": "fx_lifetime"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.6,
+          "var/name": "fx_radius"
+        }
+      ],
+      "targets": {
+        "teleport_position": "_target"
+      }
     },
     {
       "type": "spells_and_shields:play_sound",

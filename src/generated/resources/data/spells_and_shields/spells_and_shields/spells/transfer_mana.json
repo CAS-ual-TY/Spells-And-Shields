@@ -29,6 +29,11 @@
   ],
   "s7/spell_actions": [
     {
+      "type": "spells_and_shields:call_function",
+      "activation": "active",
+      "function": "spells_and_shields:check_mana_cost"
+    },
+    {
       "type": "spells_and_shields:look_at_target",
       "a/block_hit_activation": "looked_at_block",
       "a/entity_hit_activation": "looked_at_entity",
@@ -41,16 +46,12 @@
       "t/source": "owner"
     },
     {
-      "type": "spells_and_shields:call_function",
-      "activation": "active",
-      "function": "spells_and_shields:check_mana_cost"
-    },
-    {
       "type": "spells_and_shields:home",
       "activation": "looked_at_entity",
-      "ad/block_hit_activation": "on_block_hit",
+      "ad/block_hit_activation": "",
       "ad/entity_hit_activation": "on_entity_hit",
-      "ad/timeout_activation": "on_timeout",
+      "ad/hit_activation": "fx",
+      "ad/timeout_activation": "",
       "d/double/velocity": 3.0,
       "d/int/timeout": 200,
       "t/source": "owner",
@@ -70,21 +71,6 @@
       "activation": "on_entity_hit",
       "d/double/amount": "<<mana_cost>>",
       "ts/targets": "entity_hit"
-    },
-    {
-      "type": "spells_and_shields:activate",
-      "a/to_activate": "fx",
-      "activation": "on_entity_hit"
-    },
-    {
-      "type": "spells_and_shields:activate",
-      "a/to_activate": "fx",
-      "activation": "on_block_hit"
-    },
-    {
-      "type": "spells_and_shields:activate",
-      "a/to_activate": "fx",
-      "activation": "on_timeout"
     },
     {
       "type": "spells_and_shields:play_sound",

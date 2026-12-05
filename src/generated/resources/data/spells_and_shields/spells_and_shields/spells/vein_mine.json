@@ -46,6 +46,54 @@
       "function": "spells_and_shields:burn_mana_cost"
     },
     {
+      "type": "spells_and_shields:call_function",
+      "activation": "on_block_hit",
+      "activations": {
+        "on_block_hit": "_active"
+      },
+      "function": "spells_and_shields:fx_burst",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "6B4F2A",
+          "var/name": "fx_color_from"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "B09060",
+          "var/name": "fx_color_to"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 24,
+          "var/name": "fx_count"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 16,
+          "var/name": "fx_lifetime"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.2,
+          "var/name": "fx_speed"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.5,
+          "var/name": "fx_y_offset"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.03,
+          "var/name": "fx_gravity"
+        }
+      ],
+      "targets": {
+        "block_hit": "_target"
+      }
+    },
+    {
       "type": "spells_and_shields:cube_block_targets",
       "activation": "on_block_hit",
       "d/vec3/corner1": [

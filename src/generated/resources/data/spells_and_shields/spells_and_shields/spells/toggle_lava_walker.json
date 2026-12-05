@@ -72,55 +72,54 @@
       "ts/source": "holder"
     },
     {
-      "type": "spells_and_shields:put_string",
+      "type": "spells_and_shields:call_function",
       "activation": "active",
-      "d/string/source": "<< uuid_from_string('toggle_walker' + 'spells_and_shields:toggle_lava_walker' + spell_slot) >>",
-      "var/result": "uuid"
+      "activations": {
+        "active": "_active",
+        "apply": "_apply",
+        "remove": "_remove"
+      },
+      "function": "spells_and_shields:toggle",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "toggle_walkerspells_and_shields:toggle_lava_walker",
+          "var/name": "_key"
+        },
+        {
+          "type": "spells_and_shields:boolean",
+          "value": true,
+          "var/name": "_can_apply"
+        }
+      ],
+      "targets": {
+        "player": "_owner"
+      }
     },
     {
-      "type": "spells_and_shields:put_string",
+      "type": "spells_and_shields:call_function",
       "activation": "on_unequip",
-      "d/string/source": "<< uuid_from_string('toggle_walker' + 'spells_and_shields:toggle_lava_walker' + spell_slot) >>",
-      "var/result": "uuid"
-    },
-    {
-      "type": "spells_and_shields:put_string",
-      "activation": "apply",
-      "d/string/source": "<<delay_uuid>>",
-      "var/result": "uuid"
-    },
-    {
-      "type": "spells_and_shields:activate",
-      "a/to_activate": "apply",
-      "activation": "active"
-    },
-    {
-      "type": "spells_and_shields:activate",
-      "a/to_activate": "remove",
-      "activation": "active"
-    },
-    {
-      "type": "spells_and_shields:check_has_delayed_spell",
-      "activation": "remove",
-      "d/string/uuid": "<<uuid>>",
-      "t/target": "player"
-    },
-    {
-      "type": "spells_and_shields:activate",
-      "a/to_activate": "remove",
-      "activation": "on_unequip"
-    },
-    {
-      "type": "spells_and_shields:remove_delayed_spell",
-      "activation": "remove",
-      "d/boolean/force_activate": false,
-      "d/string/uuid": "<<uuid>>",
-      "ts/targets": "player"
-    },
-    {
-      "type": "spells_and_shields:deactivate",
-      "a/to_deactivate": "apply",
-      "activation": "remove"
+      "activations": {
+        "apply": "_apply",
+        "on_unequip": "_active",
+        "remove": "_remove"
+      },
+      "function": "spells_and_shields:toggle",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "toggle_walkerspells_and_shields:toggle_lava_walker",
+          "var/name": "_key"
+        },
+        {
+          "type": "spells_and_shields:boolean",
+          "value": false,
+          "var/name": "_can_apply"
+        }
+      ],
+      "targets": {
+        "player": "_owner"
+      }
     },
     {
       "type": "spells_and_shields:play_sound",
@@ -131,15 +130,27 @@
       "ts/targets": "player"
     },
     {
-      "type": "spells_and_shields:try_burn_mana",
+      "type": "spells_and_shields:call_function",
       "activation": "apply",
-      "d/double/amount": "<< (mana_cost * refresh_rate) / 100 >>",
-      "t/target": "player"
-    },
-    {
-      "type": "spells_and_shields:activate",
-      "a/to_activate": "renew",
-      "activation": "apply"
+      "activations": {
+        "active": "_cast",
+        "apply": "_active",
+        "sound": "_started"
+      },
+      "function": "spells_and_shields:renew",
+      "parameters": [
+        {
+          "type": "spells_and_shields:boolean",
+          "value": true,
+          "var/name": "_burn_mana"
+        }
+      ],
+      "targets": {
+        "player": "_owner"
+      },
+      "variables": {
+        "refresh_rate": "_interval"
+      }
     },
     {
       "type": "spells_and_shields:offset_block",
@@ -242,26 +253,6 @@
       "label": "loop"
     },
     {
-      "type": "spells_and_shields:activate",
-      "a/to_activate": "sound",
-      "activation": "apply"
-    },
-    {
-      "type": "spells_and_shields:activate",
-      "a/to_activate": "anti_sound",
-      "activation": "apply"
-    },
-    {
-      "type": "spells_and_shields:deactivate",
-      "a/to_deactivate": "anti_sound",
-      "activation": "active"
-    },
-    {
-      "type": "spells_and_shields:deactivate",
-      "a/to_deactivate": "sound",
-      "activation": "anti_sound"
-    },
-    {
       "type": "spells_and_shields:play_sound",
       "activation": "sound",
       "d/double/pitch": 1.0,
@@ -270,12 +261,80 @@
       "ts/targets": "player"
     },
     {
-      "type": "spells_and_shields:add_delayed_spell",
-      "activation": "renew",
-      "ad/on_remove": "apply",
-      "d/int/tick_time": "<<refresh_rate>>",
-      "d/string/uuid": "<<uuid>>",
-      "ts/targets": "player"
+      "type": "spells_and_shields:call_function",
+      "activation": "sound",
+      "activations": {
+        "sound": "_active"
+      },
+      "function": "spells_and_shields:fx_shockwave",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "FF6A00",
+          "var/name": "fx_color_from"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "FFD23F",
+          "var/name": "fx_color_to"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 24,
+          "var/name": "fx_count"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 14,
+          "var/name": "fx_lifetime"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.25,
+          "var/name": "fx_speed"
+        }
+      ],
+      "targets": {
+        "player": "_target"
+      }
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "sound",
+      "activations": {
+        "sound": "_active"
+      },
+      "function": "spells_and_shields:fx_aura",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "FF6A00",
+          "var/name": "fx_color_from"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "FFD23F",
+          "var/name": "fx_color_to"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 12,
+          "var/name": "fx_count"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 20,
+          "var/name": "fx_lifetime"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.5,
+          "var/name": "fx_radius"
+        }
+      ],
+      "targets": {
+        "player": "_target"
+      }
     }
   ]
 }

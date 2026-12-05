@@ -50,6 +50,44 @@
       "ts/targets": "summoned"
     },
     {
+      "type": "spells_and_shields:call_function",
+      "activation": "active",
+      "activations": {
+        "active": "_active"
+      },
+      "function": "spells_and_shields:fx_helix",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "3FD0FF",
+          "var/name": "fx_color_from"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "B070FF",
+          "var/name": "fx_color_to"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 28,
+          "var/name": "fx_count"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 24,
+          "var/name": "fx_lifetime"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.9,
+          "var/name": "fx_radius"
+        }
+      ],
+      "targets": {
+        "summoned": "_target"
+      }
+    },
+    {
       "type": "spells_and_shields:add_delayed_spell",
       "activation": "active",
       "ad/on_remove": "on_remove",
@@ -95,6 +133,54 @@
       "type": "spells_and_shields:activate",
       "a/to_activate": "on_remove",
       "activation": "owner_left_dimension"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "on_remove",
+      "activations": {
+        "on_remove": "_active"
+      },
+      "function": "spells_and_shields:fx_burst",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "303030",
+          "var/name": "fx_color_from"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "7A7A7A",
+          "var/name": "fx_color_to"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 20,
+          "var/name": "fx_count"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 18,
+          "var/name": "fx_lifetime"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.15,
+          "var/name": "fx_speed"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.8,
+          "var/name": "fx_y_offset"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": -0.01,
+          "var/name": "fx_gravity"
+        }
+      ],
+      "targets": {
+        "holder": "_target"
+      }
     },
     {
       "type": "spells_and_shields:kill_entity",

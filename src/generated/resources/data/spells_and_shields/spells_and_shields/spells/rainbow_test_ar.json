@@ -2,7 +2,7 @@
   "s1/title": "Rainbow Test AR",
   "s2/icon": {
     "type": "spells_and_shields:default",
-    "texture": "spells_and_shields:textures/spell/fire_ball.png"
+    "texture": "spells_and_shields:textures/spell/rainbow.png"
   },
   "s3/mana_cost": 0.0,
   "s4/tooltip": [],

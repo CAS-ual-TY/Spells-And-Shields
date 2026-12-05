@@ -67,19 +67,15 @@
       "ts/source": "front_pos"
     },
     {
-      "type": "spells_and_shields:boolean_activation",
-      "a/to_activate": "no_pvp",
+      "type": "spells_and_shields:call_function",
       "activation": "active",
-      "d/boolean/activate_if_true": true,
-      "d/boolean/deactivate_if_false": false,
-      "d/boolean/input": "<< !pvp() >>"
-    },
-    {
-      "type": "spells_and_shields:filter_player_targets",
-      "activation": "no_pvp",
-      "d/boolean/move": true,
-      "td/destination": "",
-      "ts/source": "targets"
+      "activations": {
+        "active": "_active"
+      },
+      "function": "spells_and_shields:filter_pvp_targets",
+      "targets": {
+        "targets": "_targets"
+      }
     },
     {
       "type": "spells_and_shields:sourced_knockback",
@@ -94,14 +90,83 @@
       "function": "spells_and_shields:burn_mana_cost"
     },
     {
-      "type": "spells_and_shields:spawn_particles",
+      "type": "spells_and_shields:custom_particle_emitter_motion",
       "activation": "active",
-      "d/double/spread": 0.5,
-      "d/int/count": 5,
-      "particle": {
-        "type": "minecraft:poof"
+      "captured_variables": [
+        "look_dir"
+      ],
+      "d/int/count": 30,
+      "d/int/delay": 0,
+      "d/int/period": 0,
+      "d/int/total_lifetime": 20,
+      "initialize": [
+        {
+          "type": "spells_and_shields:vec3",
+          "name": "dir",
+          "value": "normalize(vec3(random_double() - 0.5, random_double() - 0.5, random_double() - 0.5))"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "name": "shade",
+          "value": "random_double()"
+        }
+      ],
+      "p1/initial_position": "look_dir * 0.5 + dir * 0.2",
+      "p2/motion": "(look_dir * 0.6 + dir * 0.15) * (1.0 - (to_double(age) / to_double(particle_max_age)))",
+      "p3/color": "hex_to_vec3('C8D6DE') + (hex_to_vec3('FFFFFF') - hex_to_vec3('C8D6DE')) * shade",
+      "p4/alpha": "1.0 - (to_double(age) / to_double(particle_max_age))",
+      "p5/particle_lifetime": "8 + next_int(6)",
+      "position_attach_mode": "absolute",
+      "rotation_attach_mode": "absolute",
+      "ts/targets": "eye_pos"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "active",
+      "activations": {
+        "active": "_active"
       },
-      "ts/targets": "targets"
+      "function": "spells_and_shields:fx_burst",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "C8D6DE",
+          "var/name": "fx_color_from"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "FFFFFF",
+          "var/name": "fx_color_to"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 8,
+          "var/name": "fx_count"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 10,
+          "var/name": "fx_lifetime"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.15,
+          "var/name": "fx_speed"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 1.0,
+          "var/name": "fx_y_offset"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.0,
+          "var/name": "fx_gravity"
+        }
+      ],
+      "targets": {
+        "targets": "_target"
+      }
     },
     {
       "type": "spells_and_shields:play_sound",

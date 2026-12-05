@@ -81,6 +81,54 @@
       "type": "spells_and_shields:call_function",
       "activation": "burn_mana",
       "function": "spells_and_shields:burn_mana_cost"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "burn_mana",
+      "activations": {
+        "burn_mana": "_active"
+      },
+      "function": "spells_and_shields:fx_burst",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "6B4F2A",
+          "var/name": "fx_color_from"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "B09060",
+          "var/name": "fx_color_to"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 12,
+          "var/name": "fx_count"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 14,
+          "var/name": "fx_lifetime"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.12,
+          "var/name": "fx_speed"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.5,
+          "var/name": "fx_y_offset"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.02,
+          "var/name": "fx_gravity"
+        }
+      ],
+      "targets": {
+        "block_hit": "_target"
+      }
     }
   ]
 }
