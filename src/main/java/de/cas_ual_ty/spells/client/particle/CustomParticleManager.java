@@ -38,6 +38,15 @@ public class CustomParticleManager
                 continue;
             }
 
+            // source entity gone (eg. projectile hit something): stop emitting, let the remaining particles fade out
+            boolean sourceGone = emitter.attachedTo != null && !emitter.attachedTo.isAlive();
+
+            if(sourceGone && emitter.particles.isEmpty())
+            {
+                iterator.remove();
+                continue;
+            }
+
             emitter.age++;
 
             // emitters without an entity have no meaningful source position, so they are never culled
@@ -96,6 +105,11 @@ public class CustomParticleManager
             if(kept < size)
             {
                 particles.subList(kept, size).clear();
+            }
+
+            if(sourceGone)
+            {
+                continue;
             }
 
             if(emitter.delay > 0 && emitter.age == emitter.delay)
