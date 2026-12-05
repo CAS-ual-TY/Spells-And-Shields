@@ -64,6 +64,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Tiers;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.ClipContext;
@@ -166,6 +167,33 @@ public class SpellsGen
     public List<CtxVar<?>> itemCostOverride(Item item)
     {
         return itemCostOverride(item, 1);
+    }
+
+    /**
+     * Stream of water droplets left behind a projectile: every tick a few droplets are spread along the stretch
+     * it just travelled (so the stream looks continuous), then sag down and fade.
+     */
+    public CustomParticleEmitterMotionAction waterTrail(String activation, String projectile, int lifetime)
+    {
+        return CustomParticleEmitterMotionAction.make(
+                activation, projectile,
+                INT.immediate(6),
+                INT.immediate(lifetime),
+                INT.immediate(1),
+                INT.immediate(0),
+                CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE,
+                List.of(),
+                "source_motion * (-t) + jitter",
+                "jitter * 0.1 + vec3(0.0, -0.01 * to_double(age), 0.0)",
+                "vec3(0.15, 0.45, 0.95) + vec3(0.25, 0.3, 0.05) * shade",
+                "0.8 * (1.0 - to_double(age) / to_double(particle_max_age))",
+                "10 + next_int(8)",
+                List.of(
+                        new CustomParticleInitEntry(DOUBLE, "t", "to_double(index) / 6.0"),
+                        new CustomParticleInitEntry(VEC3, "jitter", "vec3(random_double() - 0.5, random_double() - 0.5, random_double() - 0.5) * 0.15"),
+                        new CustomParticleInitEntry(DOUBLE, "shade", "random_double()")
+                )
+        );
     }
 
     public List<CtxVar<?>> itemCostOverride(Item item, int amount)
@@ -953,13 +981,16 @@ public class SpellsGen
                 .addAction(ActivateAction.make("offhand", "shoot"))
                 .addAction(ItemEqualsAction.make("shoot", "item", new ItemStack(Items.WATER_BUCKET), TRUE, ONE, INT.immediate(-1)))
                 .addAction(GetItemAttributesAction.make("shoot", "item", "item", "amount", "item_damage", "item_tag"))
-                .addAction(BooleanActivationAction.make("shoot", "consume", BOOLEAN.compile(" item_costs() "), TRUE, FALSE))
+                // only a bucket that was actually used up may be refilled on return - else casting with item costs off would turn empty buckets into free water buckets
+                .addAction(PutVarAction.makeBoolean("shoot", BOOLEAN.compile(" item_costs() "), "refill_allowed"))
+                .addAction(BooleanActivationAction.make("shoot", "consume", BOOLEAN.reference("refill_allowed"), TRUE, FALSE))
                 .addAction(OverrideItemAction.make("consume", "item", INT.reference("amount"), INT.reference("item_damage"), TAG.immediate(new CompoundTag()), SpellsUtil.objectToString(Items.BUCKET, BuiltInRegistries.ITEM)))
                 .addAction(GetEntityUUIDAction.make("shoot", OWNER, "owner_uuid_return"))
                 .addAction(CallFunctionAction.make("shoot", getFunction(SpellFunctions.BURN_MANA_COST), Map.of(), Map.of(), Map.of()))
-                .addAction(ShootAction.make("shoot", OWNER, ONE_D, ZERO_D, INT.immediate(100), "on_block_hit", "on_entity_hit", "on_timeout", "projectile", null, List.of("owner_uuid_return")))
-                .addAction(ParticleEmitterAction.make("shoot", "projectile", INT.immediate(100), ONE, INT.immediate(5), DOUBLE.immediate(0.5), TRUE, ZERO_VEC3, ParticleTypes.FALLING_WATER))
+                .addAction(ShootAction.make("shoot", OWNER, ONE_D, ZERO_D, INT.immediate(100), "on_block_hit", "on_entity_hit", "on_timeout", "projectile", null, List.of("owner_uuid_return", "refill_allowed")))
+                .addAction(waterTrail("shoot", "projectile", 100))
                 .addAction(PlaySoundAction.make("shoot", OWNER, SoundEvents.BUCKET_EMPTY, ONE_D, ONE_D))
+                .addAction(PlayAnimationAction.make("shoot", OWNER, STRING.immediate(PlayerAnimations.WHIP.toString()), STRING.immediate(PlayerAnimations.WHIP_1P.toString())))
                 .addAction(BooleanActivationAction.make("on_entity_hit", "no_pvp", BOOLEAN.compile(" !pvp() "), TRUE, FALSE))
                 .addAction(FilterPlayerTargetsAction.make("no_pvp", "", ENTITY_HIT, TRUE))
                 .addAction(SourcedDamageAction.make("on_entity_hit", ENTITY_HIT, DOUBLE.reference("damage"), PROJECTILE))
@@ -969,12 +1000,13 @@ public class SpellsGen
                 .addAction(ActivateAction.make("on_block_hit", "return"))
                 .addAction(CopyTargetsAction.make("on_timeout", "position", PROJECTILE))
                 .addAction(ActivateAction.make("on_timeout", "return"))
+                .addAction(SpawnParticlesAction.make("return", "position", ParticleTypes.SPLASH, INT.immediate(20), DOUBLE.immediate(0.3)))
                 .addAction(EntityUUIDTargetAction.make("return", "return_target", STRING.reference("owner_uuid_return")))
-                .addAction(HomeAction.make("return", "position", "return_target", ONE_D, INT.immediate(100), "dummy_block_hit", "on_entity_hit_return", "dummy_timeout", "projectile", null, List.of("owner_uuid_return")))
-                .addAction(ParticleEmitterAction.make("return", "projectile", INT.immediate(100), ONE, INT.immediate(5), DOUBLE.immediate(0.1), TRUE, ZERO_VEC3, ParticleTypes.FALLING_WATER))
+                .addAction(HomeAction.make("return", "position", "return_target", ONE_D, INT.immediate(100), "dummy_block_hit", "on_entity_hit_return", "dummy_timeout", "projectile", null, List.of("owner_uuid_return", "refill_allowed")))
+                .addAction(waterTrail("return", "projectile", 100))
                 .addAction(GetEntityTypeAction.make("on_entity_hit_return", ENTITY_HIT, "", "", "is_player"))
                 .addAction(GetEntityUUIDAction.make("on_entity_hit_return", ENTITY_HIT, "hit_uuid"))
-                .addAction(BooleanActivationAction.make("on_entity_hit_return", "refill", BOOLEAN.compile(" is_player && (hit_uuid == owner_uuid_return) "), TRUE, FALSE))
+                .addAction(BooleanActivationAction.make("on_entity_hit_return", "refill", BOOLEAN.compile(" is_player && (hit_uuid == owner_uuid_return) && refill_allowed "), TRUE, FALSE))
                 .addAction(MainhandItemTargetAction.make("refill", ENTITY_HIT, "item"))
                 .addAction(ActivateAction.make("refill", "do_refill"))
                 .addAction(ItemEqualsAction.make("do_refill", "item", new ItemStack(Items.BUCKET), TRUE, ONE, INT.immediate(-1)))
@@ -996,7 +1028,12 @@ public class SpellsGen
         );
 
         //TODO POTION_SHOT
+        // potion id -> its vanilla display color (hex), so the particles can match the potion without a client-side registry lookup
+        CompoundTag potionColors = new CompoundTag();
+        BuiltInRegistries.POTION.holders().forEach(potion -> potionColors.putString(potion.key().location().toString(), String.format("%06X", PotionContents.getColor(potion) & 0xFFFFFF)));
+
         addSpell(Spells.POTION_SHOT, new Spell(modId, "potion_shot", Spells.KEY_POTION_SHOT, 5F)
+                .addParameter(TAG, "potion_colors", potionColors)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(MainhandItemTargetAction.make(ACTIVE, OWNER, "item"))
                 .addAction(ActivateAction.make(ACTIVE, "shoot"))
@@ -1011,12 +1048,67 @@ public class SpellsGen
                 .addAction(BooleanActivationAction.make("shoot", "consume", BOOLEAN.compile(" item_costs() "), TRUE, FALSE))
                 .addAction(OverrideItemAction.make("consume", "item", INT.reference("amount"), INT.reference("damage"), TAG.immediate(new CompoundTag()), SpellsUtil.objectToString(Items.GLASS_BOTTLE, BuiltInRegistries.ITEM)))
                 .addAction(PutVarAction.makeString("shoot", STRING.compile(" get_nbt_string(get_nbt_tag(get_nbt_tag(item_tag, 'components'), 'minecraft:potion_contents'), 'potion') "), "potion"))
+                .addAction(PutVarAction.makeVec3("shoot", VEC3.compile(" nbt_contains(potion_colors, potion) ? hex_to_vec3(get_nbt_string(potion_colors, potion)) : vec3(0.22, 0.36, 0.78) "), "potion_color"))
                 .addAction(CallFunctionAction.make("shoot", getFunction(SpellFunctions.BURN_MANA_COST), Map.of(), Map.of(), Map.of()))
-                .addAction(ShootAction.make("shoot", OWNER, DOUBLE.immediate(2D), ZERO_D, INT.immediate(100), "", "on_entity_hit", "", "projectile", null, List.of("potion")))
+                .addAction(ShootAction.make("shoot", OWNER, DOUBLE.immediate(2D), ZERO_D, INT.immediate(100), "on_block_hit", "on_entity_hit", "", "projectile", null, List.of("potion", "potion_color")))
+                // swirling core around the projectile + sparkle trail it leaves behind, both in the potion's color
+                .addAction(CustomParticleEmitterPositionAction.make(
+                        "shoot", "projectile",
+                        INT.immediate(8),
+                        INT.immediate(100),
+                        INT.immediate(0),
+                        CustomParticleAttachMode.RELATIVE, CustomParticleAttachMode.RELATIVE,
+                        List.of("potion_color"),
+                        "vec3(sin(to_radians(to_double(age * 25 + index * 45))), cos(to_radians(to_double(age * 25 + index * 45))), 0.0) * 0.15",
+                        "potion_color",
+                        "0.9"
+                ))
+                .addAction(CustomParticleEmitterMotionAction.make(
+                        "shoot", "projectile",
+                        INT.immediate(3),
+                        INT.immediate(100),
+                        INT.immediate(1),
+                        INT.immediate(0),
+                        CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE,
+                        List.of("potion_color"),
+                        "source_motion * (-t) + dir * 0.1",
+                        "dir * 0.015",
+                        "potion_color * (0.75 + 0.25 * shade)",
+                        "1.0 - to_double(age) / to_double(particle_max_age)",
+                        "12 + next_int(6)",
+                        List.of(
+                                new CustomParticleInitEntry(DOUBLE, "t", "to_double(index) / 3.0"),
+                                new CustomParticleInitEntry(VEC3, "dir", "normalize(vec3(random_double() - 0.5, random_double() - 0.5, random_double() - 0.5))"),
+                                new CustomParticleInitEntry(DOUBLE, "shade", "random_double()")
+                        )
+                ))
                 .addAction(PlaySoundAction.make("shoot", OWNER, SoundEvents.BOTTLE_EMPTY, ONE_D, ONE_D))
+                .addAction(PlayAnimationAction.make("shoot", OWNER, STRING.immediate(PlayerAnimations.THROW.toString()), STRING.immediate(PlayerAnimations.THROW_1P.toString())))
                 .addAction(BooleanActivationAction.make("on_entity_hit", "no_pvp", BOOLEAN.compile(" !pvp() "), TRUE, FALSE))
                 .addAction(FilterPlayerTargetsAction.make("no_pvp", "", ENTITY_HIT, TRUE))
                 .addAction(ApplyPotionEffectAction.make("on_entity_hit", ENTITY_HIT, STRING.reference("potion")))
+                // colored burst on whoever got hit
+                .addAction(CustomParticleEmitterMotionAction.make(
+                        "on_entity_hit", ENTITY_HIT,
+                        INT.immediate(20),
+                        INT.immediate(20),
+                        INT.immediate(0),
+                        INT.immediate(0),
+                        CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE,
+                        List.of("potion_color"),
+                        "vec3(0.0, 1.0, 0.0) + dir * 0.3",
+                        "dir * 0.08 * (1.0 - to_double(age) / to_double(particle_max_age))",
+                        "potion_color * (0.75 + 0.25 * shade)",
+                        "1.0 - to_double(age) / to_double(particle_max_age)",
+                        "15",
+                        List.of(
+                                new CustomParticleInitEntry(VEC3, "dir", "normalize(vec3(random_double() - 0.5, random_double() - 0.5, random_double() - 0.5))"),
+                                new CustomParticleInitEntry(DOUBLE, "shade", "random_double()")
+                        )
+                ))
+                .addAction(PlaySoundAction.make("on_entity_hit", HIT_POSITION, SoundEvents.SPLASH_POTION_BREAK, ONE_D, ONE_D))
+                .addAction(SpawnParticlesAction.make("on_block_hit", HIT_POSITION, ParticleTypes.SPLASH, INT.immediate(16), DOUBLE.immediate(0.2)))
+                .addAction(PlaySoundAction.make("on_block_hit", HIT_POSITION, SoundEvents.SPLASH_POTION_BREAK, ONE_D, ONE_D))
                 .addEventHook(ACTIVE)
                 .addTooltip(Component.translatable(Spells.KEY_POTION_SHOT_DESC))
                 .addTooltip(Component.empty())

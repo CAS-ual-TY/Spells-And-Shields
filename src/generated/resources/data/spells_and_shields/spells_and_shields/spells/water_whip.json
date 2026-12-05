@@ -113,12 +113,18 @@
       "var/item": "item"
     },
     {
+      "type": "spells_and_shields:put_boolean",
+      "activation": "shoot",
+      "d/boolean/source": "<< item_costs() >>",
+      "var/result": "refill_allowed"
+    },
+    {
       "type": "spells_and_shields:boolean_activation",
       "a/to_activate": "consume",
       "activation": "shoot",
       "d/boolean/activate_if_true": true,
       "d/boolean/deactivate_if_false": false,
-      "d/boolean/input": "<< item_costs() >>"
+      "d/boolean/input": "<<refill_allowed>>"
     },
     {
       "type": "spells_and_shields:override_item",
@@ -147,7 +153,8 @@
       "ad/entity_hit_activation": "on_entity_hit",
       "ad/timeout_activation": "on_timeout",
       "captured_variables": [
-        "owner_uuid_return"
+        "owner_uuid_return",
+        "refill_allowed"
       ],
       "d/double/inaccuracy": 0.0,
       "d/double/velocity": 1.0,
@@ -156,21 +163,36 @@
       "td/projectile": "projectile"
     },
     {
-      "type": "spells_and_shields:particle_emitter",
+      "type": "spells_and_shields:custom_particle_emitter_motion",
       "activation": "shoot",
-      "d/boolean/motion_spread": true,
-      "d/double/spread": 0.5,
-      "d/int/amount": 5,
-      "d/int/delay": 1,
-      "d/int/duration": 100,
-      "d/vec3/offset": [
-        0.0,
-        0.0,
-        0.0
+      "d/int/count": 6,
+      "d/int/delay": 0,
+      "d/int/period": 1,
+      "d/int/total_lifetime": 100,
+      "initialize": [
+        {
+          "type": "spells_and_shields:double",
+          "name": "t",
+          "value": "to_double(index) / 6.0"
+        },
+        {
+          "type": "spells_and_shields:vec3",
+          "name": "jitter",
+          "value": "vec3(random_double() - 0.5, random_double() - 0.5, random_double() - 0.5) * 0.15"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "name": "shade",
+          "value": "random_double()"
+        }
       ],
-      "particle": {
-        "type": "minecraft:falling_water"
-      },
+      "p1/initial_position": "source_motion * (-t) + jitter",
+      "p2/motion": "jitter * 0.1 + vec3(0.0, -0.01 * to_double(age), 0.0)",
+      "p3/color": "vec3(0.15, 0.45, 0.95) + vec3(0.25, 0.3, 0.05) * shade",
+      "p4/alpha": "0.8 * (1.0 - to_double(age) / to_double(particle_max_age))",
+      "p5/particle_lifetime": "10 + next_int(8)",
+      "position_attach_mode": "absolute",
+      "rotation_attach_mode": "absolute",
       "ts/targets": "projectile"
     },
     {
@@ -179,6 +201,13 @@
       "d/double/pitch": 1.0,
       "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:item.bucket.empty",
+      "ts/targets": "owner"
+    },
+    {
+      "type": "spells_and_shields:play_animation",
+      "activation": "shoot",
+      "d/string/first_person_animation": "spells_and_shields:whip_1p",
+      "d/string/third_person_animation": "spells_and_shields:whip",
       "ts/targets": "owner"
     },
     {
@@ -237,6 +266,16 @@
       "activation": "on_timeout"
     },
     {
+      "type": "spells_and_shields:spawn_particles",
+      "activation": "return",
+      "d/double/spread": 0.3,
+      "d/int/count": 20,
+      "particle": {
+        "type": "minecraft:splash"
+      },
+      "ts/targets": "position"
+    },
+    {
       "type": "spells_and_shields:entity_uuid_target",
       "activation": "return",
       "d/string/uuid": "<<owner_uuid_return>>",
@@ -249,7 +288,8 @@
       "ad/entity_hit_activation": "on_entity_hit_return",
       "ad/timeout_activation": "dummy_timeout",
       "captured_variables": [
-        "owner_uuid_return"
+        "owner_uuid_return",
+        "refill_allowed"
       ],
       "d/double/velocity": 1.0,
       "d/int/timeout": 100,
@@ -258,21 +298,36 @@
       "ts/targets": "return_target"
     },
     {
-      "type": "spells_and_shields:particle_emitter",
+      "type": "spells_and_shields:custom_particle_emitter_motion",
       "activation": "return",
-      "d/boolean/motion_spread": true,
-      "d/double/spread": 0.1,
-      "d/int/amount": 5,
-      "d/int/delay": 1,
-      "d/int/duration": 100,
-      "d/vec3/offset": [
-        0.0,
-        0.0,
-        0.0
+      "d/int/count": 6,
+      "d/int/delay": 0,
+      "d/int/period": 1,
+      "d/int/total_lifetime": 100,
+      "initialize": [
+        {
+          "type": "spells_and_shields:double",
+          "name": "t",
+          "value": "to_double(index) / 6.0"
+        },
+        {
+          "type": "spells_and_shields:vec3",
+          "name": "jitter",
+          "value": "vec3(random_double() - 0.5, random_double() - 0.5, random_double() - 0.5) * 0.15"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "name": "shade",
+          "value": "random_double()"
+        }
       ],
-      "particle": {
-        "type": "minecraft:falling_water"
-      },
+      "p1/initial_position": "source_motion * (-t) + jitter",
+      "p2/motion": "jitter * 0.1 + vec3(0.0, -0.01 * to_double(age), 0.0)",
+      "p3/color": "vec3(0.15, 0.45, 0.95) + vec3(0.25, 0.3, 0.05) * shade",
+      "p4/alpha": "0.8 * (1.0 - to_double(age) / to_double(particle_max_age))",
+      "p5/particle_lifetime": "10 + next_int(8)",
+      "position_attach_mode": "absolute",
+      "rotation_attach_mode": "absolute",
       "ts/targets": "projectile"
     },
     {
@@ -295,7 +350,7 @@
       "activation": "on_entity_hit_return",
       "d/boolean/activate_if_true": true,
       "d/boolean/deactivate_if_false": false,
-      "d/boolean/input": "<< is_player && (hit_uuid == owner_uuid_return) >>"
+      "d/boolean/input": "<< is_player && (hit_uuid == owner_uuid_return) && refill_allowed >>"
     },
     {
       "type": "spells_and_shields:mainhand_item_target",
