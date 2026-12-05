@@ -230,6 +230,8 @@ public class SpellContext
      * Moves the variable stored under {@code from} to {@code to} (only if one is present under {@code from}) -
      * used to translate names across a {@code call_function} boundary. A no-op if either name is empty, if they
      * are equal, or if there was no variable under {@code from} to begin with.
+     * The variable is re-created under the new name: a {@link CtxVar} carries its own name, which is what gets
+     * sent/captured (eg. particle emitter captured variables), so it must match the key it is stored under.
      */
     public void renameCtxVar(String from, String to)
     {
@@ -242,8 +244,13 @@ public class SpellContext
 
         if(var != null)
         {
-            ctxVars.put(to, var);
+            ctxVars.put(to, withName(var, to));
         }
+    }
+
+    private static <T> CtxVar<T> withName(CtxVar<T> var, String name)
+    {
+        return new CtxVar<>(var.getType(), name, var.getValue());
     }
 
     public void addLabel(String label, SpellAction spellAction)
@@ -343,7 +350,7 @@ public class SpellContext
      */
     public boolean runNestedActions(SpellFunction function, List<CtxVar<?>> callerParameters)
     {
-        if(nestLimit-- <= 0)
+        if(nestLimit <= 0)
         {
             if(SpellsConfig.DEBUG_SPELLS.get())
             {
@@ -351,6 +358,8 @@ public class SpellContext
             }
             return false;
         }
+
+        nestLimit--;
 
         int savedIndex = index;
         Map<String, Label> savedLabels = labels;
@@ -362,6 +371,9 @@ public class SpellContext
 
         labels = savedLabels;
         index = savedIndex;
+
+        // the limit is on nesting depth, not on the total amount of calls - a returned call frees its level again
+        nestLimit++;
 
         return true;
     }
