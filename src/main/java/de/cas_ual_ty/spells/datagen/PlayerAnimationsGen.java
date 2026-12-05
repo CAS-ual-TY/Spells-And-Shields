@@ -97,7 +97,9 @@ public class PlayerAnimationsGen implements DataProvider
     public CompletableFuture<?> run(CachedOutput output)
     {
         return CompletableFuture.allOf(
-                writePairWithOff(output, PlayerAnimations.STAB, PlayerAnimations.STAB_OFF, PlayerAnimations.STAB_1P, PlayerAnimations.STAB_1P_OFF, stab(), reverse(stab()), stab1p(), reverse(stab1p()))
+                writePairWithOff(output, PlayerAnimations.STAB, PlayerAnimations.STAB_OFF, PlayerAnimations.STAB_1P, PlayerAnimations.STAB_1P_OFF, stab(), reverse(stab()), stab1p(), reverse(stab1p())),
+                writePairWithOff(output, PlayerAnimations.WHIP, PlayerAnimations.WHIP_OFF, PlayerAnimations.WHIP_1P, PlayerAnimations.WHIP_1P_OFF, whip(), reverse(whip()), whip1p(), reverse(whip1p())),
+                writePairWithOff(output, PlayerAnimations.THROW, PlayerAnimations.THROW_OFF, PlayerAnimations.THROW_1P, PlayerAnimations.THROW_1P_OFF, throwing(), reverse(throwing()), throwing1p(), reverse(throwing1p()))
         );
     }
 
@@ -173,6 +175,120 @@ public class PlayerAnimationsGen implements DataProvider
                 "0.20", vec(0, 0, -7),
                 "0.35", eased(0, 0, -6, LINEAR),
                 "0.6", vec(0, 0, 0)
+        ));
+
+        JsonObject bones = new JsonObject();
+        bones.add(RIGHT_ARM, rightArm);
+        animation.add("bones", bones);
+
+        return animation;
+    }
+
+    /**
+     * Whip crack: arm winds up overhead (body twisting the shoulder back), then snaps down-forward with an
+     * accelerating ease, holds briefly at the end of the crack, and recovers.
+     */
+    protected JsonObject whip()
+    {
+        JsonObject animation = animation(0.6, false);
+
+        JsonObject bones = new JsonObject();
+        bones.add(RIGHT_ARM, bone(ROTATION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.2", eased(-170, -15, 15, EASE_IN_CUBIC),
+                "0.32", eased(-45, 15, -5, EASE_OUT_QUAD),
+                "0.38", eased(-55, 15, -5, EASE_IN_OUT_SINE),
+                "0.6", vec(0, 0, 0)
+        )));
+        bones.add(BODY, bone(ROTATION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.2", eased(0, 15, 0, EASE_IN_CUBIC),
+                "0.32", eased(0, -20, 0, EASE_IN_OUT_SINE),
+                "0.6", vec(0, 0, 0)
+        )));
+        animation.add("bones", bones);
+
+        return animation;
+    }
+
+    protected JsonObject whip1p()
+    {
+        JsonObject animation = animation(0.8, false);
+
+        JsonObject rightArm = new JsonObject();
+        rightArm.add(ROTATION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.15", eased(-150, 10, 10, EASE_IN_CUBIC),
+                "0.27", eased(-70, 10, 5, EASE_OUT_QUAD),
+                "0.4", eased(-75, 10, 5, EASE_IN_OUT_SINE),
+                "0.7", vec(0, 0, 0)
+        ));
+        rightArm.add(POSITION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.15", eased(0, 3, 3, EASE_IN_CUBIC),
+                "0.27", eased(0, 0, -6, EASE_OUT_QUAD),
+                "0.4", eased(0, 0, -5, EASE_IN_OUT_SINE),
+                "0.7", vec(0, 0, 0)
+        ));
+
+        JsonObject bones = new JsonObject();
+        bones.add(RIGHT_ARM, rightArm);
+        animation.add("bones", bones);
+
+        return animation;
+    }
+
+    /**
+     * Overhand throw: arm cocks back up behind the head (body twisting back, other arm raised for balance),
+     * releases forward and follows through. Named "throwing" since "throw" is a Java keyword.
+     */
+    protected JsonObject throwing()
+    {
+        JsonObject animation = animation(0.55, false);
+
+        JsonObject bones = new JsonObject();
+        bones.add(RIGHT_ARM, bone(ROTATION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.18", eased(-150, 0, 20, EASE_IN_QUAD),
+                "0.3", eased(-80, 20, 0, EASE_OUT_QUAD),
+                "0.36", eased(-60, 20, 0, EASE_IN_OUT_SINE),
+                "0.55", vec(0, 0, 0)
+        )));
+        bones.add(LEFT_ARM, bone(ROTATION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.18", eased(-30, 0, -10, EASE_IN_QUAD),
+                "0.3", eased(10, 0, -5, EASE_IN_OUT_SINE),
+                "0.55", vec(0, 0, 0)
+        )));
+        bones.add(BODY, bone(ROTATION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.18", eased(0, 20, 0, EASE_IN_QUAD),
+                "0.3", eased(0, -15, 0, EASE_IN_OUT_SINE),
+                "0.55", vec(0, 0, 0)
+        )));
+        animation.add("bones", bones);
+
+        return animation;
+    }
+
+    protected JsonObject throwing1p()
+    {
+        JsonObject animation = animation(0.8, false);
+
+        JsonObject rightArm = new JsonObject();
+        rightArm.add(ROTATION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.15", eased(-140, 0, 15, EASE_IN_QUAD),
+                "0.27", eased(-85, 10, 5, EASE_OUT_QUAD),
+                "0.4", eased(-85, 10, 5, EASE_IN_OUT_SINE),
+                "0.65", vec(0, 0, 0)
+        ));
+        rightArm.add(POSITION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.15", eased(0, 2, 4, EASE_IN_QUAD),
+                "0.27", eased(0, 0, -7, EASE_OUT_QUAD),
+                "0.4", eased(0, 0, -6, EASE_IN_OUT_SINE),
+                "0.65", vec(0, 0, 0)
         ));
 
         JsonObject bones = new JsonObject();

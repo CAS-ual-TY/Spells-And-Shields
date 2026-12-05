@@ -17,6 +17,16 @@ public class PlayerAnimations
     public static final ResourceLocation STAB_OFF = rl("stab_off");
     public static final ResourceLocation STAB_1P = rl("stab_1p");
     public static final ResourceLocation STAB_1P_OFF = rl("stab_1p_off");
+    
+    public static final ResourceLocation WHIP = rl("whip");
+    public static final ResourceLocation WHIP_OFF = rl("whip_off");
+    public static final ResourceLocation WHIP_1P = rl("whip_1p");
+    public static final ResourceLocation WHIP_1P_OFF = rl("whip_1p_off");
+    
+    public static final ResourceLocation THROW = rl("throw");
+    public static final ResourceLocation THROW_OFF = rl("throw_off");
+    public static final ResourceLocation THROW_1P = rl("throw_1p");
+    public static final ResourceLocation THROW_1P_OFF = rl("throw_1p_off");
 
     private static ResourceLocation rl(String path)
     {
