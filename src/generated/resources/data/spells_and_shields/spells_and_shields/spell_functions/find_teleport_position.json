@@ -1,0 +1,229 @@
+{
+  "f1/parameters": [
+    {
+      "type": "spells_and_shields:double",
+      "value": 32.0,
+      "var/name": "_range"
+    },
+    {
+      "type": "spells_and_shields:int",
+      "value": 10,
+      "var/name": "_max_attempts"
+    },
+    {
+      "type": "spells_and_shields:int",
+      "value": 10,
+      "var/name": "_max_inner_attempts"
+    }
+  ],
+  "f2/map_activations": {
+    "active": "_active"
+  },
+  "f4/map_targets": {
+    "owner": "_owner"
+  },
+  "f5/actions": [
+    {
+      "type": "spells_and_shields:put_int",
+      "activation": "_active",
+      "d/int/source": "<<_max_attempts>>",
+      "var/result": "_attempts"
+    },
+    {
+      "type": "spells_and_shields:label",
+      "activation": "_active",
+      "label": "loop"
+    },
+    {
+      "type": "spells_and_shields:clear_targets",
+      "activation": "_active",
+      "td/destination": "_below"
+    },
+    {
+      "type": "spells_and_shields:clear_targets",
+      "activation": "_active",
+      "td/destination": "_feet"
+    },
+    {
+      "type": "spells_and_shields:clear_targets",
+      "activation": "_active",
+      "td/destination": "_head"
+    },
+    {
+      "type": "spells_and_shields:put_int",
+      "activation": "_active",
+      "d/int/source": "<<_max_inner_attempts>>",
+      "var/result": "_inner_attempts"
+    },
+    {
+      "type": "spells_and_shields:put_double",
+      "activation": "_active",
+      "d/double/source": "<< random_double() * 2 * _range - _range >>",
+      "var/result": "_x"
+    },
+    {
+      "type": "spells_and_shields:get_position",
+      "activation": "_active",
+      "t/source": "_center",
+      "var/position": "_start_pos"
+    },
+    {
+      "type": "spells_and_shields:put_double",
+      "activation": "_active",
+      "d/double/source": "<< min(max_block_height, max(min_block_height, get_y(_start_pos) + random_double() * 2 * _range - _range)) - get_y(_start_pos) >>",
+      "var/result": "_y"
+    },
+    {
+      "type": "spells_and_shields:put_double",
+      "activation": "_active",
+      "d/double/source": "<< random_double() * 2 * _range - _range >>",
+      "var/result": "_z"
+    },
+    {
+      "type": "spells_and_shields:offset_block",
+      "activation": "_active",
+      "d/vec3/offset": "<< vec3(_x, _y, _z) >>",
+      "td/result": "_below",
+      "ts/targets": "_center"
+    },
+    {
+      "type": "spells_and_shields:offset_block",
+      "activation": "_active",
+      "d/vec3/offset": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "td/result": "_feet",
+      "ts/targets": "_below"
+    },
+    {
+      "type": "spells_and_shields:offset_block",
+      "activation": "_active",
+      "d/vec3/offset": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "td/result": "_head",
+      "ts/targets": "_feet"
+    },
+    {
+      "type": "spells_and_shields:label",
+      "activation": "_active",
+      "label": "inner_loop"
+    },
+    {
+      "type": "spells_and_shields:get_block",
+      "activation": "_active",
+      "t/target": "_below",
+      "var/block": "",
+      "var/block_state": "",
+      "var/is_air": "_below_is_air"
+    },
+    {
+      "type": "spells_and_shields:get_block",
+      "activation": "_active",
+      "t/target": "_feet",
+      "var/block": "",
+      "var/block_state": "",
+      "var/is_air": "_feet_is_air"
+    },
+    {
+      "type": "spells_and_shields:get_block",
+      "activation": "_active",
+      "t/target": "_head",
+      "var/block": "",
+      "var/block_state": "",
+      "var/is_air": "_head_is_air"
+    },
+    {
+      "type": "spells_and_shields:boolean_activation",
+      "a/to_activate": "_success",
+      "activation": "_active",
+      "d/boolean/activate_if_true": true,
+      "d/boolean/deactivate_if_false": true,
+      "d/boolean/input": "<< !_below_is_air && _feet_is_air && _head_is_air >>"
+    },
+    {
+      "type": "spells_and_shields:deactivate",
+      "a/to_deactivate": "_active",
+      "activation": "_success"
+    },
+    {
+      "type": "spells_and_shields:clear_targets",
+      "activation": "_active",
+      "td/destination": "_below"
+    },
+    {
+      "type": "spells_and_shields:pick_target",
+      "activation": "_active",
+      "boolean/random": false,
+      "boolean/remove": true,
+      "td/destination": "_below",
+      "ts/source": "_feet"
+    },
+    {
+      "type": "spells_and_shields:pick_target",
+      "activation": "_active",
+      "boolean/random": false,
+      "boolean/remove": true,
+      "td/destination": "_feet",
+      "ts/source": "_head"
+    },
+    {
+      "type": "spells_and_shields:offset_block",
+      "activation": "_active",
+      "d/vec3/offset": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "td/result": "_head",
+      "ts/targets": "_feet"
+    },
+    {
+      "type": "spells_and_shields:put_int",
+      "activation": "_active",
+      "d/int/source": "<< _inner_attempts - 1 >>",
+      "var/result": "_inner_attempts"
+    },
+    {
+      "type": "spells_and_shields:branch",
+      "activation": "_active",
+      "d/boolean/conditional": "<< _inner_attempts > 0 >>",
+      "label": "inner_loop"
+    },
+    {
+      "type": "spells_and_shields:put_int",
+      "activation": "_active",
+      "d/int/source": "<< _attempts - 1 >>",
+      "var/result": "_attempts"
+    },
+    {
+      "type": "spells_and_shields:branch",
+      "activation": "_active",
+      "d/boolean/conditional": "<< _attempts > 0 >>",
+      "label": "loop"
+    },
+    {
+      "type": "spells_and_shields:get_position",
+      "activation": "_success",
+      "t/source": "_feet",
+      "var/position": "_feet_pos"
+    },
+    {
+      "type": "spells_and_shields:put_double",
+      "activation": "_success",
+      "d/double/source": "<< get_y(_feet_pos) - floor(get_y(_feet_pos)) >>",
+      "var/result": "_feet_pos_floor"
+    },
+    {
+      "type": "spells_and_shields:offset_block",
+      "activation": "_success",
+      "d/vec3/offset": "<< vec3(0, -_feet_pos_floor, 0) >>",
+      "td/result": "_teleport_position",
+      "ts/targets": "_feet"
+    }
+  ]
+}

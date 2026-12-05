@@ -1,0 +1,51 @@
+{
+  "f1/parameters": [
+    {
+      "type": "spells_and_shields:string",
+      "value": "",
+      "var/name": "_key"
+    },
+    {
+      "type": "spells_and_shields:boolean",
+      "value": true,
+      "var/name": "_equipping"
+    }
+  ],
+  "f2/map_activations": {
+    "active": "_active"
+  },
+  "f4/map_targets": {
+    "owner": "_owner"
+  },
+  "f5/actions": [
+    {
+      "type": "spells_and_shields:put_string",
+      "activation": "_active",
+      "d/string/source": "<< uuid_from_string(_key + spell_slot) >>",
+      "var/result": "_loop_uuid"
+    },
+    {
+      "type": "spells_and_shields:boolean_activation",
+      "a/to_activate": "_apply",
+      "activation": "_active",
+      "d/boolean/activate_if_true": true,
+      "d/boolean/deactivate_if_false": false,
+      "d/boolean/input": "<<_equipping>>"
+    },
+    {
+      "type": "spells_and_shields:boolean_activation",
+      "a/to_activate": "_remove",
+      "activation": "_active",
+      "d/boolean/activate_if_true": true,
+      "d/boolean/deactivate_if_false": false,
+      "d/boolean/input": "<< !_equipping >>"
+    },
+    {
+      "type": "spells_and_shields:remove_delayed_spell",
+      "activation": "_remove",
+      "d/boolean/force_activate": false,
+      "d/string/uuid": "<<_loop_uuid>>",
+      "ts/targets": "_owner"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "f1/parameters": [
+    {
+      "type": "spells_and_shields:string",
+      "value": "FFFFFF",
+      "var/name": "fx_color_from"
+    },
+    {
+      "type": "spells_and_shields:string",
+      "value": "FFFFFF",
+      "var/name": "fx_color_to"
+    },
+    {
+      "type": "spells_and_shields:int",
+      "value": 16,
+      "var/name": "fx_count"
+    },
+    {
+      "type": "spells_and_shields:int",
+      "value": 20,
+      "var/name": "fx_lifetime"
+    },
+    {
+      "type": "spells_and_shields:double",
+      "value": 0.5,
+      "var/name": "fx_radius"
+    }
+  ],
+  "f2/map_activations": {
+    "active": "_active"
+  },
+  "f4/map_targets": {
+    "owner": "_target"
+  },
+  "f5/actions": [
+    {
+      "type": "spells_and_shields:custom_particle_emitter_position",
+      "activation": "_active",
+      "captured_variables": [
+        "fx_color_from",
+        "fx_color_to",
+        "fx_radius"
+      ],
+      "d/int/count": "<<fx_count>>",
+      "d/int/delay": 0,
+      "d/int/period": 0,
+      "d/int/total_lifetime": "<<fx_lifetime>>",
+      "initialize": [
+        {
+          "type": "spells_and_shields:vec3",
+          "name": "dir",
+          "value": "normalize(vec3(random_double() - 0.5, random_double() - 0.5, random_double() - 0.5))"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "name": "phase",
+          "value": "random_double() * 360.0"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "name": "shade",
+          "value": "random_double()"
+        }
+      ],
+      "p1/position": "dir * (fx_radius * (1.0 + 0.3 * sin(to_radians(to_double(age * 30) + phase))))",
+      "p2/color": "hex_to_vec3(fx_color_from) + (hex_to_vec3(fx_color_to) - hex_to_vec3(fx_color_from)) * shade",
+      "p3/alpha": "0.9",
+      "position_attach_mode": "relative",
+      "rotation_attach_mode": "relative",
+      "ts/targets": "_target"
+    }
+  ]
+}

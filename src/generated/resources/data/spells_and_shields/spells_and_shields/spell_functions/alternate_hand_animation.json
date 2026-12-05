@@ -1,0 +1,98 @@
+{
+  "f1/parameters": [
+    {
+      "type": "spells_and_shields:string",
+      "value": "",
+      "var/name": "_animation"
+    },
+    {
+      "type": "spells_and_shields:string",
+      "value": "",
+      "var/name": "_animation_1p"
+    },
+    {
+      "type": "spells_and_shields:string",
+      "value": "",
+      "var/name": "_animation_off"
+    },
+    {
+      "type": "spells_and_shields:string",
+      "value": "",
+      "var/name": "_animation_1p_off"
+    },
+    {
+      "type": "spells_and_shields:string",
+      "value": "_animation",
+      "var/name": "_animation_key"
+    },
+    {
+      "type": "spells_and_shields:int",
+      "value": 20,
+      "var/name": "_animation_switch_time"
+    }
+  ],
+  "f2/map_activations": {
+    "active": "_active"
+  },
+  "f4/map_targets": {
+    "owner": "_owner"
+  },
+  "f5/actions": [
+    {
+      "type": "spells_and_shields:put_string",
+      "activation": "_active",
+      "d/string/source": "<< uuid_from_string(_animation_key) >>",
+      "var/result": "_animation_uuid"
+    },
+    {
+      "type": "spells_and_shields:activate",
+      "a/to_activate": "_animation_main",
+      "activation": "_active"
+    },
+    {
+      "type": "spells_and_shields:activate",
+      "a/to_activate": "_animation_offhand",
+      "activation": "_active"
+    },
+    {
+      "type": "spells_and_shields:check_has_delayed_spell",
+      "activation": "_animation_offhand",
+      "d/string/uuid": "<<_animation_uuid>>",
+      "t/target": "_owner"
+    },
+    {
+      "type": "spells_and_shields:deactivate",
+      "a/to_deactivate": "_animation_main",
+      "activation": "_animation_offhand"
+    },
+    {
+      "type": "spells_and_shields:add_delayed_spell",
+      "activation": "_animation_main",
+      "ad/on_remove": "",
+      "d/int/tick_time": "<<_animation_switch_time>>",
+      "d/string/uuid": "<<_animation_uuid>>",
+      "ts/targets": "_owner"
+    },
+    {
+      "type": "spells_and_shields:remove_delayed_spell",
+      "activation": "_animation_offhand",
+      "d/boolean/force_activate": false,
+      "d/string/uuid": "<<_animation_uuid>>",
+      "ts/targets": "_owner"
+    },
+    {
+      "type": "spells_and_shields:play_animation",
+      "activation": "_animation_main",
+      "d/string/first_person_animation": "<<_animation_1p>>",
+      "d/string/third_person_animation": "<<_animation>>",
+      "ts/targets": "_owner"
+    },
+    {
+      "type": "spells_and_shields:play_animation",
+      "activation": "_animation_offhand",
+      "d/string/first_person_animation": "<<_animation_1p_off>>",
+      "d/string/third_person_animation": "<<_animation_off>>",
+      "ts/targets": "_owner"
+    }
+  ]
+}

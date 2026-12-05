@@ -1,0 +1,30 @@
+{
+  "f1/parameters": [],
+  "f2/map_activations": {
+    "active": "_active"
+  },
+  "f4/map_targets": {
+    "owner": "_owner"
+  },
+  "f5/actions": [
+    {
+      "type": "spells_and_shields:get_target_group_size",
+      "activation": "_active",
+      "td/source": "_targets",
+      "var/result": "_target_count"
+    },
+    {
+      "type": "spells_and_shields:boolean_activation",
+      "a/to_activate": "_fail",
+      "activation": "_active",
+      "d/boolean/activate_if_true": true,
+      "d/boolean/deactivate_if_false": false,
+      "d/boolean/input": "<< _target_count <= 0 >>"
+    },
+    {
+      "type": "spells_and_shields:deactivate",
+      "a/to_deactivate": "_active",
+      "activation": "_fail"
+    }
+  ]
+}

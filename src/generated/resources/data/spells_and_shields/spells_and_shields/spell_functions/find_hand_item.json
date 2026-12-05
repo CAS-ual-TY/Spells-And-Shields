@@ -1,0 +1,99 @@
+{
+  "f1/parameters": [
+    {
+      "type": "spells_and_shields:tag",
+      "value": {},
+      "var/name": "_accepted_items"
+    },
+    {
+      "type": "spells_and_shields:tag",
+      "value": {},
+      "var/name": "_required_amounts"
+    }
+  ],
+  "f2/map_activations": {
+    "active": "_active"
+  },
+  "f4/map_targets": {
+    "owner": "_owner"
+  },
+  "f5/actions": [
+    {
+      "type": "spells_and_shields:mainhand_item_target",
+      "activation": "_active",
+      "t/source": "_owner",
+      "td/item": "_item"
+    },
+    {
+      "type": "spells_and_shields:get_item_attributes",
+      "activation": "_active",
+      "t/source": "_item",
+      "var/amount": "_item_amount",
+      "var/compound_tag": "",
+      "var/damage": "",
+      "var/item": "_item_id"
+    },
+    {
+      "type": "spells_and_shields:boolean_activation",
+      "a/to_activate": "_found",
+      "activation": "_active",
+      "d/boolean/activate_if_true": true,
+      "d/boolean/deactivate_if_false": false,
+      "d/boolean/input": "<< nbt_contains(_accepted_items, _item_id) && (!item_costs() || !nbt_contains(_required_amounts, _item_id)) >>"
+    },
+    {
+      "type": "spells_and_shields:boolean_activation",
+      "a/to_activate": "_found",
+      "activation": "_active",
+      "d/boolean/activate_if_true": true,
+      "d/boolean/deactivate_if_false": false,
+      "d/boolean/input": "<< nbt_contains(_accepted_items, _item_id) && item_costs() && _item_amount >= get_nbt_int(_required_amounts, _item_id) >>"
+    },
+    {
+      "type": "spells_and_shields:activate",
+      "a/to_activate": "_hand_offhand",
+      "activation": "_active"
+    },
+    {
+      "type": "spells_and_shields:deactivate",
+      "a/to_deactivate": "_hand_offhand",
+      "activation": "_found"
+    },
+    {
+      "type": "spells_and_shields:clear_targets",
+      "activation": "_hand_offhand",
+      "td/destination": "_item"
+    },
+    {
+      "type": "spells_and_shields:offhand_item_target",
+      "activation": "_hand_offhand",
+      "t/source": "_owner",
+      "td/item": "_item"
+    },
+    {
+      "type": "spells_and_shields:get_item_attributes",
+      "activation": "_hand_offhand",
+      "t/source": "_item",
+      "var/amount": "_item_amount",
+      "var/compound_tag": "",
+      "var/damage": "",
+      "var/item": "_item_id"
+    },
+    {
+      "type": "spells_and_shields:boolean_activation",
+      "a/to_activate": "_found",
+      "activation": "_hand_offhand",
+      "d/boolean/activate_if_true": true,
+      "d/boolean/deactivate_if_false": false,
+      "d/boolean/input": "<< nbt_contains(_accepted_items, _item_id) && (!item_costs() || !nbt_contains(_required_amounts, _item_id)) >>"
+    },
+    {
+      "type": "spells_and_shields:boolean_activation",
+      "a/to_activate": "_found",
+      "activation": "_hand_offhand",
+      "d/boolean/activate_if_true": true,
+      "d/boolean/deactivate_if_false": false,
+      "d/boolean/input": "<< nbt_contains(_accepted_items, _item_id) && item_costs() && _item_amount >= get_nbt_int(_required_amounts, _item_id) >>"
+    }
+  ]
+}

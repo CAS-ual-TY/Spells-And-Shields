@@ -1,0 +1,49 @@
+{
+  "f1/parameters": [
+    {
+      "type": "spells_and_shields:string",
+      "value": "minecraft:air",
+      "var/name": "_remainder"
+    }
+  ],
+  "f2/map_activations": {
+    "active": "_active"
+  },
+  "f4/map_targets": {
+    "owner": "_owner"
+  },
+  "f5/actions": [
+    {
+      "type": "spells_and_shields:get_is_creative",
+      "activation": "_active",
+      "t/source": "_owner",
+      "var/is_creative": "_is_creative"
+    },
+    {
+      "type": "spells_and_shields:boolean_activation",
+      "a/to_activate": "_consume",
+      "activation": "_active",
+      "d/boolean/activate_if_true": true,
+      "d/boolean/deactivate_if_false": false,
+      "d/boolean/input": "<< item_costs() && !_is_creative >>"
+    },
+    {
+      "type": "spells_and_shields:get_item_attributes",
+      "activation": "_consume",
+      "t/source": "_item",
+      "var/amount": "_amount",
+      "var/compound_tag": "",
+      "var/damage": "_damage",
+      "var/item": ""
+    },
+    {
+      "type": "spells_and_shields:override_item",
+      "activation": "_consume",
+      "d/compound_tag/tag": {},
+      "d/int/amount": "<<_amount>>",
+      "d/int/damage": "<<_damage>>",
+      "d/string/item": "<<_remainder>>",
+      "t/target": "_item"
+    }
+  ]
+}

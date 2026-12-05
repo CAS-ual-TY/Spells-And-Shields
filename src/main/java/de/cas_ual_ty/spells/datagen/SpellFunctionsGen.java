@@ -1,11 +1,33 @@
 package de.cas_ual_ty.spells.datagen;
 
+import de.cas_ual_ty.spells.client.particle.CustomParticleAttachMode;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellFunctions;
 import de.cas_ual_ty.spells.spell.SpellFunction;
 import de.cas_ual_ty.spells.spell.action.SpellAction;
+import de.cas_ual_ty.spells.spell.action.animation.PlayAnimationAction;
+import de.cas_ual_ty.spells.spell.action.control.*;
+import de.cas_ual_ty.spells.spell.action.delayed.AddDelayedSpellAction;
+import de.cas_ual_ty.spells.spell.action.delayed.CheckHasDelayedSpellAction;
+import de.cas_ual_ty.spells.spell.action.delayed.RemoveDelayedSpellAction;
+import de.cas_ual_ty.spells.spell.action.entity.GetIsCreativeAction;
+import de.cas_ual_ty.spells.spell.action.entity.GetPositionAction;
+import de.cas_ual_ty.spells.spell.action.item.GetItemAttributesAction;
+import de.cas_ual_ty.spells.spell.action.item.MainhandItemTargetAction;
+import de.cas_ual_ty.spells.spell.action.item.OffhandItemTargetAction;
+import de.cas_ual_ty.spells.spell.action.item.OverrideItemAction;
+import de.cas_ual_ty.spells.spell.action.level.GetBlockAction;
+import de.cas_ual_ty.spells.spell.action.level.OffsetBlockAction;
+import de.cas_ual_ty.spells.spell.action.target.ClearTargetsAction;
+import de.cas_ual_ty.spells.spell.action.target.FilterPlayerTargetsAction;
+import de.cas_ual_ty.spells.spell.action.target.GetTargetGroupSizeAction;
+import de.cas_ual_ty.spells.spell.action.target.PickTargetAction;
+import de.cas_ual_ty.spells.spell.action.variable.PutVarAction;
 import de.cas_ual_ty.spells.spell.action.cooldown.HasCooldownAction;
 import de.cas_ual_ty.spells.spell.action.cooldown.SetCooldownAction;
+import de.cas_ual_ty.spells.spell.action.fx.CustomParticleEmitterMotionAction;
+import de.cas_ual_ty.spells.spell.action.fx.CustomParticleEmitterPositionAction;
+import de.cas_ual_ty.spells.spell.action.fx.CustomParticleInitEntry;
 import de.cas_ual_ty.spells.spell.action.item.PlayerHasItemsAction;
 import de.cas_ual_ty.spells.spell.action.item.TryConsumePlayerItemsAction;
 import de.cas_ual_ty.spells.spell.action.mana.BurnManaAction;
@@ -15,9 +37,12 @@ import de.cas_ual_ty.spells.spell.variable.CtxVar;
 import de.cas_ual_ty.spells.spell.variable.CtxVarType;
 import de.cas_ual_ty.spells.spell.variable.DynamicCtxVar;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -25,6 +50,9 @@ import java.util.Map;
 
 import static de.cas_ual_ty.spells.spell.context.BuiltinEvents.ACTIVE;
 import static de.cas_ual_ty.spells.spell.context.BuiltinTargetGroups.OWNER;
+import static de.cas_ual_ty.spells.spell.context.BuiltinVariables.MAX_BLOCK_HEIGHT;
+import static de.cas_ual_ty.spells.spell.context.BuiltinVariables.MIN_BLOCK_HEIGHT;
+import static de.cas_ual_ty.spells.spell.context.BuiltinVariables.DELAY_UUID;
 import static de.cas_ual_ty.spells.spell.context.BuiltinVariables.MANA_COST;
 import static de.cas_ual_ty.spells.spell.context.BuiltinVariables.SPELL_SLOT;
 
@@ -90,8 +118,10 @@ public class SpellFunctionsGen
     public static final CtxVarType<Boolean> BOOLEAN = CtxVarTypes.BOOLEAN.get();
     public static final CtxVarType<CompoundTag> TAG = CtxVarTypes.TAG.get();
     public static final CtxVarType<String> STRING = CtxVarTypes.STRING.get();
+    public static final CtxVarType<Vec3> VEC3 = CtxVarTypes.VEC3.get();
 
     public static final DynamicCtxVar<Boolean> TRUE = BOOLEAN.immediate(true);
+    public static final DynamicCtxVar<Boolean> FALSE = BOOLEAN.immediate(false);
 
     // parameter names - what the caller's `variables`/`activations` input maps translate into internally
     public static final String ITEM = "item";
@@ -105,6 +135,28 @@ public class SpellFunctionsGen
     public static final String DEFAULT_ITEM = "minecraft:lapis_lazuli";
     public static final int DEFAULT_ITEM_AMOUNT = 1;
     public static final boolean DEFAULT_MUST_BE_IN_HAND = true;
+
+    // fx functions: the target the particles are put on, and their parameters (prefixed, see fxBurst)
+    public static final String FX_TARGET = "_target";
+    public static final Map<String, String> DEFAULT_TARGETS_FX = Map.of(OWNER.toString(), FX_TARGET);
+    public static final String FX_COLOR_FROM = "fx_color_from";
+    public static final String FX_COLOR_TO = "fx_color_to";
+    public static final String FX_COUNT = "fx_count";
+    public static final String FX_LIFETIME = "fx_lifetime";
+    public static final String FX_SPEED = "fx_speed";
+    public static final String FX_Y_OFFSET = "fx_y_offset";
+    public static final String FX_GRAVITY = "fx_gravity";
+    public static final String FX_RADIUS = "fx_radius";
+    public static final String FX_DRIFT = "fx_drift";
+    public static final String FX_RISE = "fx_rise";
+
+    // formula building blocks for particle emitters
+    // a particle's age as 0 (spawn) to 1 (death) - requires a particle lifetime
+    public static final String FX_AGE = "(to_double(age) / to_double(particle_max_age))";
+    public static final String FX_FADE_OUT = "1.0 - " + FX_AGE;
+    public static final String FX_RANDOM_DIR = "normalize(vec3(random_double() - 0.5, random_double() - 0.5, random_double() - 0.5))";
+    // a random shade between both fx colors, per particle (needs a "shade" init var)
+    public static final String FX_COLOR = "hex_to_vec3(fx_color_from) + (hex_to_vec3(fx_color_to) - hex_to_vec3(fx_color_from)) * shade";
 
     protected String modId;
     protected final BootstrapContext<SpellFunction> context;
@@ -136,6 +188,11 @@ public class SpellFunctionsGen
         addFunction(key, new LinkedList<>(), actions);
     }
 
+    public void addFxFunction(ResourceLocation key, List<CtxVar<?>> parameters, List<SpellAction> actions)
+    {
+        context.register(ResourceKey.create(SpellFunctions.REGISTRY_KEY, key), new SpellFunction(parameters, actions, DEFAULT_ACTIVATIONS, Map.of(), DEFAULT_TARGETS_FX));
+    }
+
     public void addSpellFunctions()
     {
         addFunction(SpellFunctions.CHECK_MANA_COST, DEFAULT_VARIABLES_MANA, checkManaCost());
@@ -152,8 +209,31 @@ public class SpellFunctionsGen
         addFunction(SpellFunctions.BURN_MANA_COST, DEFAULT_VARIABLES_MANA, burnManaCost());
         addFunction(SpellFunctions.HAS_ITEM_COST, itemCostDefault(), hasItemCost());
         addFunction(SpellFunctions.CONSUME_ITEM_COST, itemCostDefault(), consumeItemCost());
+        addFunction(SpellFunctions.HAS_COSTS, itemCostDefault(), DEFAULT_VARIABLES_MANA, hasCosts());
+        addFunction(SpellFunctions.PAY_COSTS, itemCostDefault(), DEFAULT_VARIABLES_MANA, payCosts());
         addFunction(SpellFunctions.HAS_COOLDOWN_COST, hasCooldownCost());
         addFunction(SpellFunctions.SET_COOLDOWN_COST, cooldownDurationDefault(), setCooldownCost());
+
+        // particle effects, see the fx section below
+        addFxFunction(SpellFunctions.FX_BURST, fxDefaults(FX_SPEED, FX_Y_OFFSET, FX_GRAVITY), fxBurst());
+        addFxFunction(SpellFunctions.FX_SHOCKWAVE, fxDefaults(FX_SPEED), fxShockwave());
+        addFxFunction(SpellFunctions.FX_IMPLODE, fxDefaults(FX_RADIUS, FX_Y_OFFSET), fxImplode());
+        addFxFunction(SpellFunctions.FX_TRAIL, fxDefaults(FX_DRIFT, FX_RISE, FX_GRAVITY), fxTrail());
+        addFxFunction(SpellFunctions.FX_HELIX, fxDefaults(FX_RADIUS), fxHelix());
+        addFxFunction(SpellFunctions.FX_AURA, fxDefaults(FX_RADIUS), fxAura());
+        addFxFunction(SpellFunctions.FX_CORE, fxDefaults(FX_RADIUS), fxCore());
+
+        // utilities, see the utility section below
+        addFunction(SpellFunctions.FIND_TELEPORT_POSITION, findTeleportPositionDefaults(), findTeleportPosition());
+        addFunction(SpellFunctions.REQUIRE_TARGETS, requireTargets());
+        addFunction(SpellFunctions.FIND_HAND_ITEM, List.<CtxVar<?>>of(new CtxVar<>(TAG, "_accepted_items", new CompoundTag()), new CtxVar<>(TAG, "_required_amounts", new CompoundTag())), findHandItem());
+        addFunction(SpellFunctions.ALTERNATE_HAND_ANIMATION, alternateHandAnimationDefaults(), alternateHandAnimation());
+        addFunction(SpellFunctions.TOGGLE, List.<CtxVar<?>>of(new CtxVar<>(STRING, "_key", ""), new CtxVar<>(BOOLEAN, "_can_apply", true)), toggle());
+        addFunction(SpellFunctions.PERMANENT, List.<CtxVar<?>>of(new CtxVar<>(STRING, "_key", ""), new CtxVar<>(BOOLEAN, "_equipping", true)), permanent());
+        addFunction(SpellFunctions.RENEW, renewDefaults(), renew());
+        addFunction(SpellFunctions.FILTER_PVP_TARGETS, filterPvpTargets());
+        addFunction(SpellFunctions.CONSUME_ITEM_WITH_REMAINDER, List.<CtxVar<?>>of(new CtxVar<>(STRING, "_remainder", "minecraft:air")), consumeItemWithRemainder());
+        addFunction(SpellFunctions.POTION_COLOR, potionColorDefaults(), potionColor());
     }
 
     // ----- mana only -----
@@ -253,21 +333,44 @@ public class SpellFunctionsGen
     // ----- single-step: items only -----
 
     /**
-     * Unlike {@link #effectiveItemAmount()}-based checks elsewhere in this class, this always requires the full
-     * {@link #ITEM_AMOUNT} regardless of the {@code item_costs} toggle - matching the established convention in
-     * existing spells, where the item must physically be in hand either way and only the later consume step
-     * respects the toggle. See {@link #consumeItemCost()}.
+     * Checks only (consume later with {@link #consumeItemCost()}). Respects the {@code item_costs} toggle like every
+     * other item cost function: with item costs disabled, no item is needed.
      */
     protected List<SpellAction> hasItemCost()
     {
         List<SpellAction> actions = new LinkedList<>();
-        actions.add(PlayerHasItemsAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, STRING.reference(ITEM), INT.reference(ITEM_AMOUNT), TAG.reference(ITEM_TAG), BOOLEAN.reference(MUST_BE_IN_HAND), TRUE));
+        actions.add(PlayerHasItemsAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, STRING.reference(ITEM), effectiveItemAmount(), TAG.reference(ITEM_TAG), BOOLEAN.reference(MUST_BE_IN_HAND), TRUE));
         return actions;
     }
 
     protected List<SpellAction> consumeItemCost()
     {
         List<SpellAction> actions = new LinkedList<>();
+        actions.add(TryConsumePlayerItemsAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, STRING.reference(ITEM), effectiveItemAmount(), TAG.reference(ITEM_TAG), BOOLEAN.reference(MUST_BE_IN_HAND)));
+        return actions;
+    }
+
+    // ----- two-step: mana + items -----
+
+    /**
+     * Step 1 of a two-step cost (check at cast, pay later on success): has the mana and the item (if item costs are
+     * enabled). Pay with {@link #payCosts()}.
+     */
+    protected List<SpellAction> hasCosts()
+    {
+        List<SpellAction> actions = new LinkedList<>();
+        actions.add(HasManaAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, DOUBLE.reference(MANA_COST_INTERNAL)));
+        actions.add(PlayerHasItemsAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, STRING.reference(ITEM), effectiveItemAmount(), TAG.reference(ITEM_TAG), BOOLEAN.reference(MUST_BE_IN_HAND), TRUE));
+        return actions;
+    }
+
+    /**
+     * Step 2: burns the mana and consumes the item (if item costs are enabled; never in creative).
+     */
+    protected List<SpellAction> payCosts()
+    {
+        List<SpellAction> actions = new LinkedList<>();
+        actions.add(BurnManaAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, DOUBLE.reference(MANA_COST_INTERNAL)));
         actions.add(TryConsumePlayerItemsAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, STRING.reference(ITEM), effectiveItemAmount(), TAG.reference(ITEM_TAG), BOOLEAN.reference(MUST_BE_IN_HAND)));
         return actions;
     }
@@ -352,6 +455,486 @@ public class SpellFunctionsGen
     protected DynamicCtxVar<Integer> effectiveItemAmount()
     {
         return INT.compile(" item_costs() ? " + ITEM_AMOUNT + " : 0 ");
+    }
+
+
+    // ----- particle effects (fx_*) -----
+    // Every fx function puts one custom particle emitter on its target. The emitter's formulas run on the client,
+    // so all parameters reach them as captured variables. Parameter names are prefixed with "fx_" since they stay
+    // behind in the caller's context after the call and must not clash with the spell's own variables.
+
+    protected List<SpellAction> fxBurst()
+    {
+        return List.of(CustomParticleEmitterMotionAction.make(
+                ACTIVE_INTERNAL, FX_TARGET,
+                INT.reference(FX_COUNT),
+                INT.reference(FX_LIFETIME),
+                INT.immediate(0),
+                INT.immediate(0),
+                CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE,
+                List.of(FX_COLOR_FROM, FX_COLOR_TO, FX_SPEED, FX_Y_OFFSET, FX_GRAVITY, FX_LIFETIME),
+                "vec3(0.0, fx_y_offset, 0.0) + dir * 0.15",
+                "dir * (fx_speed * (1.0 - " + FX_AGE + ")) + vec3(0.0, -fx_gravity * to_double(age), 0.0)",
+                FX_COLOR,
+                FX_FADE_OUT,
+                "fx_lifetime / 2 + next_int(max(1, fx_lifetime / 2))",
+                List.of(
+                        new CustomParticleInitEntry(VEC3, "dir", FX_RANDOM_DIR),
+                        new CustomParticleInitEntry(DOUBLE, "shade", "random_double()")
+                )
+        ));
+    }
+
+    protected List<SpellAction> fxShockwave()
+    {
+        return List.of(CustomParticleEmitterMotionAction.make(
+                ACTIVE_INTERNAL, FX_TARGET,
+                INT.reference(FX_COUNT),
+                INT.reference(FX_LIFETIME),
+                INT.immediate(0),
+                INT.immediate(0),
+                CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE,
+                List.of(FX_COLOR_FROM, FX_COLOR_TO, FX_COUNT, FX_SPEED, FX_LIFETIME),
+                "vec3(cos(to_radians(angle)), 0.0, sin(to_radians(angle))) * 0.4 + vec3(0.0, height, 0.0)",
+                "vec3(cos(to_radians(angle)), 0.0, sin(to_radians(angle))) * (fx_speed * (1.0 - 0.7 * " + FX_AGE + "))",
+                FX_COLOR,
+                FX_FADE_OUT,
+                "fx_lifetime",
+                List.of(
+                        new CustomParticleInitEntry(DOUBLE, "angle", "to_double(index) * (360.0 / to_double(fx_count)) + random_double() * 8.0"),
+                        new CustomParticleInitEntry(DOUBLE, "height", "0.1 + random_double() * 0.3"),
+                        new CustomParticleInitEntry(DOUBLE, "shade", "random_double()")
+                )
+        ));
+    }
+
+    protected List<SpellAction> fxImplode()
+    {
+        return List.of(CustomParticleEmitterMotionAction.make(
+                ACTIVE_INTERNAL, FX_TARGET,
+                INT.reference(FX_COUNT),
+                INT.reference(FX_LIFETIME),
+                INT.immediate(0),
+                INT.immediate(0),
+                CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE,
+                List.of(FX_COLOR_FROM, FX_COLOR_TO, FX_RADIUS, FX_Y_OFFSET, FX_LIFETIME),
+                "vec3(0.0, fx_y_offset, 0.0) + dir * fx_radius",
+                "dir * (-fx_radius / to_double(fx_lifetime))",
+                FX_COLOR,
+                "0.3 + 0.7 * " + FX_AGE,
+                "fx_lifetime",
+                List.of(
+                        new CustomParticleInitEntry(VEC3, "dir", FX_RANDOM_DIR),
+                        new CustomParticleInitEntry(DOUBLE, "shade", "random_double()")
+                )
+        ));
+    }
+
+    protected List<SpellAction> fxTrail()
+    {
+        return List.of(CustomParticleEmitterMotionAction.make(
+                ACTIVE_INTERNAL, FX_TARGET,
+                INT.reference(FX_COUNT),
+                INT.reference(FX_LIFETIME),
+                INT.immediate(1),
+                INT.immediate(0),
+                CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE,
+                List.of(FX_COLOR_FROM, FX_COLOR_TO, FX_COUNT, FX_DRIFT, FX_RISE, FX_GRAVITY),
+                // spread along the stretch travelled since the last tick, so the stream stays seamless at any speed
+                "source_motion * (-t) + dir * 0.1",
+                "dir * fx_drift + vec3(0.0, fx_rise - fx_gravity * to_double(age), 0.0)",
+                FX_COLOR,
+                FX_FADE_OUT,
+                "10 + next_int(8)",
+                List.of(
+                        new CustomParticleInitEntry(DOUBLE, "t", "to_double(index) / to_double(fx_count)"),
+                        new CustomParticleInitEntry(VEC3, "dir", FX_RANDOM_DIR),
+                        new CustomParticleInitEntry(DOUBLE, "shade", "random_double()")
+                )
+        ));
+    }
+
+    protected List<SpellAction> fxHelix()
+    {
+        String radius = "fx_radius * (1.0 - 0.5 * " + FX_AGE + ")";
+        String angle = "to_radians(angle + to_double(age) * 18.0)";
+
+        return List.of(CustomParticleEmitterPositionAction.make(
+                ACTIVE_INTERNAL, FX_TARGET,
+                INT.reference(FX_COUNT),
+                INT.reference(FX_LIFETIME),
+                INT.immediate(0),
+                INT.immediate(0),
+                CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE,
+                List.of(FX_COLOR_FROM, FX_COLOR_TO, FX_COUNT, FX_RADIUS, FX_LIFETIME),
+                "vec3(cos(" + angle + ") * " + radius + ", height + to_double(age) * 0.1, sin(" + angle + ") * " + radius + ")",
+                FX_COLOR,
+                FX_FADE_OUT,
+                "fx_lifetime",
+                List.of(
+                        new CustomParticleInitEntry(DOUBLE, "angle", "to_double(index) * (360.0 / to_double(fx_count))"),
+                        new CustomParticleInitEntry(DOUBLE, "height", "random_double() * 0.4"),
+                        new CustomParticleInitEntry(DOUBLE, "shade", "random_double()")
+                )
+        ));
+    }
+
+    protected List<SpellAction> fxAura()
+    {
+        return List.of(CustomParticleEmitterMotionAction.make(
+                ACTIVE_INTERNAL, FX_TARGET,
+                INT.reference(FX_COUNT),
+                INT.reference(FX_LIFETIME),
+                INT.immediate(0),
+                INT.immediate(0),
+                // follows the entity, but not its rotation
+                CustomParticleAttachMode.RELATIVE, CustomParticleAttachMode.ABSOLUTE,
+                List.of(FX_COLOR_FROM, FX_COLOR_TO, FX_RADIUS, FX_LIFETIME),
+                "vec3(cos(to_radians(angle)) * fx_radius, height, sin(to_radians(angle)) * fx_radius)",
+                "vec3(0.0, 0.05, 0.0)",
+                FX_COLOR,
+                FX_FADE_OUT,
+                "fx_lifetime / 2 + next_int(max(1, fx_lifetime / 2))",
+                List.of(
+                        new CustomParticleInitEntry(DOUBLE, "angle", "random_double() * 360.0"),
+                        new CustomParticleInitEntry(DOUBLE, "height", "random_double() * 1.2"),
+                        new CustomParticleInitEntry(DOUBLE, "shade", "random_double()")
+                )
+        ));
+    }
+
+    protected List<SpellAction> fxCore()
+    {
+        return List.of(CustomParticleEmitterPositionAction.make(
+                ACTIVE_INTERNAL, FX_TARGET,
+                INT.reference(FX_COUNT),
+                INT.reference(FX_LIFETIME),
+                INT.immediate(0),
+                INT.immediate(0),
+                CustomParticleAttachMode.RELATIVE, CustomParticleAttachMode.RELATIVE,
+                List.of(FX_COLOR_FROM, FX_COLOR_TO, FX_RADIUS),
+                "dir * (fx_radius * (1.0 + 0.3 * sin(to_radians(to_double(age * 30) + phase))))",
+                FX_COLOR,
+                "0.9",
+                "",
+                List.of(
+                        new CustomParticleInitEntry(VEC3, "dir", FX_RANDOM_DIR),
+                        new CustomParticleInitEntry(DOUBLE, "phase", "random_double() * 360.0"),
+                        new CustomParticleInitEntry(DOUBLE, "shade", "random_double()")
+                )
+        ));
+    }
+
+    /**
+     * Defaults for the given fx parameters - every fx function only declares the ones it actually reads.
+     */
+    protected List<CtxVar<?>> fxDefaults(String... names)
+    {
+        List<CtxVar<?>> parameters = new LinkedList<>();
+        parameters.add(new CtxVar<>(STRING, FX_COLOR_FROM, "FFFFFF"));
+        parameters.add(new CtxVar<>(STRING, FX_COLOR_TO, "FFFFFF"));
+        parameters.add(new CtxVar<>(INT, FX_COUNT, 16));
+        parameters.add(new CtxVar<>(INT, FX_LIFETIME, 20));
+
+        for(String name : names)
+        {
+            switch(name)
+            {
+                case FX_SPEED -> parameters.add(new CtxVar<>(DOUBLE, FX_SPEED, 0.15D));
+                case FX_Y_OFFSET -> parameters.add(new CtxVar<>(DOUBLE, FX_Y_OFFSET, 0D));
+                case FX_GRAVITY -> parameters.add(new CtxVar<>(DOUBLE, FX_GRAVITY, 0D));
+                case FX_RADIUS -> parameters.add(new CtxVar<>(DOUBLE, FX_RADIUS, 0.5D));
+                case FX_DRIFT -> parameters.add(new CtxVar<>(DOUBLE, FX_DRIFT, 0.02D));
+                case FX_RISE -> parameters.add(new CtxVar<>(DOUBLE, FX_RISE, 0D));
+                default -> throw new IllegalArgumentException(name);
+            }
+        }
+
+        return parameters;
+    }
+
+
+    // ----- utility functions -----
+
+    /**
+     * Searches a random safe spot (solid block below, 2 air blocks above) within {@code _range} around
+     * {@code _center}. On success activates {@code _success}, deactivates {@code _active} (so the caller's own
+     * "nothing found" branch on its activation is skipped) and puts the spot into {@code _teleport_position}.
+     */
+    protected List<SpellAction> findTeleportPosition()
+    {
+        String below = "_below";
+        String feet = "_feet";
+        String head = "_head";
+        Vec3 up = new Vec3(0, 1, 0);
+
+        List<SpellAction> actions = new LinkedList<>();
+        actions.add(PutVarAction.makeInt(ACTIVE_INTERNAL, INT.reference("_max_attempts"), "_attempts"));
+        actions.add(LabelAction.make(ACTIVE_INTERNAL, "loop"));
+        actions.add(ClearTargetsAction.make(ACTIVE_INTERNAL, below));
+        actions.add(ClearTargetsAction.make(ACTIVE_INTERNAL, feet));
+        actions.add(ClearTargetsAction.make(ACTIVE_INTERNAL, head));
+        actions.add(PutVarAction.makeInt(ACTIVE_INTERNAL, INT.reference("_max_inner_attempts"), "_inner_attempts"));
+        actions.add(PutVarAction.makeDouble(ACTIVE_INTERNAL, DOUBLE.compile(" random_double() * 2 * _range - _range "), "_x"));
+        actions.add(GetPositionAction.make(ACTIVE_INTERNAL, "_center", "_start_pos"));
+        actions.add(PutVarAction.makeDouble(ACTIVE_INTERNAL, DOUBLE.compile(" min(" + MAX_BLOCK_HEIGHT + ", max(" + MIN_BLOCK_HEIGHT + ", get_y(_start_pos) + random_double() * 2 * _range - _range)) - get_y(_start_pos) "), "_y"));
+        actions.add(PutVarAction.makeDouble(ACTIVE_INTERNAL, DOUBLE.compile(" random_double() * 2 * _range - _range "), "_z"));
+        actions.add(OffsetBlockAction.make(ACTIVE_INTERNAL, "_center", below, VEC3.compile(" vec3(_x, _y, _z) ")));
+        actions.add(OffsetBlockAction.make(ACTIVE_INTERNAL, below, feet, VEC3.immediate(up)));
+        actions.add(OffsetBlockAction.make(ACTIVE_INTERNAL, feet, head, VEC3.immediate(up)));
+        actions.add(LabelAction.make(ACTIVE_INTERNAL, "inner_loop"));
+        actions.add(GetBlockAction.make(ACTIVE_INTERNAL, below, "", "", "_below_is_air"));
+        actions.add(GetBlockAction.make(ACTIVE_INTERNAL, feet, "", "", "_feet_is_air"));
+        actions.add(GetBlockAction.make(ACTIVE_INTERNAL, head, "", "", "_head_is_air"));
+        actions.add(BooleanActivationAction.make(ACTIVE_INTERNAL, "_success", BOOLEAN.compile(" !_below_is_air && _feet_is_air && _head_is_air "), TRUE, TRUE));
+        actions.add(DeactivateAction.make("_success", ACTIVE_INTERNAL));
+        // not found yet: move the 3 checked blocks one up
+        actions.add(ClearTargetsAction.make(ACTIVE_INTERNAL, below));
+        actions.add(PickTargetAction.make(ACTIVE_INTERNAL, below, feet, true, false));
+        actions.add(PickTargetAction.make(ACTIVE_INTERNAL, feet, head, true, false));
+        actions.add(OffsetBlockAction.make(ACTIVE_INTERNAL, feet, head, VEC3.immediate(up)));
+        actions.add(PutVarAction.makeInt(ACTIVE_INTERNAL, INT.compile(" _inner_attempts - 1 "), "_inner_attempts"));
+        actions.add(BranchAction.make(ACTIVE_INTERNAL, "inner_loop", BOOLEAN.compile(" _inner_attempts > 0 ")));
+        actions.add(PutVarAction.makeInt(ACTIVE_INTERNAL, INT.compile(" _attempts - 1 "), "_attempts"));
+        actions.add(BranchAction.make(ACTIVE_INTERNAL, "loop", BOOLEAN.compile(" _attempts > 0 ")));
+        // stand exactly on top of the block below
+        actions.add(GetPositionAction.make("_success", feet, "_feet_pos"));
+        actions.add(PutVarAction.makeDouble("_success", DOUBLE.compile(" get_y(_feet_pos) - floor(get_y(_feet_pos)) "), "_feet_pos_floor"));
+        actions.add(OffsetBlockAction.make("_success", feet, "_teleport_position", VEC3.compile(" vec3(0, -_feet_pos_floor, 0) ")));
+        return actions;
+    }
+
+    protected List<CtxVar<?>> findTeleportPositionDefaults()
+    {
+        List<CtxVar<?>> parameters = new LinkedList<>();
+        parameters.add(new CtxVar<>(DOUBLE, "_range", 32D));
+        parameters.add(new CtxVar<>(INT, "_max_attempts", 10));
+        parameters.add(new CtxVar<>(INT, "_max_inner_attempts", 10));
+        return parameters;
+    }
+
+    /**
+     * Deactivates {@code _active} (and activates {@code _fail}) if the {@code _targets} group is empty - eg. after
+     * the pvp filter removed the only target.
+     */
+    protected List<SpellAction> requireTargets()
+    {
+        List<SpellAction> actions = new LinkedList<>();
+        actions.add(GetTargetGroupSizeAction.make(ACTIVE_INTERNAL, "_targets", "_target_count"));
+        actions.add(BooleanActivationAction.make(ACTIVE_INTERNAL, "_fail", BOOLEAN.compile(" _target_count <= 0 "), TRUE, FALSE));
+        actions.add(DeactivateAction.make("_fail", ACTIVE_INTERNAL));
+        return actions;
+    }
+
+    /**
+     * Looks for an item in the main hand, else in the off hand, whose id is a key of {@code _accepted_items}. If
+     * found, activates {@code _found}, puts the item into {@code _item} and its id into {@code _item_id}.
+     * If {@code _required_amounts} has an entry for the id, the hand must also hold at least that many (only while
+     * item costs are enabled) - else the other hand is checked. The amount held ends up in {@code _item_amount}.
+     */
+    protected List<SpellAction> findHandItem()
+    {
+        // while item costs are enabled, the hand must hold the required amount (if one is given for the item).
+        // Split in two: DSL operators evaluate all operands (no short-circuit), and get_nbt_int on a missing key yields
+        // no value, which would make a single combined formula empty (= never found). The second formula is only
+        // evaluated to a value when the key exists, else it yields nothing and leaves _found untouched.
+        String acceptedNoAmount = " nbt_contains(_accepted_items, _item_id) && (!item_costs() || !nbt_contains(_required_amounts, _item_id)) ";
+        String acceptedWithAmount = " nbt_contains(_accepted_items, _item_id) && item_costs() && _item_amount >= get_nbt_int(_required_amounts, _item_id) ";
+        String offhand = "_hand_offhand";
+
+        List<SpellAction> actions = new LinkedList<>();
+        actions.add(MainhandItemTargetAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, "_item"));
+        actions.add(GetItemAttributesAction.make(ACTIVE_INTERNAL, "_item", "_item_id", "_item_amount", "", ""));
+        actions.add(BooleanActivationAction.make(ACTIVE_INTERNAL, "_found", BOOLEAN.compile(acceptedNoAmount), TRUE, FALSE));
+        actions.add(BooleanActivationAction.make(ACTIVE_INTERNAL, "_found", BOOLEAN.compile(acceptedWithAmount), TRUE, FALSE));
+        actions.add(ActivateAction.make(ACTIVE_INTERNAL, offhand));
+        actions.add(DeactivateAction.make("_found", offhand));
+        actions.add(ClearTargetsAction.make(offhand, "_item"));
+        actions.add(OffhandItemTargetAction.make(offhand, OWNER_INTERNAL, "_item"));
+        actions.add(GetItemAttributesAction.make(offhand, "_item", "_item_id", "_item_amount", "", ""));
+        actions.add(BooleanActivationAction.make(offhand, "_found", BOOLEAN.compile(acceptedNoAmount), TRUE, FALSE));
+        actions.add(BooleanActivationAction.make(offhand, "_found", BOOLEAN.compile(acceptedWithAmount), TRUE, FALSE));
+        return actions;
+    }
+
+    /**
+     * Plays the main hand animation, or the off hand one if the main hand was used last (within
+     * {@code _animation_switch_time} ticks) - for spells that are cast in quick succession. Uses a delayed spell
+     * on the owner, keyed by {@code _animation_key}, as the "main hand was used last" marker.
+     */
+    protected List<SpellAction> alternateHandAnimation()
+    {
+        String main = "_animation_main";
+        String offhand = "_animation_offhand";
+
+        List<SpellAction> actions = new LinkedList<>();
+        actions.add(PutVarAction.makeString(ACTIVE_INTERNAL, STRING.compile(" uuid_from_string(_animation_key) "), "_animation_uuid"));
+        actions.add(ActivateAction.make(ACTIVE_INTERNAL, main));
+        actions.add(ActivateAction.make(ACTIVE_INTERNAL, offhand));
+        actions.add(CheckHasDelayedSpellAction.make(offhand, OWNER_INTERNAL, STRING.reference("_animation_uuid")));
+        actions.add(DeactivateAction.make(offhand, main));
+        actions.add(AddDelayedSpellAction.make(main, OWNER_INTERNAL, "", INT.reference("_animation_switch_time"), STRING.reference("_animation_uuid"), Map.of()));
+        actions.add(RemoveDelayedSpellAction.make(offhand, OWNER_INTERNAL, STRING.reference("_animation_uuid"), BOOLEAN.immediate(false)));
+        actions.add(PlayAnimationAction.make(main, OWNER_INTERNAL, STRING.reference("_animation"), STRING.reference("_animation_1p")));
+        actions.add(PlayAnimationAction.make(offhand, OWNER_INTERNAL, STRING.reference("_animation_off"), STRING.reference("_animation_1p_off")));
+        return actions;
+    }
+
+    protected List<CtxVar<?>> alternateHandAnimationDefaults()
+    {
+        List<CtxVar<?>> parameters = new LinkedList<>();
+        parameters.add(new CtxVar<>(STRING, "_animation", ""));
+        parameters.add(new CtxVar<>(STRING, "_animation_1p", ""));
+        parameters.add(new CtxVar<>(STRING, "_animation_off", ""));
+        parameters.add(new CtxVar<>(STRING, "_animation_1p_off", ""));
+        parameters.add(new CtxVar<>(STRING, "_animation_key", "_animation"));
+        parameters.add(new CtxVar<>(INT, "_animation_switch_time", 20));
+        return parameters;
+    }
+
+
+    // ----- toggle / permanent spells -----
+    // Both keep their effect going with a delayed spell on the player that re-runs the spell's "apply" activation
+    // every interval (see renew). The delayed spell is identified by a uuid made from a key and the spell slot.
+
+    /**
+     * Call on the cast (with {@code _can_apply} true) and on unequip ({@code _can_apply} false). If the spell is
+     * currently on, stops it and activates {@code _remove}; else, if allowed, activates {@code _apply}.
+     */
+    protected List<SpellAction> toggle()
+    {
+        List<SpellAction> actions = new LinkedList<>();
+        actions.add(PutVarAction.makeString(ACTIVE_INTERNAL, STRING.compile(" uuid_from_string(_key + " + SPELL_SLOT + ") "), "_loop_uuid"));
+        actions.add(ActivateAction.make(ACTIVE_INTERNAL, "_remove"));
+        actions.add(CheckHasDelayedSpellAction.make("_remove", OWNER_INTERNAL, STRING.reference("_loop_uuid")));
+        actions.add(RemoveDelayedSpellAction.make("_remove", OWNER_INTERNAL, STRING.reference("_loop_uuid"), BOOLEAN.immediate(false)));
+        actions.add(BooleanActivationAction.make(ACTIVE_INTERNAL, "_apply", BOOLEAN.reference("_can_apply"), TRUE, FALSE));
+        actions.add(DeactivateAction.make("_remove", "_apply"));
+        return actions;
+    }
+
+    /**
+     * Call on equip (with {@code _equipping} true) to activate {@code _apply}, and on unequip ({@code _equipping}
+     * false) to stop the effect and activate {@code _remove}.
+     */
+    protected List<SpellAction> permanent()
+    {
+        List<SpellAction> actions = new LinkedList<>();
+        actions.add(PutVarAction.makeString(ACTIVE_INTERNAL, STRING.compile(" uuid_from_string(_key + " + SPELL_SLOT + ") "), "_loop_uuid"));
+        actions.add(BooleanActivationAction.make(ACTIVE_INTERNAL, "_apply", BOOLEAN.reference("_equipping"), TRUE, FALSE));
+        actions.add(BooleanActivationAction.make(ACTIVE_INTERNAL, "_remove", BOOLEAN.compile(" !_equipping "), TRUE, FALSE));
+        actions.add(RemoveDelayedSpellAction.make("_remove", OWNER_INTERNAL, STRING.reference("_loop_uuid"), BOOLEAN.immediate(false)));
+        return actions;
+    }
+
+    /**
+     * Call at the start of the spell's "apply" activation (it must be named exactly that: the delayed spell always
+     * calls back into "apply"). Burns {@code mana_cost} per 100 ticks if {@code _burn_mana} (stopping - deactivating
+     * {@code _active} - if the player can't pay), schedules the next "apply" in {@code _interval} ticks, and
+     * activates {@code _started} only when this is the first apply after a cast ({@code _cast}), not a renewal.
+     * With {@code _duration} >= 0 it stops after that many ticks instead and activates {@code _expired} on the last
+     * apply. {@code _time} holds the ticks passed since the start (carried over as a captured variable). {@code spell_slot} is carried over too - a delayed run has none, so slot based ids (eg. attribute modifier ids) would break on renewals.
+     */
+    protected List<SpellAction> renew()
+    {
+        List<SpellAction> actions = new LinkedList<>();
+        // a renewal run gets the uuid back as delay_uuid
+        actions.add(PutVarAction.moveString(ACTIVE_INTERNAL, DELAY_UUID, "_loop_uuid"));
+        actions.add(TryBurnManaAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, DOUBLE.compile(" _burn_mana ? (" + MANA_COST + " * _interval) / 100 : 0.0 ")));
+        actions.add(BooleanActivationAction.make(ACTIVE_INTERNAL, "_schedule", BOOLEAN.compile(" _duration < 0 || _time < _duration "), TRUE, FALSE));
+        actions.add(ActivateAction.make(ACTIVE_INTERNAL, "_expired"));
+        actions.add(DeactivateAction.make("_schedule", "_expired"));
+        actions.add(PutVarAction.makeInt("_schedule", INT.compile(" _time + _interval "), "_time"));
+        actions.add(AddDelayedSpellAction.make("_schedule", OWNER_INTERNAL, "apply", INT.reference("_interval"), STRING.reference("_loop_uuid"), Map.of(), List.of("_time", SPELL_SLOT.name)));
+        actions.add(ActivateAction.make(ACTIVE_INTERNAL, "_started"));
+        actions.add(ActivateAction.make(ACTIVE_INTERNAL, "_renewal"));
+        actions.add(DeactivateAction.make("_cast", "_renewal"));
+        actions.add(DeactivateAction.make("_renewal", "_started"));
+        return actions;
+    }
+
+    protected List<CtxVar<?>> renewDefaults()
+    {
+        List<CtxVar<?>> parameters = new LinkedList<>();
+        parameters.add(new CtxVar<>(INT, "_interval", 20));
+        parameters.add(new CtxVar<>(BOOLEAN, "_burn_mana", false));
+        parameters.add(new CtxVar<>(INT, "_duration", -1));
+        // only initialized if absent: on a renewal it was already restored from the captured variables
+        parameters.add(new CtxVar<>(INT, "_time", 0));
+        return parameters;
+    }
+
+    // ----- targets -----
+
+    /**
+     * Removes all players from {@code _targets} if pvp is disabled (see the pvp config).
+     */
+    protected List<SpellAction> filterPvpTargets()
+    {
+        List<SpellAction> actions = new LinkedList<>();
+        actions.add(BooleanActivationAction.make(ACTIVE_INTERNAL, "_no_pvp", BOOLEAN.compile(" !pvp() "), TRUE, FALSE));
+        actions.add(FilterPlayerTargetsAction.make("_no_pvp", "", "_targets", TRUE));
+        return actions;
+    }
+
+    // ----- items -----
+
+    /**
+     * Turns the {@code _item} into {@code _remainder} (eg. a water bucket into a bucket), keeping its amount and
+     * damage - unless item costs are disabled or the {@code _owner} is in creative mode.
+     */
+    protected List<SpellAction> consumeItemWithRemainder()
+    {
+        List<SpellAction> actions = new LinkedList<>();
+        actions.add(GetIsCreativeAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, "_is_creative"));
+        actions.add(BooleanActivationAction.make(ACTIVE_INTERNAL, "_consume", BOOLEAN.compile(" item_costs() && !_is_creative "), TRUE, FALSE));
+        actions.add(GetItemAttributesAction.make("_consume", "_item", "", "_amount", "_damage", ""));
+        actions.add(OverrideItemAction.make("_consume", "_item", INT.reference("_amount"), INT.reference("_damage"), TAG.immediate(new CompoundTag()), STRING.reference("_remainder")));
+        return actions;
+    }
+
+    /**
+     * Reads the potion of a potion item ({@code _item_tag}, eg. from get_item_attributes) into {@code _potion} (its id,
+     * "" if none) and its display color into {@code _color} (vec3, 0-1 per channel): the item's own
+     * {@code custom_color} if it has one, else the potion's entry in {@code _potion_colors} (id -> hex string), else
+     * {@code _default_color} (hex string).
+     * Every step only overwrites when its lookup has a value (formulas yield nothing for a missing nbt key), so no
+     * branching is needed.
+     */
+    protected List<SpellAction> potionColor()
+    {
+        String contents = " get_nbt_tag(get_nbt_tag(_item_tag, 'components'), 'minecraft:potion_contents') ";
+        // custom_color is an RGB int; normalized to 0..0xFFFFFF in case it carries alpha bits (negative int)
+        String rgb = " ((_custom_color % 16777216) + 16777216) % 16777216 ";
+
+        List<SpellAction> actions = new LinkedList<>();
+        actions.add(PutVarAction.makeString(ACTIVE_INTERNAL, "", "_potion"));
+        actions.add(PutVarAction.makeString(ACTIVE_INTERNAL, STRING.compile(" get_nbt_string(" + contents + ", 'potion') "), "_potion"));
+        actions.add(PutVarAction.makeVec3(ACTIVE_INTERNAL, VEC3.compile(" hex_to_vec3(_default_color) "), "_color"));
+        actions.add(PutVarAction.makeVec3(ACTIVE_INTERNAL, VEC3.compile(" hex_to_vec3(get_nbt_string(_potion_colors, _potion)) "), "_color"));
+        // only activated if the item has potion contents at all, and only true if they have a custom color
+        actions.add(BooleanActivationAction.make(ACTIVE_INTERNAL, "_has_custom_color", BOOLEAN.compile(" nbt_contains(" + contents + ", 'custom_color') "), TRUE, FALSE));
+        actions.add(PutVarAction.makeInt("_has_custom_color", INT.compile(" get_nbt_int(" + contents + ", 'custom_color') "), "_custom_color"));
+        actions.add(PutVarAction.makeInt("_has_custom_color", INT.compile(rgb), "_custom_color"));
+        actions.add(PutVarAction.makeVec3("_has_custom_color", VEC3.compile(" vec3(to_double(_custom_color / 65536) / 255.0, to_double((_custom_color / 256) % 256) / 255.0, to_double(_custom_color % 256) / 255.0) "), "_color"));
+        return actions;
+    }
+
+    protected List<CtxVar<?>> potionColorDefaults()
+    {
+        // generated from the potion registry, so the colors match the game's - datapacks can add/override entries
+        CompoundTag colors = new CompoundTag();
+        BuiltInRegistries.POTION.holders().forEach(holder -> colors.putString(holder.key().location().toString(), toHex(PotionContents.getColor(holder))));
+
+        List<CtxVar<?>> parameters = new LinkedList<>();
+        parameters.add(new CtxVar<>(TAG, "_potion_colors", colors));
+        parameters.add(new CtxVar<>(STRING, "_default_color", toHex(PotionContents.getColor(List.of()))));
+        return parameters;
+    }
+
+    protected static String toHex(int color)
+    {
+        return "%06X".formatted(color & 0xFFFFFF);
     }
 
     public String getName()

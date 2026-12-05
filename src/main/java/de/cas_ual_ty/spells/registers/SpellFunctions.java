@@ -38,8 +38,31 @@ public class SpellFunctions
     public static final ResourceLocation BURN_MANA_COST = rl("burn_mana_cost");
     public static final ResourceLocation HAS_ITEM_COST = rl("has_item_cost");
     public static final ResourceLocation CONSUME_ITEM_COST = rl("consume_item_cost");
+    public static final ResourceLocation HAS_COSTS = rl("has_costs");
+    public static final ResourceLocation PAY_COSTS = rl("pay_costs");
     public static final ResourceLocation HAS_COOLDOWN_COST = rl("has_cooldown_cost");
     public static final ResourceLocation SET_COOLDOWN_COST = rl("set_cooldown_cost");
+    
+    // reusable particle effects (custom particle emitters), see SpellFunctionsGen
+    public static final ResourceLocation FX_BURST = rl("fx_burst");
+    public static final ResourceLocation FX_SHOCKWAVE = rl("fx_shockwave");
+    public static final ResourceLocation FX_IMPLODE = rl("fx_implode");
+    public static final ResourceLocation FX_TRAIL = rl("fx_trail");
+    public static final ResourceLocation FX_HELIX = rl("fx_helix");
+    public static final ResourceLocation FX_AURA = rl("fx_aura");
+    public static final ResourceLocation FX_CORE = rl("fx_core");
+    
+    // utilities shared by several spells
+    public static final ResourceLocation FIND_TELEPORT_POSITION = rl("find_teleport_position");
+    public static final ResourceLocation REQUIRE_TARGETS = rl("require_targets");
+    public static final ResourceLocation FIND_HAND_ITEM = rl("find_hand_item");
+    public static final ResourceLocation ALTERNATE_HAND_ANIMATION = rl("alternate_hand_animation");
+    public static final ResourceLocation TOGGLE = rl("toggle");
+    public static final ResourceLocation PERMANENT = rl("permanent");
+    public static final ResourceLocation RENEW = rl("renew");
+    public static final ResourceLocation CONSUME_ITEM_WITH_REMAINDER = rl("consume_item_with_remainder");
+    public static final ResourceLocation FILTER_PVP_TARGETS = rl("filter_pvp_targets");
+    public static final ResourceLocation POTION_COLOR = rl("potion_color");
 
     public static void register(IEventBus modEventBus)
     {

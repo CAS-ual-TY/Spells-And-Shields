@@ -1,0 +1,129 @@
+{
+  "f1/parameters": [
+    {
+      "type": "spells_and_shields:tag",
+      "value": {
+        "minecraft:awkward": "385DC6",
+        "minecraft:fire_resistance": "FF9900",
+        "minecraft:harming": "A9656A",
+        "minecraft:healing": "F82423",
+        "minecraft:infested": "8C9B8C",
+        "minecraft:invisibility": "F6F6F6",
+        "minecraft:leaping": "FDFF84",
+        "minecraft:long_fire_resistance": "FF9900",
+        "minecraft:long_invisibility": "F6F6F6",
+        "minecraft:long_leaping": "FDFF84",
+        "minecraft:long_night_vision": "C2FF66",
+        "minecraft:long_poison": "87A363",
+        "minecraft:long_regeneration": "CD5CAB",
+        "minecraft:long_slow_falling": "F3CFB9",
+        "minecraft:long_slowness": "8BAFE0",
+        "minecraft:long_strength": "FFC700",
+        "minecraft:long_swiftness": "33EBFF",
+        "minecraft:long_turtle_master": "8D82E6",
+        "minecraft:long_water_breathing": "98DAC0",
+        "minecraft:long_weakness": "484D48",
+        "minecraft:luck": "59C106",
+        "minecraft:mundane": "385DC6",
+        "minecraft:night_vision": "C2FF66",
+        "minecraft:oozing": "99FFA3",
+        "minecraft:poison": "87A363",
+        "minecraft:regeneration": "CD5CAB",
+        "minecraft:slow_falling": "F3CFB9",
+        "minecraft:slowness": "8BAFE0",
+        "minecraft:strength": "FFC700",
+        "minecraft:strong_harming": "A9656A",
+        "minecraft:strong_healing": "F82423",
+        "minecraft:strong_leaping": "FDFF84",
+        "minecraft:strong_poison": "87A363",
+        "minecraft:strong_regeneration": "CD5CAB",
+        "minecraft:strong_slowness": "8BAFE0",
+        "minecraft:strong_strength": "FFC700",
+        "minecraft:strong_swiftness": "33EBFF",
+        "minecraft:strong_turtle_master": "8D85E6",
+        "minecraft:swiftness": "33EBFF",
+        "minecraft:thick": "385DC6",
+        "minecraft:turtle_master": "8D82E6",
+        "minecraft:water": "385DC6",
+        "minecraft:water_breathing": "98DAC0",
+        "minecraft:weakness": "484D48",
+        "minecraft:weaving": "78695A",
+        "minecraft:wind_charged": "BDC9FF",
+        "spells_and_shields:instant_mana": "06B7BD",
+        "spells_and_shields:leaking": "3EDE63",
+        "spells_and_shields:long_leaking": "3EDE63",
+        "spells_and_shields:long_replenishment": "9E17BD",
+        "spells_and_shields:mana_bomb": "820A60",
+        "spells_and_shields:replenishment": "9E17BD",
+        "spells_and_shields:strong_instant_mana": "06B7BD",
+        "spells_and_shields:strong_leaking": "3EDE63",
+        "spells_and_shields:strong_mana_bomb": "820A60",
+        "spells_and_shields:strong_replenishment": "9E17BD"
+      },
+      "var/name": "_potion_colors"
+    },
+    {
+      "type": "spells_and_shields:string",
+      "value": "385DC6",
+      "var/name": "_default_color"
+    }
+  ],
+  "f2/map_activations": {
+    "active": "_active"
+  },
+  "f4/map_targets": {
+    "owner": "_owner"
+  },
+  "f5/actions": [
+    {
+      "type": "spells_and_shields:put_string",
+      "activation": "_active",
+      "d/string/source": "",
+      "var/result": "_potion"
+    },
+    {
+      "type": "spells_and_shields:put_string",
+      "activation": "_active",
+      "d/string/source": "<< get_nbt_string( get_nbt_tag(get_nbt_tag(_item_tag, 'components'), 'minecraft:potion_contents') , 'potion') >>",
+      "var/result": "_potion"
+    },
+    {
+      "type": "spells_and_shields:put_vec3",
+      "activation": "_active",
+      "d/vec3/source": "<< hex_to_vec3(_default_color) >>",
+      "var/result": "_color"
+    },
+    {
+      "type": "spells_and_shields:put_vec3",
+      "activation": "_active",
+      "d/vec3/source": "<< hex_to_vec3(get_nbt_string(_potion_colors, _potion)) >>",
+      "var/result": "_color"
+    },
+    {
+      "type": "spells_and_shields:boolean_activation",
+      "a/to_activate": "_has_custom_color",
+      "activation": "_active",
+      "d/boolean/activate_if_true": true,
+      "d/boolean/deactivate_if_false": false,
+      "d/boolean/input": "<< nbt_contains( get_nbt_tag(get_nbt_tag(_item_tag, 'components'), 'minecraft:potion_contents') , 'custom_color') >>"
+    },
+    {
+      "type": "spells_and_shields:put_int",
+      "activation": "_has_custom_color",
+      "d/int/source": "<< get_nbt_int( get_nbt_tag(get_nbt_tag(_item_tag, 'components'), 'minecraft:potion_contents') , 'custom_color') >>",
+      "var/result": "_custom_color"
+    },
+    {
+      "type": "spells_and_shields:put_int",
+      "activation": "_has_custom_color",
+      "d/int/source": "<< ((_custom_color % 16777216) + 16777216) % 16777216 >>",
+      "var/result": "_custom_color"
+    },
+    {
+      "type": "spells_and_shields:put_vec3",
+      "activation": "_has_custom_color",
+      "d/vec3/source": "<< vec3(to_double(_custom_color / 65536) / 255.0, to_double((_custom_color / 256) % 256) / 255.0, to_double(_custom_color % 256) / 255.0) >>",
+      "var/result": "_color"
+    }
+  ]
+}

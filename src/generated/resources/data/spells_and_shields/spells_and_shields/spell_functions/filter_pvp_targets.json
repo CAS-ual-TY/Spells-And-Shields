@@ -1,0 +1,26 @@
+{
+  "f1/parameters": [],
+  "f2/map_activations": {
+    "active": "_active"
+  },
+  "f4/map_targets": {
+    "owner": "_owner"
+  },
+  "f5/actions": [
+    {
+      "type": "spells_and_shields:boolean_activation",
+      "a/to_activate": "_no_pvp",
+      "activation": "_active",
+      "d/boolean/activate_if_true": true,
+      "d/boolean/deactivate_if_false": false,
+      "d/boolean/input": "<< !pvp() >>"
+    },
+    {
+      "type": "spells_and_shields:filter_player_targets",
+      "activation": "_no_pvp",
+      "d/boolean/move": true,
+      "td/destination": "",
+      "ts/source": "_targets"
+    }
+  ]
+}

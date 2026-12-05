@@ -1,0 +1,100 @@
+{
+  "f1/parameters": [
+    {
+      "type": "spells_and_shields:int",
+      "value": 20,
+      "var/name": "_interval"
+    },
+    {
+      "type": "spells_and_shields:boolean",
+      "value": false,
+      "var/name": "_burn_mana"
+    },
+    {
+      "type": "spells_and_shields:int",
+      "value": -1,
+      "var/name": "_duration"
+    },
+    {
+      "type": "spells_and_shields:int",
+      "value": 0,
+      "var/name": "_time"
+    }
+  ],
+  "f2/map_activations": {
+    "active": "_active"
+  },
+  "f4/map_targets": {
+    "owner": "_owner"
+  },
+  "f5/actions": [
+    {
+      "type": "spells_and_shields:put_string",
+      "activation": "_active",
+      "d/string/source": "<<delay_uuid>>",
+      "var/result": "_loop_uuid"
+    },
+    {
+      "type": "spells_and_shields:try_burn_mana",
+      "activation": "_active",
+      "d/double/amount": "<< _burn_mana ? (mana_cost * _interval) / 100 : 0.0 >>",
+      "t/target": "_owner"
+    },
+    {
+      "type": "spells_and_shields:boolean_activation",
+      "a/to_activate": "_schedule",
+      "activation": "_active",
+      "d/boolean/activate_if_true": true,
+      "d/boolean/deactivate_if_false": false,
+      "d/boolean/input": "<< _duration < 0 || _time < _duration >>"
+    },
+    {
+      "type": "spells_and_shields:activate",
+      "a/to_activate": "_expired",
+      "activation": "_active"
+    },
+    {
+      "type": "spells_and_shields:deactivate",
+      "a/to_deactivate": "_expired",
+      "activation": "_schedule"
+    },
+    {
+      "type": "spells_and_shields:put_int",
+      "activation": "_schedule",
+      "d/int/source": "<< _time + _interval >>",
+      "var/result": "_time"
+    },
+    {
+      "type": "spells_and_shields:add_delayed_spell",
+      "activation": "_schedule",
+      "ad/on_remove": "apply",
+      "captured_variables": [
+        "_time",
+        "spell_slot"
+      ],
+      "d/int/tick_time": "<<_interval>>",
+      "d/string/uuid": "<<_loop_uuid>>",
+      "ts/targets": "_owner"
+    },
+    {
+      "type": "spells_and_shields:activate",
+      "a/to_activate": "_started",
+      "activation": "_active"
+    },
+    {
+      "type": "spells_and_shields:activate",
+      "a/to_activate": "_renewal",
+      "activation": "_active"
+    },
+    {
+      "type": "spells_and_shields:deactivate",
+      "a/to_deactivate": "_renewal",
+      "activation": "_cast"
+    },
+    {
+      "type": "spells_and_shields:deactivate",
+      "a/to_deactivate": "_started",
+      "activation": "_renewal"
+    }
+  ]
+}
