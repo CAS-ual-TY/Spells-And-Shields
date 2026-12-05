@@ -3,6 +3,7 @@ package de.cas_ual_ty.spells.spell.action.delayed;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.SpellsUtil;
+import de.cas_ual_ty.spells.capability.ChunkDelayedSpellHolder;
 import de.cas_ual_ty.spells.capability.DelayedSpellHolder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -14,9 +15,10 @@ import de.cas_ual_ty.spells.spell.context.SpellContext;
 import de.cas_ual_ty.spells.spell.context.TargetGroup;
 import de.cas_ual_ty.spells.spell.target.EntityTarget;
 import de.cas_ual_ty.spells.spell.target.ITargetType;
+import de.cas_ual_ty.spells.spell.target.PositionTarget;
 import de.cas_ual_ty.spells.spell.variable.DynamicCtxVar;
 
-public class CheckHasDelayedSpellAction extends AffectSingleTypeAction<EntityTarget>
+public class CheckHasDelayedSpellAction extends AffectSingleTypeAction<PositionTarget>
 {
     public static Codec<CheckHasDelayedSpellAction> makeCodec(SpellActionType<CheckHasDelayedSpellAction> type)
     {
@@ -51,23 +53,31 @@ public class CheckHasDelayedSpellAction extends AffectSingleTypeAction<EntityTar
     }
     
     @Override
-    public ITargetType<EntityTarget> getAffectedType()
+    public ITargetType<PositionTarget> getAffectedType()
     {
-        return TargetTypes.ENTITY.get();
+        return TargetTypes.POSITION.get();
     }
     
     @Override
-    public void affectSingleTarget(SpellContext ctx, TargetGroup group, EntityTarget target)
+    public void affectSingleTarget(SpellContext ctx, TargetGroup group, PositionTarget target)
     {
-        DelayedSpellHolder.getHolder(target.getEntity()).ifPresent(holder ->
+        uuid.getValue(ctx).map(SpellsUtil::uuidFromString).ifPresent(uuid1 ->
         {
-            uuid.getValue(ctx).map(SpellsUtil::uuidFromString).ifPresent(uuid1 ->
+            boolean has;
+            
+            if(target instanceof EntityTarget entityTarget)
             {
-                if(!holder.hasDelayedSpell(uuid1))
-                {
-                    ctx.deactivate(activation);
-                }
-            });
+                has = DelayedSpellHolder.getHolder(entityTarget.getEntity()).map(holder -> holder.hasDelayedSpell(uuid1)).orElse(false);
+            }
+            else
+            {
+                has = ChunkDelayedSpellHolder.getHolder(target.getLevel(), target.getPosition()).map(holder -> holder.hasDelayedSpell(uuid1)).orElse(false);
+            }
+            
+            if(!has)
+            {
+                ctx.deactivate(activation);
+            }
         });
     }
 }

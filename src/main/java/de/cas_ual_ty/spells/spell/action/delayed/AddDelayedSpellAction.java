@@ -3,6 +3,7 @@ package de.cas_ual_ty.spells.spell.action.delayed;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.SpellsUtil;
+import de.cas_ual_ty.spells.capability.ChunkDelayedSpellHolder;
 import de.cas_ual_ty.spells.capability.DelayedSpellHolder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -16,7 +17,9 @@ import de.cas_ual_ty.spells.spell.context.SpellContext;
 import de.cas_ual_ty.spells.spell.context.TargetGroup;
 import de.cas_ual_ty.spells.spell.target.EntityTarget;
 import de.cas_ual_ty.spells.spell.target.ITargetType;
+import de.cas_ual_ty.spells.spell.target.PositionTarget;
 import de.cas_ual_ty.spells.spell.variable.DynamicCtxVar;
+import net.minecraft.nbt.CompoundTag;
 
 import java.util.HashMap;
 import java.util.List;
@@ -24,7 +27,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-public class AddDelayedSpellAction extends AffectTypeAction<EntityTarget>
+public class AddDelayedSpellAction extends AffectTypeAction<PositionTarget>
 {
     public static Codec<AddDelayedSpellAction> makeCodec(SpellActionType<AddDelayedSpellAction> type)
     {
@@ -96,25 +99,31 @@ public class AddDelayedSpellAction extends AffectTypeAction<EntityTarget>
     }
     
     @Override
-    public ITargetType<EntityTarget> getAffectedType()
+    public ITargetType<PositionTarget> getAffectedType()
     {
-        return TargetTypes.ENTITY.get();
+        return TargetTypes.POSITION.get();
     }
     
     @Override
-    public void affectTarget(SpellContext ctx, TargetGroup group, EntityTarget target)
+    public void affectTarget(SpellContext ctx, TargetGroup group, PositionTarget target)
     {
-        DelayedSpellHolder.getHolder(target.getEntity()).ifPresent(holder ->
+        tickTime.getValue(ctx).ifPresent(tickTime ->
         {
-            tickTime.getValue(ctx).ifPresent(tickTime ->
+            if(tickTime > 0)
             {
-                if(tickTime > 0)
+                UUID uuid = this.uuid.getValue(ctx).map(SpellsUtil::uuidFromString).orElse(null);
+                CompoundTag captured = PackTagAction.packCapturedVariables(ctx, capturedVariables);
+                
+                if(target instanceof EntityTarget entityTarget)
                 {
-                    UUID uuid = this.uuid.getValue(ctx).map(SpellsUtil::uuidFromString).orElse(null);
-
-                    holder.addDelayedSpell(ctx.spell, uuid, removeActivation, tickTime, eventsMap, PackTagAction.packCapturedVariables(ctx, capturedVariables));
+                    DelayedSpellHolder.getHolder(entityTarget.getEntity()).ifPresent(holder -> holder.addDelayedSpell(ctx.spell, uuid, removeActivation, tickTime, eventsMap, captured));
                 }
-            });
+                else
+                {
+                    // plain position: world attachment on the chunk containing it
+                    ChunkDelayedSpellHolder.getHolder(target.getLevel(), target.getPosition()).ifPresent(holder -> holder.addDelayedSpell(target.getPosition(), ctx.spell, uuid, removeActivation, tickTime, eventsMap, captured));
+                }
+            }
         });
     }
 }

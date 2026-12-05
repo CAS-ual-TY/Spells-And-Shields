@@ -3,6 +3,7 @@ package de.cas_ual_ty.spells.spell.action.delayed;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.SpellsUtil;
+import de.cas_ual_ty.spells.capability.ChunkDelayedSpellHolder;
 import de.cas_ual_ty.spells.capability.DelayedSpellHolder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -14,9 +15,10 @@ import de.cas_ual_ty.spells.spell.context.SpellContext;
 import de.cas_ual_ty.spells.spell.context.TargetGroup;
 import de.cas_ual_ty.spells.spell.target.EntityTarget;
 import de.cas_ual_ty.spells.spell.target.ITargetType;
+import de.cas_ual_ty.spells.spell.target.PositionTarget;
 import de.cas_ual_ty.spells.spell.variable.DynamicCtxVar;
 
-public class RemoveDelayedSpellAction extends AffectTypeAction<EntityTarget>
+public class RemoveDelayedSpellAction extends AffectTypeAction<PositionTarget>
 {
     public static Codec<RemoveDelayedSpellAction> makeCodec(SpellActionType<RemoveDelayedSpellAction> type)
     {
@@ -59,21 +61,26 @@ public class RemoveDelayedSpellAction extends AffectTypeAction<EntityTarget>
     }
     
     @Override
-    public ITargetType<EntityTarget> getAffectedType()
+    public ITargetType<PositionTarget> getAffectedType()
     {
-        return TargetTypes.ENTITY.get();
+        return TargetTypes.POSITION.get();
     }
     
     @Override
-    public void affectTarget(SpellContext ctx, TargetGroup group, EntityTarget target)
+    public void affectTarget(SpellContext ctx, TargetGroup group, PositionTarget target)
     {
-        DelayedSpellHolder.getHolder(target.getEntity()).ifPresent(holder ->
+        uuid.getValue(ctx).map(SpellsUtil::uuidFromString).ifPresent(uuid1 ->
         {
-            uuid.getValue(ctx).map(SpellsUtil::uuidFromString).ifPresent(uuid1 ->
+            boolean force = forceActivate.getValue(ctx).orElse(false);
+            
+            if(target instanceof EntityTarget entityTarget)
             {
-                boolean force = forceActivate.getValue(ctx).orElse(false);
-                holder.removeDelayedSpell(uuid1, force);
-            });
+                DelayedSpellHolder.getHolder(entityTarget.getEntity()).ifPresent(holder -> holder.removeDelayedSpell(uuid1, force));
+            }
+            else
+            {
+                ChunkDelayedSpellHolder.getHolder(target.getLevel(), target.getPosition()).ifPresent(holder -> holder.removeDelayedSpell(uuid1, force));
+            }
         });
     }
 }

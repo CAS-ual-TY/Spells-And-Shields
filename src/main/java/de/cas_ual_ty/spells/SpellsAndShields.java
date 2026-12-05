@@ -1,5 +1,6 @@
 package de.cas_ual_ty.spells;
 
+import de.cas_ual_ty.spells.capability.ChunkDelayedSpellHolder;
 import de.cas_ual_ty.spells.capability.DelayedSpellHolder;
 import de.cas_ual_ty.spells.capability.SpellHolder;
 import de.cas_ual_ty.spells.capability.SpellProgressionHolder;
@@ -53,6 +54,7 @@ public class SpellsAndShields
         SpellHolder.registerEvents(modEventBus);
         SpellProgressionHolder.registerEvents(modEventBus);
         DelayedSpellHolder.registerEvents(modEventBus);
+        ChunkDelayedSpellHolder.registerEvents(modEventBus);
 
         SpellsEvents.registerEvents();
 

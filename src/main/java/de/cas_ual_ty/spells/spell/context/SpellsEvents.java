@@ -1,6 +1,7 @@
 package de.cas_ual_ty.spells.spell.context;
 
 import com.google.common.collect.Lists;
+import de.cas_ual_ty.spells.capability.ChunkDelayedSpellHolder;
 import de.cas_ual_ty.spells.capability.DelayedSpellHolder;
 import de.cas_ual_ty.spells.capability.SpellHolder;
 import de.cas_ual_ty.spells.capability.SpellsCapabilities;
@@ -117,6 +118,8 @@ public class SpellsEvents
                         holder.activateEvent(BuiltinEvents.OWNER_LEFT_DIMENSION.event, toContext, fromContext));
             }
         });
+        ChunkDelayedSpellHolder.forEachActive(serverLevel, holder ->
+                holder.activateEvent(BuiltinEvents.OWNER_LEFT_DIMENSION.event, toContext, fromContext));
     }
     
     private static void registerHolderUnloadedEvent()

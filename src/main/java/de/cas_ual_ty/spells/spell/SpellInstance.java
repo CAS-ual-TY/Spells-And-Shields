@@ -170,11 +170,21 @@ public abstract class SpellInstance
      */
     public boolean runDelayed(Level level, Entity holder, String activation, int delayTime, CompoundTag capturedVariables, @Nullable UUID delayUuid, Consumer<SpellContext> toContext, Consumer<SpellContext> fromContext)
     {
+        return runDelayed(level, Target.of(holder), activation, delayTime, capturedVariables, delayUuid, toContext, fromContext);
+    }
+
+    /**
+     * Same as {@link #runDelayed(Level, Entity, String, int, CompoundTag, UUID, Consumer, Consumer)}, but the
+     * {@code holder} can be any target - an entity, or a plain position for world attachments
+     * ({@link de.cas_ual_ty.spells.capability.ChunkDelayedSpellHolder}).
+     */
+    public boolean runDelayed(Level level, Target holder, String activation, int delayTime, CompoundTag capturedVariables, @Nullable UUID delayUuid, Consumer<SpellContext> toContext, Consumer<SpellContext> fromContext)
+    {
         Consumer<SpellContext> toContextWithDelay = ctx ->
         {
             // restored first, so builtin delay variables and event variables (toContext) take precedence
             UnpackTagAction.unpackCapturedVariables(ctx, capturedVariables);
-            ctx.getOrCreateTargetGroup(BuiltinTargetGroups.HOLDER.targetGroup).addTargets(Target.of(holder));
+            ctx.getOrCreateTargetGroup(BuiltinTargetGroups.HOLDER.targetGroup).addTargets(holder);
             ctx.setCtxVar(CtxVarTypes.INT.get(), BuiltinVariables.DELAY_TIME.name, delayTime);
 
             if(delayUuid != null)

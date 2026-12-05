@@ -45,6 +45,10 @@ public class SpellsCapabilities
     public static final Supplier<AttachmentType<DelayedSpellHolder>> DELAYED_SPELL_HOLDER =
             ATTACHMENT_TYPES.register("delayed_spell_holder", () -> AttachmentType.serializable((Supplier<DelayedSpellHolder>) DelayedSpellHolder::new).build());
 
+    // world attachments: delayed spells on positions, stored on the chunk containing them
+    public static final Supplier<AttachmentType<ChunkDelayedSpellHolder>> CHUNK_DELAYED_SPELL_HOLDER =
+            ATTACHMENT_TYPES.register("chunk_delayed_spell_holder", () -> AttachmentType.serializable((Supplier<ChunkDelayedSpellHolder>) ChunkDelayedSpellHolder::new).build());
+
     public static final Supplier<AttachmentType<ParticleEmitterHolder>> PARTICLE_EMITTER_HOLDER =
             ATTACHMENT_TYPES.register("particle_emitter_holder", () -> AttachmentType.serializable((Supplier<ParticleEmitterHolder>) ParticleEmitterHolder::new).build());
 
