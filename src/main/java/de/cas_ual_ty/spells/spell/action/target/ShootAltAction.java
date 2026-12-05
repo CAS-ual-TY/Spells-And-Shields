@@ -42,13 +42,19 @@ public class ShootAltAction extends AffectSingleTypeAction<PositionTarget>
                 Codec.STRING.fieldOf(ParamNames.destinationTarget("projectile")).forGetter(ShootAltAction::getProjectileDestination),
                 ParticleTypes.CODEC.optionalFieldOf("particle").forGetter(ShootAltAction::getParticle),
                 Codec.STRING.optionalFieldOf(ParamNames.singleTarget("shooter")).xmap(o -> o.orElse(""), s -> s.isEmpty() ? Optional.empty() : Optional.of(s)).forGetter(ShootAltAction::getShooter),
-                Codec.STRING.listOf().optionalFieldOf("captured_variables", List.of()).forGetter(ShootAltAction::getCapturedVariables)
-        ).apply(instance, (activation, source, velocity, inaccuracy, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, particle, shooter, capturedVariables) -> new ShootAltAction(type, activation, source, velocity, inaccuracy, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, particle, shooter, capturedVariables)));
+                Codec.STRING.listOf().optionalFieldOf("captured_variables", List.of()).forGetter(ShootAltAction::getCapturedVariables),
+                Codec.STRING.optionalFieldOf(ParamNames.asynchronousActivation("hit_activation"), "").forGetter(ShootAltAction::getHitActivation)
+        ).apply(instance, (activation, source, velocity, inaccuracy, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, particle, shooter, capturedVariables, hitActivation) -> new ShootAltAction(type, activation, source, velocity, inaccuracy, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, particle, shooter, capturedVariables, hitActivation)));
+    }
+
+    public static ShootAltAction make(Object activation, Object source, DynamicCtxVar<Vec3> velocity, DynamicCtxVar<Double> inaccuracy, DynamicCtxVar<Integer> timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, String projectileDestination, ParticleOptions particle, @Nullable Object shooter, List<String> capturedVariables, String hitActivation)
+    {
+        return new ShootAltAction(SpellActionTypes.SHOOT_ALT.get(), activation.toString(), source.toString(), velocity, inaccuracy, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, Optional.ofNullable(particle), shooter == null ? "" : shooter.toString(), capturedVariables, hitActivation);
     }
 
     public static ShootAltAction make(Object activation, Object source, DynamicCtxVar<Vec3> velocity, DynamicCtxVar<Double> inaccuracy, DynamicCtxVar<Integer> timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, String projectileDestination, ParticleOptions particle, @Nullable Object shooter, List<String> capturedVariables)
     {
-        return new ShootAltAction(SpellActionTypes.SHOOT_ALT.get(), activation.toString(), source.toString(), velocity, inaccuracy, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, Optional.ofNullable(particle), shooter == null ? "" : shooter.toString(), capturedVariables);
+        return make(activation, source, velocity, inaccuracy, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, particle, shooter, capturedVariables, "");
     }
 
     public static ShootAltAction make(Object activation, Object source, DynamicCtxVar<Vec3> velocity, DynamicCtxVar<Double> inaccuracy, DynamicCtxVar<Integer> timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, String projectileDestination, ParticleOptions particle, @Nullable Object shooter)
@@ -76,13 +82,14 @@ public class ShootAltAction extends AffectSingleTypeAction<PositionTarget>
     protected String shooter;
 
     protected List<String> capturedVariables;
+    protected String hitActivation;
 
     public ShootAltAction(SpellActionType<?> type)
     {
         super(type);
     }
 
-    public ShootAltAction(SpellActionType<?> type, String activation, String source, DynamicCtxVar<Vec3> velocity, DynamicCtxVar<Double> inaccuracy, DynamicCtxVar<Integer> timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, String projectileDestination, Optional<ParticleOptions> particle, String shooter, List<String> capturedVariables)
+    public ShootAltAction(SpellActionType<?> type, String activation, String source, DynamicCtxVar<Vec3> velocity, DynamicCtxVar<Double> inaccuracy, DynamicCtxVar<Integer> timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, String projectileDestination, Optional<ParticleOptions> particle, String shooter, List<String> capturedVariables, String hitActivation)
     {
         super(type, activation, source);
         this.velocity = velocity;
@@ -95,6 +102,7 @@ public class ShootAltAction extends AffectSingleTypeAction<PositionTarget>
         this.particle = particle;
         this.shooter = shooter;
         this.capturedVariables = capturedVariables;
+        this.hitActivation = hitActivation;
     }
 
     public DynamicCtxVar<Vec3> getVelocity()
@@ -147,6 +155,11 @@ public class ShootAltAction extends AffectSingleTypeAction<PositionTarget>
         return capturedVariables;
     }
 
+    public String getHitActivation()
+    {
+        return hitActivation;
+    }
+
     @Override
     public void affectSingleTarget(SpellContext ctx, TargetGroup group, PositionTarget positionTarget)
     {
@@ -161,6 +174,7 @@ public class ShootAltAction extends AffectSingleTypeAction<PositionTarget>
                     if(e != null)
                     {
                         e.setCapturedVariables(PackTagAction.packCapturedVariables(ctx, capturedVariables));
+                        e.setHitActivation(hitActivation);
                         ctx.getOrCreateTargetGroup(projectileDestination).addTargets(Target.of(e));
                     }
                 });

@@ -37,13 +37,19 @@ public class HomeAction extends AffectSingleTypeAction<PositionTarget>
                 Codec.STRING.fieldOf(ParamNames.asynchronousActivation("timeout_activation")).forGetter(HomeAction::getTimeoutActivation),
                 Codec.STRING.fieldOf(ParamNames.destinationTarget("projectile")).forGetter(HomeAction::getProjectileDestination),
                 ParticleTypes.CODEC.optionalFieldOf("particle").forGetter(HomeAction::getParticle),
-                Codec.STRING.listOf().optionalFieldOf("captured_variables", List.of()).forGetter(HomeAction::getCapturedVariables)
-        ).apply(instance, (activation, source, target, velocity, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, particle, capturedVariables) -> new HomeAction(type, activation, source, target, velocity, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, particle, capturedVariables)));
+                Codec.STRING.listOf().optionalFieldOf("captured_variables", List.of()).forGetter(HomeAction::getCapturedVariables),
+                Codec.STRING.optionalFieldOf(ParamNames.asynchronousActivation("hit_activation"), "").forGetter(HomeAction::getHitActivation)
+        ).apply(instance, (activation, source, target, velocity, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, particle, capturedVariables, hitActivation) -> new HomeAction(type, activation, source, target, velocity, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, particle, capturedVariables, hitActivation)));
+    }
+
+    public static HomeAction make(Object activation, Object source, Object target, DynamicCtxVar<Double> velocity, DynamicCtxVar<Integer> timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, String projectileDestination, ParticleOptions particle, List<String> capturedVariables, String hitActivation)
+    {
+        return new HomeAction(SpellActionTypes.HOME.get(), activation.toString(), source.toString(), target.toString(), velocity, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, Optional.ofNullable(particle), capturedVariables, hitActivation);
     }
 
     public static HomeAction make(Object activation, Object source, Object target, DynamicCtxVar<Double> velocity, DynamicCtxVar<Integer> timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, String projectileDestination, ParticleOptions particle, List<String> capturedVariables)
     {
-        return new HomeAction(SpellActionTypes.HOME.get(), activation.toString(), source.toString(), target.toString(), velocity, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, Optional.ofNullable(particle), capturedVariables);
+        return make(activation, source, target, velocity, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, particle, capturedVariables, "");
     }
 
     public static HomeAction make(Object activation, Object source, Object target, DynamicCtxVar<Double> velocity, DynamicCtxVar<Integer> timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, String projectileDestination, ParticleOptions particle)
@@ -69,13 +75,14 @@ public class HomeAction extends AffectSingleTypeAction<PositionTarget>
     protected Optional<ParticleOptions> particle;
 
     protected List<String> capturedVariables;
+    protected String hitActivation;
 
     public HomeAction(SpellActionType<?> type)
     {
         super(type);
     }
 
-    public HomeAction(SpellActionType<?> type, String activation, String source, String target, DynamicCtxVar<Double> velocity, DynamicCtxVar<Integer> timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, String projectileDestination, Optional<ParticleOptions> particle, List<String> capturedVariables)
+    public HomeAction(SpellActionType<?> type, String activation, String source, String target, DynamicCtxVar<Double> velocity, DynamicCtxVar<Integer> timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, String projectileDestination, Optional<ParticleOptions> particle, List<String> capturedVariables, String hitActivation)
     {
         super(type, activation, source);
         this.target = target;
@@ -87,6 +94,7 @@ public class HomeAction extends AffectSingleTypeAction<PositionTarget>
         this.projectileDestination = projectileDestination;
         this.particle = particle;
         this.capturedVariables = capturedVariables;
+        this.hitActivation = hitActivation;
     }
 
     public String getTarget()
@@ -134,6 +142,11 @@ public class HomeAction extends AffectSingleTypeAction<PositionTarget>
         return capturedVariables;
     }
 
+    public String getHitActivation()
+    {
+        return hitActivation;
+    }
+
     @Override
     public void affectSingleTarget(SpellContext ctx, TargetGroup group, PositionTarget source1)
     {
@@ -147,6 +160,7 @@ public class HomeAction extends AffectSingleTypeAction<PositionTarget>
                     if(e != null)
                     {
                         e.setCapturedVariables(PackTagAction.packCapturedVariables(ctx, capturedVariables));
+                        e.setHitActivation(hitActivation);
                         ctx.getOrCreateTargetGroup(projectileDestination).addTargets(Target.of(e));
                         TargetTypes.ENTITY.get().ifType(source1, source ->
                         {
