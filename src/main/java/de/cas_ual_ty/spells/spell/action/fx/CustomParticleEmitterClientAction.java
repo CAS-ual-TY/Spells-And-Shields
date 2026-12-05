@@ -32,6 +32,8 @@ import java.util.List;
 public class CustomParticleEmitterClientAction implements IClientAction
 {
     protected int entityId;
+    // where a plain-position emitter sits, and the fallback anchor if the entity is not (yet) known on this client
+    protected Vec3 sourcePosition;
     protected CustomParticleAttachMode positionAttachMode;
     protected CustomParticleAttachMode rotationAttachMode;
     protected int count;
@@ -47,9 +49,10 @@ public class CustomParticleEmitterClientAction implements IClientAction
     protected List<CtxVar<?>> capturedVariables;
     protected List<CustomParticleInitEntry> initialize;
 
-    public CustomParticleEmitterClientAction(int entityId, CustomParticleAttachMode positionAttachMode, CustomParticleAttachMode rotationAttachMode, int count, int totalLifetime, int period, int delay, String initialPosition, String motion, String position, String color, String alpha, String particleLifetime, List<CtxVar<?>> capturedVariables, List<CustomParticleInitEntry> initialize)
+    public CustomParticleEmitterClientAction(int entityId, Vec3 sourcePosition, CustomParticleAttachMode positionAttachMode, CustomParticleAttachMode rotationAttachMode, int count, int totalLifetime, int period, int delay, String initialPosition, String motion, String position, String color, String alpha, String particleLifetime, List<CtxVar<?>> capturedVariables, List<CustomParticleInitEntry> initialize)
     {
         this.entityId = entityId;
+        this.sourcePosition = sourcePosition;
         this.positionAttachMode = positionAttachMode;
         this.rotationAttachMode = rotationAttachMode;
         this.count = count;
@@ -68,13 +71,16 @@ public class CustomParticleEmitterClientAction implements IClientAction
 
     public CustomParticleEmitterClientAction()
     {
-        this(0, CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE, 0, 0, 0, 0, "", "", "", "", "", "", new LinkedList<>(), new LinkedList<>());
+        this(-1, Vec3.ZERO, CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE, 0, 0, 0, 0, "", "", "", "", "", "", new LinkedList<>(), new LinkedList<>());
     }
 
     @Override
     public void writeToBuf(RegistryFriendlyByteBuf buf)
     {
         buf.writeInt(entityId);
+        buf.writeDouble(sourcePosition.x);
+        buf.writeDouble(sourcePosition.y);
+        buf.writeDouble(sourcePosition.z);
         buf.writeEnum(positionAttachMode);
         buf.writeEnum(rotationAttachMode);
         buf.writeVarInt(count);
@@ -108,6 +114,7 @@ public class CustomParticleEmitterClientAction implements IClientAction
     public void readFromBuf(RegistryFriendlyByteBuf buf)
     {
         entityId = buf.readInt();
+        sourcePosition = new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble());
         positionAttachMode = buf.readEnum(CustomParticleAttachMode.class);
         rotationAttachMode = buf.readEnum(CustomParticleAttachMode.class);
         count = buf.readVarInt();
@@ -164,14 +171,14 @@ public class CustomParticleEmitterClientAction implements IClientAction
     @Override
     public void execute(Level clientLevel, Player clientPlayer)
     {
-        Entity attachedTo = clientLevel.getEntity(entityId);
+        Entity attachedTo = entityId >= 0 ? clientLevel.getEntity(entityId) : null;
 
         if(attachedTo == null && (positionAttachMode == CustomParticleAttachMode.RELATIVE || rotationAttachMode == CustomParticleAttachMode.RELATIVE))
         {
             return;
         }
 
-        Vec3 spawnPosition = attachedTo != null ? attachedTo.position() : Vec3.ZERO;
+        Vec3 spawnPosition = attachedTo != null ? attachedTo.position() : sourcePosition;
         float spawnYaw = attachedTo != null ? attachedTo.getViewYRot(1.0F) : 0.0F;
         float spawnPitch = attachedTo != null ? attachedTo.getViewXRot(1.0F) : 0.0F;
 

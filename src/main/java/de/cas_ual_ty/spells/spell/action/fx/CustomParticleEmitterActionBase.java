@@ -11,8 +11,10 @@ import de.cas_ual_ty.spells.spell.action.base.AffectTypeAction;
 import de.cas_ual_ty.spells.spell.context.SpellContext;
 import de.cas_ual_ty.spells.spell.target.EntityTarget;
 import de.cas_ual_ty.spells.spell.target.ITargetType;
+import de.cas_ual_ty.spells.spell.target.PositionTarget;
 import de.cas_ual_ty.spells.spell.variable.CtxVar;
 import de.cas_ual_ty.spells.spell.variable.DynamicCtxVar;
+import net.minecraft.server.level.ServerLevel;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -22,7 +24,7 @@ import java.util.List;
  * {@link #color}/{@link #alpha}/{@link #initialize} are raw DSL formula strings compiled and evaluated
  * client-side, never server-side; {@link #capturedVariables} are resolved once at cast time instead.
  */
-public abstract class CustomParticleEmitterActionBase extends AffectTypeAction<EntityTarget>
+public abstract class CustomParticleEmitterActionBase extends AffectTypeAction<PositionTarget>
 {
     public static <T extends CustomParticleEmitterActionBase> RecordCodecBuilder<T, DynamicCtxVar<Integer>> countCodec()
     {
@@ -117,9 +119,31 @@ public abstract class CustomParticleEmitterActionBase extends AffectTypeAction<E
     }
 
     @Override
-    public ITargetType<EntityTarget> getAffectedType()
+    public ITargetType<PositionTarget> getAffectedType()
     {
-        return TargetTypes.ENTITY.get();
+        return TargetTypes.POSITION.get();
+    }
+    
+    /**
+     * Sends the emitter to the client: attached to the entity if the target is one (synced to players tracking it),
+     * else placed at the plain position (synced to players that have its chunk loaded).
+     */
+    protected void sendEmitter(PositionTarget target, CustomParticleEmitterClientAction clientAction)
+    {
+        if(target instanceof EntityTarget entityTarget)
+        {
+            sendClientAction(entityTarget.getEntity(), clientAction);
+        }
+        else if(target.getLevel() instanceof ServerLevel level)
+        {
+            sendClientAction(level, target.getPosition(), clientAction);
+        }
+    }
+    
+    /** The id of the entity to attach to, or {@code -1} for a plain position. */
+    protected static int entityId(PositionTarget target)
+    {
+        return target instanceof EntityTarget entityTarget ? entityTarget.getEntity().getId() : -1;
     }
 
     public DynamicCtxVar<Integer> getCount()

@@ -49,8 +49,8 @@ public class CustomParticleManager
 
             emitter.age++;
 
-            // emitters without an entity have no meaningful source position, so they are never culled
-            emitter.culled = cullDistance > 0 && emitter.attachedTo != null && emitter.attachedTo.position().distanceToSqr(cameraPos) > cullDistanceSqr;
+            Vec3 sourcePosition = emitter.attachedTo != null ? emitter.attachedTo.position() : emitter.spawnPosition;
+            emitter.culled = cullDistance > 0 && sourcePosition.distanceToSqr(cameraPos) > cullDistanceSqr;
 
             if(emitter.culled)
             {

@@ -8,10 +8,9 @@ import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.spell.action.SpellActionType;
 import de.cas_ual_ty.spells.spell.context.SpellContext;
 import de.cas_ual_ty.spells.spell.context.TargetGroup;
-import de.cas_ual_ty.spells.spell.target.EntityTarget;
+import de.cas_ual_ty.spells.spell.target.PositionTarget;
 import de.cas_ual_ty.spells.spell.variable.CtxVar;
 import de.cas_ual_ty.spells.spell.variable.DynamicCtxVar;
-import net.minecraft.world.entity.Entity;
 
 import java.util.List;
 
@@ -79,14 +78,12 @@ public class CustomParticleEmitterMotionAction extends CustomParticleEmitterActi
     }
 
     @Override
-    public void affectTarget(SpellContext ctx, TargetGroup group, EntityTarget entityTarget)
+    public void affectTarget(SpellContext ctx, TargetGroup group, PositionTarget target)
     {
-        Entity entity = entityTarget.getEntity();
-
         count.getValue(ctx).ifPresent(countValue -> totalLifetime.getValue(ctx).ifPresent(totalLifetimeValue -> period.getValue(ctx).ifPresent(periodValue -> delay.getValue(ctx).ifPresent(delayValue ->
         {
             List<CtxVar<?>> captured = captureVariables(ctx);
-            sendClientAction(entity, new CustomParticleEmitterClientAction(entity.getId(), positionAttachMode, rotationAttachMode, countValue, totalLifetimeValue, periodValue, delayValue, initialPosition, motion, "", color, alpha, particleLifetime, captured, initialize));
+            sendEmitter(target, new CustomParticleEmitterClientAction(entityId(target), target.getPosition(), positionAttachMode, rotationAttachMode, countValue, totalLifetimeValue, periodValue, delayValue, initialPosition, motion, "", color, alpha, particleLifetime, captured, initialize));
         }))));
     }
 }
