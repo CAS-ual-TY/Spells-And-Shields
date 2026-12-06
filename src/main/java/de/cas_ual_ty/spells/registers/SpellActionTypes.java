@@ -389,6 +389,11 @@ public class SpellActionTypes
                 .register(CtxVarTypes.DOUBLE.get(), CtxVarTypes.DOUBLE.get(), CtxVarTypes.DOUBLE.get(), (x, y) -> Math.min(x, y));
         BinaryOperation.MAX.register(CtxVarTypes.INT.get(), CtxVarTypes.INT.get(), CtxVarTypes.INT.get(), (x, y) -> Math.max(x, y))
                 .register(CtxVarTypes.DOUBLE.get(), CtxVarTypes.DOUBLE.get(), CtxVarTypes.DOUBLE.get(), (x, y) -> Math.max(x, y));
+
+        // vec3 replacements for the removed block_pos type (were BlockPos.east/above/south)
+        BinaryOperation.MOVE_X.register(CtxVarTypes.VEC3.get(), CtxVarTypes.DOUBLE.get(), CtxVarTypes.VEC3.get(), (x, y) -> x.add(y, 0, 0));
+        BinaryOperation.MOVE_Y.register(CtxVarTypes.VEC3.get(), CtxVarTypes.DOUBLE.get(), CtxVarTypes.VEC3.get(), (x, y) -> x.add(0, y, 0));
+        BinaryOperation.MOVE_Z.register(CtxVarTypes.VEC3.get(), CtxVarTypes.DOUBLE.get(), CtxVarTypes.VEC3.get(), (x, y) -> x.add(0, 0, y));
         
         BinaryOperation.NBT_CONTAINS.register(CtxVarTypes.TAG.get(), CtxVarTypes.STRING.get(), CtxVarTypes.BOOLEAN.get(), (x, y) -> x.contains(y));
         BinaryOperation.GET_NBT_INT.register(CtxVarTypes.TAG.get(), CtxVarTypes.STRING.get(), CtxVarTypes.INT.get(), (x, y) -> x.contains(y, Tag.TAG_ANY_NUMERIC) ? x.getInt(y) : null);
@@ -417,6 +422,8 @@ public class SpellActionTypes
                 .register(CtxVarTypes.BOOLEAN.get(), CtxVarTypes.BOOLEAN.get(), CtxVarTypes.BOOLEAN.get(), CtxVarTypes.BOOLEAN.get(), (x, y, z) -> x ? y : z);
         
         TernaryOperation.VEC3.register(CtxVarTypes.DOUBLE.get(), CtxVarTypes.DOUBLE.get(), CtxVarTypes.DOUBLE.get(), CtxVarTypes.VEC3.get(), (x, y, z) -> new Vec3(x, y, z));
+        // center of the block at the given (int) block coordinates, same as the old block_pos -> vec3 conversion
+        TernaryOperation.BLOCK_POS.register(CtxVarTypes.INT.get(), CtxVarTypes.INT.get(), CtxVarTypes.INT.get(), CtxVarTypes.VEC3.get(), (x, y, z) -> new Vec3(x + 0.5D, y + 0.5D, z + 0.5D));
         
         TernaryOperation.PUT_NBT_INT.register(CtxVarTypes.TAG.get(), CtxVarTypes.STRING.get(), CtxVarTypes.INT.get(), CtxVarTypes.TAG.get(), (x, y, z) -> {
             x.putInt(y, z);
