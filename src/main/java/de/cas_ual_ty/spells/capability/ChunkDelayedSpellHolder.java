@@ -27,6 +27,9 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
 
 /**
  * World attachments: delayed spells living on a position in the world instead of on an entity, stored on the
@@ -88,13 +91,17 @@ public class ChunkDelayedSpellHolder implements INBTSerializable<ListTag>
         if(s != null && !activation.isEmpty())
         {
             Level level = chunk.getLevel();
-            s.runDelayed(level, Target.of(level, spell.position()), activation, spell.delayed().getTime(), spell.delayed().capturedVariables, spell.delayed().uuid, toContext, fromContext);
+            s.runDelayed(level, Target.of(level, spell.position()), activation, spell.delayed().getTime(), spell.delayed().capturedVariables, spell.delayed().uuid, ctx ->
+            {
+                ctx.setDelayedOwnerUuid(spell.delayed().ownerUuid);
+                toContext.accept(ctx);
+            }, fromContext);
         }
     }
 
-    public void addDelayedSpell(Vec3 position, SpellInstance spell, UUID uuid, String activation, int tickTime, Map<String, String> map, CompoundTag capturedVariables)
+    public void addDelayedSpell(Vec3 position, SpellInstance spell, UUID uuid, String activation, int tickTime, Map<String, String> map, CompoundTag capturedVariables, @Nullable UUID ownerUuid)
     {
-        spells.add(new PositionedDelayedSpell(position, new DelayedSpellHolder.DelayedSpell(spell, uuid, activation, tickTime, map, capturedVariables)));
+        spells.add(new PositionedDelayedSpell(position, new DelayedSpellHolder.DelayedSpell(spell, uuid, activation, tickTime, map, capturedVariables, ownerUuid)));
         chunk.setUnsaved(true);
 
         if(chunk.getLevel() instanceof ServerLevel level)
@@ -145,13 +152,21 @@ public class ChunkDelayedSpellHolder implements INBTSerializable<ListTag>
 
     public void activateEvent(String event, Consumer<SpellContext> toContext, Consumer<SpellContext> fromContext)
     {
+        activateEvent(event, spell -> true, toContext, fromContext);
+    }
+
+    /**
+     * Like {@link #activateEvent(String, Consumer, Consumer)}, but only for delayed spells matching {@code filter}.
+     */
+    public void activateEvent(String event, Predicate<DelayedSpellHolder.DelayedSpell> filter, Consumer<SpellContext> toContext, Consumer<SpellContext> fromContext)
+    {
         LinkedList<PositionedDelayedSpell> theSpells = spells;
         spells = new LinkedList<>();
 
         for(PositionedDelayedSpell spell : theSpells)
         {
             String activation = spell.delayed().eventsMap.getOrDefault(event, null);
-            if(activation != null)
+            if(activation != null && filter.test(spell.delayed()))
             {
                 activate(spell, activation, toContext, fromContext);
             }

@@ -20,6 +20,9 @@ import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
 
 public class DelayedSpellHolder implements INBTSerializable<ListTag>
 {
@@ -69,13 +72,17 @@ public class DelayedSpellHolder implements INBTSerializable<ListTag>
         SpellInstance s = spell.spell;
         if(s != null && !activation.isEmpty())
         {
-            s.runDelayed(holder.level(), holder, activation, spell.getTime(), spell.capturedVariables, spell.uuid, toContext, fromContext);
+            s.runDelayed(holder.level(), holder, activation, spell.getTime(), spell.capturedVariables, spell.uuid, ctx ->
+            {
+                ctx.setDelayedOwnerUuid(spell.ownerUuid);
+                toContext.accept(ctx);
+            }, fromContext);
         }
     }
 
-    public void addDelayedSpell(SpellInstance spell, UUID uuid, String activation, int tickTime, Map<String, String> map, CompoundTag capturedVariables)
+    public void addDelayedSpell(SpellInstance spell, UUID uuid, String activation, int tickTime, Map<String, String> map, CompoundTag capturedVariables, @Nullable UUID ownerUuid)
     {
-        spells.add(new DelayedSpell(spell, uuid, activation, tickTime, map, capturedVariables));
+        spells.add(new DelayedSpell(spell, uuid, activation, tickTime, map, capturedVariables, ownerUuid));
     }
 
     public boolean hasDelayedSpell(UUID uuid)
@@ -115,13 +122,22 @@ public class DelayedSpellHolder implements INBTSerializable<ListTag>
 
     public void activateEvent(String event, Consumer<SpellContext> toContext, Consumer<SpellContext> fromContext)
     {
+        activateEvent(event, spell -> true, toContext, fromContext);
+    }
+
+    /**
+     * Like {@link #activateEvent(String, Consumer, Consumer)}, but only for delayed spells matching {@code filter}
+     * (eg. only those started by a specific player).
+     */
+    public void activateEvent(String event, Predicate<DelayedSpell> filter, Consumer<SpellContext> toContext, Consumer<SpellContext> fromContext)
+    {
         LinkedList<DelayedSpell> theSpells = spells;
         spells = new LinkedList<>();
 
         for(DelayedSpell spell : theSpells)
         {
             String activation = spell.eventsMap.getOrDefault(event, null);
-            if(activation != null)
+            if(activation != null && filter.test(spell))
             {
                 activate(spell, activation, toContext, fromContext);
             }
@@ -236,10 +252,16 @@ public class DelayedSpellHolder implements INBTSerializable<ListTag>
         public final int tickTime;
         public final Map<String, String> eventsMap;
         public final CompoundTag capturedVariables;
+        /**
+         * The player whose spell started this delayed spell (inherited through renewals), see
+         * {@link SpellContext#getOriginPlayerUuid()}. {@code null} if unknown (saved before this was tracked).
+         */
+        @Nullable
+        public final UUID ownerUuid;
 
         private int time;
 
-        public DelayedSpell(SpellInstance spell, UUID uuid, String activation, int tickTime, Map<String, String> eventsMap, CompoundTag capturedVariables)
+        public DelayedSpell(SpellInstance spell, UUID uuid, String activation, int tickTime, Map<String, String> eventsMap, CompoundTag capturedVariables, @Nullable UUID ownerUuid)
         {
             this.spell = spell;
             this.uuid = uuid;
@@ -247,7 +269,17 @@ public class DelayedSpellHolder implements INBTSerializable<ListTag>
             this.tickTime = tickTime;
             this.eventsMap = eventsMap;
             this.capturedVariables = capturedVariables;
+            this.ownerUuid = ownerUuid;
             time = 0;
+        }
+
+        /**
+         * Whether an event about {@code player} (eg. {@code owner_left_dimension}) concerns this delayed spell.
+         * Delayed spells without a known owner react to every player, like before owners were tracked.
+         */
+        public boolean isOwnedBy(UUID player)
+        {
+            return ownerUuid == null || ownerUuid.equals(player);
         }
 
         public DelayedSpell(CompoundTag tag, Registry<SpellTree> spellTreeRegistry, Registry<Spell> spellRegistry)
@@ -272,6 +304,7 @@ public class DelayedSpellHolder implements INBTSerializable<ListTag>
                 eventsMap.put(key, map.getString(key));
             }
             capturedVariables = tag.getCompound("captured_variables");
+            ownerUuid = tag.hasUUID("owner") ? tag.getUUID("owner") : null;
             time = tag.getInt("time");
         }
 
@@ -310,6 +343,11 @@ public class DelayedSpellHolder implements INBTSerializable<ListTag>
             eventsMap.forEach(map::putString);
             tag.put("map", map);
             tag.put("captured_variables", capturedVariables);
+
+            if(ownerUuid != null)
+            {
+                tag.putUUID("owner", ownerUuid);
+            }
 
             tag.putInt("time", time);
             return tag;

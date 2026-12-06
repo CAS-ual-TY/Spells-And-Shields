@@ -56,6 +56,29 @@ public class SpellContext
     {
         return level;
     }
+
+    /**
+     * Set on delayed runs (which have no {@link #owner}): the UUID of the player whose spell originally created
+     * the delayed spell, so delayed spells added from this run (eg. renewals) keep the same origin player.
+     */
+    @Nullable
+    protected UUID delayedOwnerUuid;
+
+    public void setDelayedOwnerUuid(@Nullable UUID delayedOwnerUuid)
+    {
+        this.delayedOwnerUuid = delayedOwnerUuid;
+    }
+
+    /**
+     * The player this run originates from: the {@link #owner} for equipped/command runs, or the player that
+     * started the delayed spell chain for delayed runs. {@code null} if unknown (eg. delayed spells saved
+     * before this was tracked).
+     */
+    @Nullable
+    public UUID getOriginPlayerUuid()
+    {
+        return owner != null ? owner.getUUID() : delayedOwnerUuid;
+    }
     
     public void activate(String activation)
     {

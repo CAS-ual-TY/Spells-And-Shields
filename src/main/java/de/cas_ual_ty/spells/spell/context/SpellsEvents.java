@@ -87,24 +87,24 @@ public class SpellsEvents
         {
             if(event.isCanceled()) return;
             if(!(event.getEntity() instanceof Player)) return;
-            fireOwnerLeftDimension(event.getEntity().level());
+            fireOwnerLeftDimension(event.getEntity().level(), event.getEntity().getUUID());
         });
 
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, PlayerEvent.PlayerLoggedOutEvent.class, event ->
         {
             if(event.getEntity().getServer() == null) return;
-            event.getEntity().getServer().getAllLevels().forEach(SpellsEvents::fireOwnerLeftDimension);
+            event.getEntity().getServer().getAllLevels().forEach(level -> fireOwnerLeftDimension(level, event.getEntity().getUUID()));
         });
 
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, PlayerEvent.PlayerChangedDimensionEvent.class, event ->
         {
             if(event.getEntity().getServer() == null) return;
             ServerLevel fromLevel = event.getEntity().getServer().getLevel(event.getFrom());
-            if(fromLevel != null) fireOwnerLeftDimension(fromLevel);
+            if(fromLevel != null) fireOwnerLeftDimension(fromLevel, event.getEntity().getUUID());
         });
     }
 
-    private static void fireOwnerLeftDimension(Level level)
+    private static void fireOwnerLeftDimension(Level level, UUID player)
     {
         if(level.isClientSide()) return;
         if(!(level instanceof ServerLevel serverLevel)) return;
@@ -115,11 +115,11 @@ public class SpellsEvents
             if(entity.hasData(SpellsCapabilities.DELAYED_SPELL_HOLDER.get()))
             {
                 DelayedSpellHolder.getHolder(entity).ifPresent(holder ->
-                        holder.activateEvent(BuiltinEvents.OWNER_LEFT_DIMENSION.event, toContext, fromContext));
+                        holder.activateEvent(BuiltinEvents.OWNER_LEFT_DIMENSION.event, spell -> spell.isOwnedBy(player), toContext, fromContext));
             }
         });
         ChunkDelayedSpellHolder.forEachActive(serverLevel, holder ->
-                holder.activateEvent(BuiltinEvents.OWNER_LEFT_DIMENSION.event, toContext, fromContext));
+                holder.activateEvent(BuiltinEvents.OWNER_LEFT_DIMENSION.event, spell -> spell.isOwnedBy(player), toContext, fromContext));
     }
     
     private static void registerHolderUnloadedEvent()

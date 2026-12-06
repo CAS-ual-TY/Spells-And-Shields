@@ -116,12 +116,12 @@ public class AddDelayedSpellAction extends AffectTypeAction<PositionTarget>
                 
                 if(target instanceof EntityTarget entityTarget)
                 {
-                    DelayedSpellHolder.getHolder(entityTarget.getEntity()).ifPresent(holder -> holder.addDelayedSpell(ctx.spell, uuid, removeActivation, tickTime, eventsMap, captured));
+                    DelayedSpellHolder.getHolder(entityTarget.getEntity()).ifPresent(holder -> holder.addDelayedSpell(ctx.spell, uuid, removeActivation, tickTime, eventsMap, captured, ctx.getOriginPlayerUuid()));
                 }
                 else
                 {
                     // plain position: world attachment on the chunk containing it
-                    ChunkDelayedSpellHolder.getHolder(target.getLevel(), target.getPosition()).ifPresent(holder -> holder.addDelayedSpell(target.getPosition(), ctx.spell, uuid, removeActivation, tickTime, eventsMap, captured));
+                    ChunkDelayedSpellHolder.getHolder(target.getLevel(), target.getPosition()).ifPresent(holder -> holder.addDelayedSpell(target.getPosition(), ctx.spell, uuid, removeActivation, tickTime, eventsMap, captured, ctx.getOriginPlayerUuid()));
                 }
             }
         });
