@@ -15,22 +15,22 @@ import java.util.function.BiFunction;
 public class BinaryOperation
 {
     // compiler built-in
-    public static final BinaryOperation ADD = new BinaryOperation("+");
+    public static final BinaryOperation ADD = new BinaryOperation("+").commutative();
     public static final BinaryOperation SUB = new BinaryOperation("-");
-    public static final BinaryOperation MUL = new BinaryOperation("*");
+    public static final BinaryOperation MUL = new BinaryOperation("*").commutative();
     public static final BinaryOperation DIV = new BinaryOperation("/");
     public static final BinaryOperation REM = new BinaryOperation("%");
-    public static final BinaryOperation EQ = new BinaryOperation("==");
-    public static final BinaryOperation NEQ = new BinaryOperation("!=");
+    public static final BinaryOperation EQ = new BinaryOperation("==").commutative();
+    public static final BinaryOperation NEQ = new BinaryOperation("!=").commutative();
     public static final BinaryOperation GT = new BinaryOperation(">");
     public static final BinaryOperation GEQ = new BinaryOperation(">=");
     public static final BinaryOperation LT = new BinaryOperation("<");
     public static final BinaryOperation LEQ = new BinaryOperation("<=");
-    public static final BinaryOperation AND = new BinaryOperation("&&");
-    public static final BinaryOperation OR = new BinaryOperation("||");
+    public static final BinaryOperation AND = new BinaryOperation("&&").commutative();
+    public static final BinaryOperation OR = new BinaryOperation("||").commutative();
     
-    public static final BinaryOperation MIN = new BinaryOperation("min");
-    public static final BinaryOperation MAX = new BinaryOperation("max");
+    public static final BinaryOperation MIN = new BinaryOperation("min").commutative();
+    public static final BinaryOperation MAX = new BinaryOperation("max").commutative();
     public static final BinaryOperation MOVE_X = new BinaryOperation("move_x");
     public static final BinaryOperation MOVE_Y = new BinaryOperation("move_y");
     public static final BinaryOperation MOVE_Z = new BinaryOperation("move_z");
@@ -62,6 +62,7 @@ public class BinaryOperation
     
     public final String name;
     private boolean pure = true;
+    private boolean commutative = false;
     private List<Entry<?, ?, ?>> map;
     
     public BinaryOperation(String name)
@@ -84,6 +85,23 @@ public class BinaryOperation
     {
         return pure;
     }
+
+    /**
+     * Marks this operation as order-independent ({@code a op b == b op a}), which allows {@link #getEntry} to match
+     * a registration with the operands swapped (eg. {@code 2 * vec} using the {@code (vec3, double)} entry).
+     * Non-commutative operations (eg. {@code -}, {@code /}) never swap - {@code 2 / vec} must not silently become
+     * {@code vec / 2}.
+     */
+    public BinaryOperation commutative()
+    {
+        commutative = true;
+        return this;
+    }
+
+    public boolean isCommutative()
+    {
+        return commutative;
+    }
     
     public <T, U, V> BinaryOperation register(CtxVarType<T> operant1, CtxVarType<U> operant2, CtxVarType<V> result, BiFunction<T, U, V> function)
     {
@@ -95,7 +113,7 @@ public class BinaryOperation
     /**
      * {@code reversed} is true when {@code entry} only matched with the operands swapped (eg. {@code 2 + vec}
      * matching a {@code (vec, double)} registration) - callers must apply {@code entry} to the operands in that
-     * swapped order.
+     * swapped order. Only ever true for {@link #commutative()} operations.
      */
     public record Resolution(Entry<?, ?, ?> entry, boolean reversed)
     {
@@ -106,28 +124,21 @@ public class BinaryOperation
         Entry<?, ?, ?> entry = map.stream().filter(e -> e.areTypesDirectlyApplicable(operant1, operant2)).findFirst().orElse(null);
         boolean reversed = false;
 
-        if(entry == null)
+        if(entry == null && commutative)
         {
             entry = map.stream().filter(e -> e.areTypesDirectlyApplicable(operant2, operant1)).findFirst().orElse(null);
+            reversed = entry != null;
+        }
 
-            if(entry != null)
-            {
-                reversed = true;
-            }
-            else
-            {
-                entry = map.stream().filter(e -> e.areTypesIndirectlyApplicable(operant1, operant2)).findFirst().orElse(null);
+        if(entry == null)
+        {
+            entry = map.stream().filter(e -> e.areTypesIndirectlyApplicable(operant1, operant2)).findFirst().orElse(null);
+        }
 
-                if(entry == null)
-                {
-                    entry = map.stream().filter(e -> e.areTypesIndirectlyApplicable(operant2, operant1)).findFirst().orElse(null);
-
-                    if(entry != null)
-                    {
-                        reversed = true;
-                    }
-                }
-            }
+        if(entry == null && commutative)
+        {
+            entry = map.stream().filter(e -> e.areTypesIndirectlyApplicable(operant2, operant1)).findFirst().orElse(null);
+            reversed = entry != null;
         }
 
         if(entry == null && SpellsConfig.DEBUG_SPELLS.get())
