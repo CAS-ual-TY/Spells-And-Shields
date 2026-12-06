@@ -33,7 +33,7 @@ public class ShootAltAction extends AffectSingleTypeAction<PositionTarget>
         return RecordCodecBuilder.create(instance -> instance.group(
                 activationCodec(),
                 sourceCodec(),
-                CtxVarTypes.VEC3.get().refCodec().fieldOf(ParamNames.paramDouble("velocity")).forGetter(ShootAltAction::getVelocity),
+                CtxVarTypes.VEC3.get().refCodec().fieldOf(ParamNames.paramVec3("velocity")).forGetter(ShootAltAction::getVelocity),
                 CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("inaccuracy")).forGetter(ShootAltAction::getInaccuracy),
                 CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("timeout")).forGetter(ShootAltAction::getTimeout),
                 Codec.STRING.fieldOf(ParamNames.asynchronousActivation("block_hit_activation")).forGetter(ShootAltAction::getBlockHitActivation),
