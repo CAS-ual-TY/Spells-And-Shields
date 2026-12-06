@@ -762,7 +762,6 @@ public class SpellsGen
         amountsTag.putInt(BuiltInRegistries.ITEM.getKey(Items.CHICKEN).toString(), 8);
         amountsTag.putInt(BuiltInRegistries.ITEM.getKey(Items.PORKCHOP).toString(), 8);
         amountsTag.putInt(BuiltInRegistries.ITEM.getKey(Items.MUTTON).toString(), 8);
-        // TODO SUMMON_ANIMAL
         addSpell(Spells.SUMMON_ANIMAL, new Spell(modId, "summon_animal", Spells.KEY_SUMMON_ANIMAL, 4F)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.FIND_HAND_ITEM), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL, "spawn", "_found"), Map.of("item_id", "_item_id", "animals", "_accepted_items", "amounts", "_required_amounts"), Map.of(OWNER.toString(), OWNER_INTERNAL, "item", "_item")))
@@ -855,7 +854,6 @@ public class SpellsGen
         );
         
         CompoundTag blastRecipes = blastFurnaceRecipes();
-        // TODO BLAST_SMELT
         addSpell(Spells.BLAST_SMELT, new Spell(modId, "blast_smelt", Spells.KEY_BLAST_SMELT, 4F)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.FIND_HAND_ITEM), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL, "smelt", "_found"), Map.of("item_id", "_item_id", "recipes", "_accepted_items"), Map.of(OWNER.toString(), OWNER_INTERNAL, "item", "_item"), List.of()))
@@ -873,7 +871,6 @@ public class SpellsGen
                 .addTooltip(textItemCostComponent(Component.translatable(Spells.KEY_BLAST_SMELT_DESC_COST), 1))
         );
 
-        // TODO: Test: TRANSFER_MANA
         addSpell(Spells.TRANSFER_MANA, new Spell(modId, "transfer_mana", Spells.KEY_TRANSFER_MANA, 4F)
                 .addParameter(DOUBLE, "speed", 2.5)
                 .addParameter(DOUBLE, "range", 25D)
@@ -892,7 +889,6 @@ public class SpellsGen
         CompoundTag tag = new CompoundTag();
         tag.putBoolean("crit", true);
         tag.putInt("pickup", 1);
-        // TODO BLOW_ARROW
         addSpell(Spells.BLOW_ARROW, new Spell(modId, "blow_arrow", Spells.KEY_BLOW_ARROW, 5F)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(PutVarAction.makeCompoundTag(ACTIVE, tag, "tag"))
@@ -969,7 +965,6 @@ public class SpellsGen
                 .addTooltip(Component.translatable(Spells.KEY_PERMANENT_AQUA_RESISTANCE_DESC))
         );
 
-        // TODO: WATER_WHIP
         addSpell(Spells.WATER_WHIP, new Spell(modId, "water_whip", Spells.KEY_WATER_WHIP, 5F)
                 .addParameter(DOUBLE, "damage", 10.0)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_MANA_COST), Map.of(), Map.of(), Map.of()))
@@ -1015,7 +1010,6 @@ public class SpellsGen
                 .addTooltip(itemCostComponent(new ItemStack(Items.WATER_BUCKET)))
         );
 
-        //TODO POTION_SHOT
 
         addSpell(Spells.POTION_SHOT, new Spell(modId, "potion_shot", Spells.KEY_POTION_SHOT, 5F)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_MANA_COST), Map.of(), Map.of(), Map.of()))
@@ -1118,7 +1112,6 @@ public class SpellsGen
                 .addTooltip(Component.translatable(Spells.KEY_MANA_SOLES_DESC))
         );
 
-        //TODO: TEST: FIRE_CHARGE
         addSpell(Spells.FIRE_CHARGE, new Spell(ItemSpellIcon.make(new ItemStack(Items.FIRE_CHARGE)), Spells.KEY_FIRE_CHARGE, 5F)
                 .addAction(checkManaItemCosts())
                 .addAction(ActivateAction.make(ACTIVE, "shoot"))

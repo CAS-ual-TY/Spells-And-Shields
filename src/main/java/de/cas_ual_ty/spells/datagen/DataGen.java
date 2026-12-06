@@ -6,7 +6,6 @@ import de.cas_ual_ty.spells.registers.SpellTrees;
 import de.cas_ual_ty.spells.registers.Spells;
 import net.minecraft.core.RegistrySetBuilder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
@@ -26,10 +25,12 @@ public class DataGen
         event.getGenerator().addProvider(event.includeClient(), new LangGen(event.getGenerator(), "en_us"));
         event.getGenerator().addProvider(event.includeClient(), new PlayerAnimationsGen(event.getGenerator().getPackOutput()));
 
-        event.getGenerator().addProvider(
+        PackOutput packOutput = event.getGenerator().getPackOutput();
+
+        DatapackBuiltinEntriesProvider datapackProvider = event.getGenerator().addProvider(
                 event.includeServer(),
-                (DataProvider.Factory<DatapackBuiltinEntriesProvider>) (PackOutput output) -> new DatapackBuiltinEntriesProvider(
-                        output,
+                new DatapackBuiltinEntriesProvider(
+                        packOutput,
                         event.getLookupProvider(),
                         // The objects to generate
                         new RegistrySetBuilder()
@@ -47,5 +48,8 @@ public class DataGen
                         Set.of(SpellsAndShields.MOD_ID)
                 )
         );
+
+        // wiki docs (src/generated/docs/actions.json), needs the built-in spells/functions for usages + examples
+        event.getGenerator().addProvider(event.includeServer(), new DocsGen(packOutput, datapackProvider.getRegistryProvider()));
     }
 }

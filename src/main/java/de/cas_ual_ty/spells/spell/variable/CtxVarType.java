@@ -10,6 +10,7 @@ import de.cas_ual_ty.spells.spell.compiler.Compiler;
 import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 
@@ -82,7 +83,10 @@ public class CtxVarType<T>
     
     public MapCodec<DynamicCtxVar<T>> optionalRefCodec(String field, T replacement)
     {
-        return DynamicCtxVar.makeCodec(this).optionalFieldOf(field).xmap(o -> o.orElse(immediate(replacement)), Optional::ofNullable);
+        // a missing key decodes to immediate(replacement); encode that (and a Java null) back as "key absent",
+        // otherwise e.g. immediate(null) of TAG crashes the encoder (CompoundTag.CODEC can't encode null)
+        return DynamicCtxVar.makeCodec(this).optionalFieldOf(field).xmap(o -> o.orElse(immediate(replacement)),
+                v -> Optional.ofNullable(v).filter(x -> !(x instanceof ImmediateCtxVar<T> imm && Objects.equals(imm.getImm(), replacement))));
     }
     
     public MapCodec<DynamicCtxVar<T>> optionalRefCodec(String field)
