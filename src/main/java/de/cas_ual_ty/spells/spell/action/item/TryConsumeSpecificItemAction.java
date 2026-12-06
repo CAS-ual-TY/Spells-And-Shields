@@ -16,6 +16,9 @@ import de.cas_ual_ty.spells.spell.variable.DynamicCtxVar;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class TryConsumeSpecificItemAction extends AffectSingleTypeAction<PlayerTarget>
 {
     public static Codec<TryConsumeSpecificItemAction> makeCodec(SpellActionType<TryConsumeSpecificItemAction> type)
@@ -24,28 +27,41 @@ public class TryConsumeSpecificItemAction extends AffectSingleTypeAction<PlayerT
                 activationCodec(),
                 singleTargetCodec(),
                 CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("must_be_in_hand")).forGetter(TryConsumeSpecificItemAction::getMustBeInHand),
-                ItemStack.CODEC.fieldOf("item").forGetter(TryConsumeSpecificItemAction::getItem)
-        ).apply(instance, (activation, singleTarget, mustBeInHand, item) -> new TryConsumeSpecificItemAction(type, activation, singleTarget, mustBeInHand, item)));
+                ItemStack.CODEC.fieldOf("item").forGetter(TryConsumeSpecificItemAction::getItem),
+                CtxVarTypes.BOOLEAN.get().optionalRefCodec(ParamNames.paramBoolean("creative_bypass"), true).forGetter(TryConsumeSpecificItemAction::getCreativeBypass)
+        ).apply(instance, (activation, singleTarget, mustBeInHand, item, creativeBypass) -> new TryConsumeSpecificItemAction(type, activation, singleTarget, mustBeInHand, item, creativeBypass)));
     }
-    
+
     public static TryConsumeSpecificItemAction make(Object activation, Object singleTarget, DynamicCtxVar<Boolean> mustBeInHand, ItemStack item)
     {
-        return new TryConsumeSpecificItemAction(SpellActionTypes.TRY_CONSUME_SPECIFIC_ITEM.get(), activation.toString(), singleTarget.toString(), mustBeInHand, item);
+        return make(activation, singleTarget, mustBeInHand, item, CtxVarTypes.BOOLEAN.get().immediate(true));
     }
-    
+
+    public static TryConsumeSpecificItemAction make(Object activation, Object singleTarget, DynamicCtxVar<Boolean> mustBeInHand, ItemStack item, DynamicCtxVar<Boolean> creativeBypass)
+    {
+        return new TryConsumeSpecificItemAction(SpellActionTypes.TRY_CONSUME_SPECIFIC_ITEM.get(), activation.toString(), singleTarget.toString(), mustBeInHand, item, creativeBypass);
+    }
+
     protected DynamicCtxVar<Boolean> mustBeInHand;
     protected ItemStack item;
-    
+    protected DynamicCtxVar<Boolean> creativeBypass;
+
     public TryConsumeSpecificItemAction(SpellActionType<?> type)
     {
         super(type);
     }
-    
-    public TryConsumeSpecificItemAction(SpellActionType<?> type, String activation, String singleTarget, DynamicCtxVar<Boolean> mustBeInHand, ItemStack item)
+
+    public TryConsumeSpecificItemAction(SpellActionType<?> type, String activation, String singleTarget, DynamicCtxVar<Boolean> mustBeInHand, ItemStack item, DynamicCtxVar<Boolean> creativeBypass)
     {
         super(type, activation, singleTarget);
         this.mustBeInHand = mustBeInHand;
         this.item = item;
+        this.creativeBypass = creativeBypass;
+    }
+
+    public DynamicCtxVar<Boolean> getCreativeBypass()
+    {
+        return creativeBypass;
     }
     
     public DynamicCtxVar<Boolean> getMustBeInHand()
@@ -70,49 +86,41 @@ public class TryConsumeSpecificItemAction extends AffectSingleTypeAction<PlayerT
         mustBeInHand.getValue(ctx).ifPresent(mustBeInHand ->
         {
             Player player = playerTarget.getPlayer();
-            
+
+            // creative + bypass: pass without the item. creative without bypass: the item must be there, but is never consumed
+            boolean creative = player.isCreative();
+
+            if(creative && creativeBypass.getValue(ctx).orElse(true))
+            {
+                return;
+            }
+
+            List<ItemStack> candidates = new ArrayList<>();
+
             if(mustBeInHand)
             {
-                for(ItemStack itemStack : player.getHandSlots())
-                {
-                    if(itemStack.is(item.getItem()) && itemStack.getCount() >= item.getCount() && ItemStack.isSameItemSameComponents(itemStack, item))
-                    {
-                        if(!player.isCreative())
-                        {
-                            itemStack.shrink(item.getCount());
-                        }
-                        
-                        return;
-                    }
-                }
-                
-                ctx.deactivate(activation);
+                player.getHandSlots().forEach(candidates::add);
             }
             else
             {
-                if(player.isCreative())
-                {
-                    return;
-                }
-                
-                for(ItemStack itemStack : player.getInventory().items)
-                {
-                    if(itemStack.is(item.getItem()) && itemStack.getCount() >= item.getCount() && ItemStack.isSameItemSameComponents(itemStack, item))
-                    {
-                        itemStack.shrink(item.getCount());
-                        return;
-                    }
-                }
-                
-                ItemStack itemStack = player.getOffhandItem();
+                candidates.addAll(player.getInventory().items);
+                candidates.add(player.getOffhandItem());
+            }
+
+            for(ItemStack itemStack : candidates)
+            {
                 if(itemStack.is(item.getItem()) && itemStack.getCount() >= item.getCount() && ItemStack.isSameItemSameComponents(itemStack, item))
                 {
-                    itemStack.shrink(item.getCount());
+                    if(!creative)
+                    {
+                        itemStack.shrink(item.getCount());
+                    }
+
                     return;
                 }
-                
-                ctx.deactivate(activation);
             }
+
+            ctx.deactivate(activation);
         });
     }
 }

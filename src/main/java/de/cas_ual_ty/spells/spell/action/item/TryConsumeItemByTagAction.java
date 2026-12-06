@@ -19,6 +19,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class TryConsumeItemByTagAction extends AffectTypeAction<PlayerTarget>
 {
     public static Codec<TryConsumeItemByTagAction> makeCodec(SpellActionType<TryConsumeItemByTagAction> type)
@@ -28,30 +31,43 @@ public class TryConsumeItemByTagAction extends AffectTypeAction<PlayerTarget>
                 singleTargetCodec(),
                 CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("must_be_in_hand")).forGetter(TryConsumeItemByTagAction::getMustBeInHand),
                 TagKey.codec(BuiltInRegistries.ITEM.key()).fieldOf("item_tag").forGetter(TryConsumeItemByTagAction::getItemTag),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("count")).forGetter(TryConsumeItemByTagAction::getCount)
-        ).apply(instance, (activation, target, mustBeInHand, itemTag, count) -> new TryConsumeItemByTagAction(type, activation, target, mustBeInHand, itemTag, count)));
+                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("count")).forGetter(TryConsumeItemByTagAction::getCount),
+                CtxVarTypes.BOOLEAN.get().optionalRefCodec(ParamNames.paramBoolean("creative_bypass"), true).forGetter(TryConsumeItemByTagAction::getCreativeBypass)
+        ).apply(instance, (activation, target, mustBeInHand, itemTag, count, creativeBypass) -> new TryConsumeItemByTagAction(type, activation, target, mustBeInHand, itemTag, count, creativeBypass)));
     }
-    
+
     public static TryConsumeItemByTagAction make(Object activation, Object targets, DynamicCtxVar<Boolean> mustBeInHand, TagKey<Item> itemTag, DynamicCtxVar<Integer> count)
     {
-        return new TryConsumeItemByTagAction(SpellActionTypes.TRY_CONSUME_ITEM_BY_TAG.get(), activation.toString(), targets.toString(), mustBeInHand, itemTag, count);
+        return make(activation, targets, mustBeInHand, itemTag, count, CtxVarTypes.BOOLEAN.get().immediate(true));
     }
-    
+
+    public static TryConsumeItemByTagAction make(Object activation, Object targets, DynamicCtxVar<Boolean> mustBeInHand, TagKey<Item> itemTag, DynamicCtxVar<Integer> count, DynamicCtxVar<Boolean> creativeBypass)
+    {
+        return new TryConsumeItemByTagAction(SpellActionTypes.TRY_CONSUME_ITEM_BY_TAG.get(), activation.toString(), targets.toString(), mustBeInHand, itemTag, count, creativeBypass);
+    }
+
     protected DynamicCtxVar<Boolean> mustBeInHand;
     protected TagKey<Item> itemTag;
     protected DynamicCtxVar<Integer> count;
-    
+    protected DynamicCtxVar<Boolean> creativeBypass;
+
     public TryConsumeItemByTagAction(SpellActionType<?> type)
     {
         super(type);
     }
-    
-    public TryConsumeItemByTagAction(SpellActionType<?> type, String activation, String targets, DynamicCtxVar<Boolean> mustBeInHand, TagKey<Item> itemTag, DynamicCtxVar<Integer> count)
+
+    public TryConsumeItemByTagAction(SpellActionType<?> type, String activation, String targets, DynamicCtxVar<Boolean> mustBeInHand, TagKey<Item> itemTag, DynamicCtxVar<Integer> count, DynamicCtxVar<Boolean> creativeBypass)
     {
         super(type, activation, targets);
         this.mustBeInHand = mustBeInHand;
         this.itemTag = itemTag;
         this.count = count;
+        this.creativeBypass = creativeBypass;
+    }
+
+    public DynamicCtxVar<Boolean> getCreativeBypass()
+    {
+        return creativeBypass;
     }
     
     public DynamicCtxVar<Boolean> getMustBeInHand()
@@ -83,49 +99,41 @@ public class TryConsumeItemByTagAction extends AffectTypeAction<PlayerTarget>
             count.getValue(ctx).ifPresent(count ->
             {
                 Player player = playerTarget.getPlayer();
-                
+
+                // creative + bypass: pass without the item. creative without bypass: the item must be there, but is never consumed
+                boolean creative = player.isCreative();
+
+                if(creative && creativeBypass.getValue(ctx).orElse(true))
+                {
+                    return;
+                }
+
+                List<ItemStack> candidates = new ArrayList<>();
+
                 if(mustBeInHand)
                 {
-                    for(ItemStack itemStack : player.getHandSlots())
-                    {
-                        if(itemStack.is(itemTag) && itemStack.getCount() >= count)
-                        {
-                            if(!player.isCreative())
-                            {
-                                itemStack.shrink(count);
-                            }
-                            
-                            return;
-                        }
-                    }
-                    
-                    ctx.deactivate(activation);
+                    player.getHandSlots().forEach(candidates::add);
                 }
                 else
                 {
-                    if(player.isCreative())
-                    {
-                        return;
-                    }
-                    
-                    for(ItemStack itemStack : player.getInventory().items)
-                    {
-                        if(itemStack.is(itemTag) && itemStack.getCount() >= count)
-                        {
-                            itemStack.shrink(count);
-                            return;
-                        }
-                    }
-                    
-                    ItemStack itemStack = player.getOffhandItem();
+                    candidates.addAll(player.getInventory().items);
+                    candidates.add(player.getOffhandItem());
+                }
+
+                for(ItemStack itemStack : candidates)
+                {
                     if(itemStack.is(itemTag) && itemStack.getCount() >= count)
                     {
-                        itemStack.shrink(count);
+                        if(!creative)
+                        {
+                            itemStack.shrink(count);
+                        }
+
                         return;
                     }
-                    
-                    ctx.deactivate(activation);
                 }
+
+                ctx.deactivate(activation);
             });
         });
     }

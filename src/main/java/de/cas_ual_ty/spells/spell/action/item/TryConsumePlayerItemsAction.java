@@ -34,32 +34,40 @@ public class TryConsumePlayerItemsAction extends AffectSingleTypeAction<PlayerTa
                 CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("item")).forGetter(TryConsumePlayerItemsAction::getItem),
                 CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("amount")).forGetter(TryConsumePlayerItemsAction::getAmount),
                 CtxVarTypes.TAG.get().optionalRefCodec(ParamNames.paramCompoundTag("tag")).forGetter(TryConsumePlayerItemsAction::getTag),
-                CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("must_be_in_hand")).forGetter(TryConsumePlayerItemsAction::getMustBeInHand)
-        ).apply(instance, (activation, source, item, amount, tag, mustBeInHand) -> new TryConsumePlayerItemsAction(type, activation, source, item, amount, tag, mustBeInHand)));
+                CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("must_be_in_hand")).forGetter(TryConsumePlayerItemsAction::getMustBeInHand),
+                CtxVarTypes.BOOLEAN.get().optionalRefCodec(ParamNames.paramBoolean("creative_bypass"), true).forGetter(TryConsumePlayerItemsAction::getCreativeBypass)
+        ).apply(instance, (activation, source, item, amount, tag, mustBeInHand, creativeBypass) -> new TryConsumePlayerItemsAction(type, activation, source, item, amount, tag, mustBeInHand, creativeBypass)));
     }
-    
+
     public static TryConsumePlayerItemsAction make(Object activation, Object source, DynamicCtxVar<String> item, DynamicCtxVar<Integer> amount, @Nullable DynamicCtxVar<CompoundTag> tag, DynamicCtxVar<Boolean> mustBeInHand)
     {
-        return new TryConsumePlayerItemsAction(SpellActionTypes.TRY_CONSUME_PLAYER_ITEMS.get(), activation.toString(), source.toString(), item, amount, tag, mustBeInHand);
+        return make(activation, source, item, amount, tag, mustBeInHand, CtxVarTypes.BOOLEAN.get().immediate(true));
     }
-    
+
+    public static TryConsumePlayerItemsAction make(Object activation, Object source, DynamicCtxVar<String> item, DynamicCtxVar<Integer> amount, @Nullable DynamicCtxVar<CompoundTag> tag, DynamicCtxVar<Boolean> mustBeInHand, DynamicCtxVar<Boolean> creativeBypass)
+    {
+        return new TryConsumePlayerItemsAction(SpellActionTypes.TRY_CONSUME_PLAYER_ITEMS.get(), activation.toString(), source.toString(), item, amount, tag, mustBeInHand, creativeBypass);
+    }
+
     protected DynamicCtxVar<String> item;
     protected DynamicCtxVar<Integer> amount;
     protected DynamicCtxVar<CompoundTag> tag;
     protected DynamicCtxVar<Boolean> mustBeInHand;
+    protected DynamicCtxVar<Boolean> creativeBypass;
     
     public TryConsumePlayerItemsAction(SpellActionType<?> type)
     {
         super(type);
     }
     
-    public TryConsumePlayerItemsAction(SpellActionType<?> type, String activation, String source, DynamicCtxVar<String> item, DynamicCtxVar<Integer> amount, DynamicCtxVar<CompoundTag> tag, DynamicCtxVar<Boolean> mustBeInHand)
+    public TryConsumePlayerItemsAction(SpellActionType<?> type, String activation, String source, DynamicCtxVar<String> item, DynamicCtxVar<Integer> amount, DynamicCtxVar<CompoundTag> tag, DynamicCtxVar<Boolean> mustBeInHand, DynamicCtxVar<Boolean> creativeBypass)
     {
         super(type, activation, source);
         this.item = item;
         this.amount = amount;
         this.tag = tag;
         this.mustBeInHand = mustBeInHand;
+        this.creativeBypass = creativeBypass;
     }
     
     public DynamicCtxVar<String> getItem()
@@ -81,13 +89,21 @@ public class TryConsumePlayerItemsAction extends AffectSingleTypeAction<PlayerTa
     {
         return mustBeInHand;
     }
-    
+
+    public DynamicCtxVar<Boolean> getCreativeBypass()
+    {
+        return creativeBypass;
+    }
+
     @Override
     public void affectSingleTarget(SpellContext ctx, TargetGroup group, PlayerTarget playerTarget)
     {
         Player player = playerTarget.getPlayer();
-        
-        if(player.isCreative())
+
+        // creative + bypass: pass without the item. creative without bypass: the item must be there, but is never consumed
+        boolean creative = player.isCreative();
+
+        if(creative && creativeBypass.getValue(ctx).orElse(true))
         {
             return;
         }
@@ -130,6 +146,11 @@ public class TryConsumePlayerItemsAction extends AffectSingleTypeAction<PlayerTa
                     if(available < amount)
                     {
                         ctx.deactivate(activation);
+                        return;
+                    }
+
+                    if(creative)
+                    {
                         return;
                     }
 
