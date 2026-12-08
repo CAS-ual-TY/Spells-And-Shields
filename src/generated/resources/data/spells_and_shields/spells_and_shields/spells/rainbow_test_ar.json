@@ -4,8 +4,7 @@
     "type": "spells_and_shields:default",
     "texture": "spells_and_shields:textures/spell/rainbow.png"
   },
-  "s3/mana_cost": 0.0,
-  "s4/tooltip": [
+  "s3/tooltip": [
     {
       "extra": [
         ": ",
@@ -27,10 +26,7 @@
       ]
     }
   ],
-  "s5/spell_events": {
-    "active": "active"
-  },
-  "s6/spell_parameters": [
+  "s4/spell_parameters": [
     {
       "type": "spells_and_shields:int",
       "value": 7,
@@ -42,7 +38,10 @@
       "var/name": "tt_heal"
     }
   ],
-  "s7/spell_actions": [
+  "s5/spell_events": {
+    "active": "active"
+  },
+  "s6/spell_actions": [
     {
       "type": "spells_and_shields:put_int",
       "activation": "active",

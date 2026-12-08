@@ -286,7 +286,7 @@ public class SpellsGen
     
     public void dummy(ResourceLocation rl, String key, String descKey, SpellIcon icon)
     {
-        addSpell(rl, new Spell(icon, Component.translatable(key), 0F)
+        addSpell(rl, new Spell(icon, Component.translatable(key))
                 .addTooltip(Component.translatable(descKey))
                 .addTooltip(Component.literal("In Development").withStyle(ChatFormatting.RED).withStyle(ChatFormatting.ITALIC))
         );
@@ -372,8 +372,8 @@ public class SpellsGen
     public List<Component> makeTooltipHeader(Spell spell, SpellKind kind)
     {
         List<Component> lines = new LinkedList<>();
-        String manaIcons = "{bar:mana:" + MANA_COST.name + "}{bar_half:mana_half:" + MANA_COST.name + "}";
-        boolean hasMana = spell.getManaCost() > 0;
+        String manaIcons = "{bar:mana:" + MANA_COST + "}{bar_half:mana_half:" + MANA_COST + "}";
+        boolean hasMana = getManaCost(spell) > 0;
 
         switch(kind)
         {
@@ -417,6 +417,11 @@ public class SpellsGen
         return lines;
     }
 
+    private static double getManaCost(Spell spell)
+    {
+        return spell.getParameters().stream().filter(p -> p.getName().equals(MANA_COST)).map(CtxVar::getValue).filter(v -> v instanceof Number).mapToDouble(v -> ((Number) v).doubleValue()).findFirst().orElse(0D);
+    }
+
     private static boolean hasParameter(Spell spell, String name)
     {
         return spell.getParameters().stream().anyMatch(p -> p.getName().equals(name));
@@ -430,7 +435,7 @@ public class SpellsGen
             component = Component.translatable("potion.withAmplifier", component, Component.translatable("potion.potency." + amplifier));
         }
         ResourceLocation mobEffectRL = BuiltInRegistries.MOB_EFFECT.getKey(mobEffect.value());
-        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(PERMANENT_ICON_RL), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(mobEffectRL.getNamespace(), "textures/mob_effect/" + mobEffectRL.getPath() + ".png")))), Component.translatable(key, component), 0F)
+        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(PERMANENT_ICON_RL), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(mobEffectRL.getNamespace(), "textures/mob_effect/" + mobEffectRL.getPath() + ".png")))), Component.translatable(key, component))
                 .addAction(CopyTargetsAction.make(ON_EQUIP, "player", OWNER))
                 .addAction(CopyTargetsAction.make(ON_UNEQUIP, "player", OWNER))
                 .addAction(CopyTargetsAction.make("apply", "player", HOLDER))
@@ -498,7 +503,7 @@ public class SpellsGen
             component = Component.translatable("potion.withAmplifier", component, Component.translatable("potion.potency." + amplifier));
         }
         ResourceLocation mobEffectRL = BuiltInRegistries.MOB_EFFECT.getKey(mobEffect.value());
-        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(TEMPORARY_ICON_RL), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(mobEffectRL.getNamespace(), "textures/mob_effect/" + mobEffectRL.getPath() + ".png")))), Component.translatable(key, component), manaCost)
+        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(TEMPORARY_ICON_RL), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(mobEffectRL.getNamespace(), "textures/mob_effect/" + mobEffectRL.getPath() + ".png")))), Component.translatable(key, component)).addParameter(DOUBLE, MANA_COST, (double) manaCost)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(ApplyMobEffectAction.make(ACTIVE, OWNER, STRING.reference("mob_effect"), INT.compile(" duration + 1 "), INT.reference("amplifier"), BOOLEAN.reference("ambient"), BOOLEAN.reference("visible"), BOOLEAN.reference("show_icon")))
                 .addAction(PlaySoundAction.make(ACTIVE, OWNER, SoundEvents.GENERIC_DRINK, ONE_D, ONE_D))
@@ -562,7 +567,7 @@ public class SpellsGen
             component = Component.translatable("potion.withAmplifier", component, Component.translatable("potion.potency." + amplifier));
         }
         ResourceLocation mobEffectRL = BuiltInRegistries.MOB_EFFECT.getKey(mobEffect.value());
-        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(TOGGLE_ICON_RL), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(mobEffectRL.getNamespace(), "textures/mob_effect/" + mobEffectRL.getPath() + ".png")))), Component.translatable(key, component), manaCost)
+        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(TOGGLE_ICON_RL), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(mobEffectRL.getNamespace(), "textures/mob_effect/" + mobEffectRL.getPath() + ".png")))), Component.translatable(key, component)).addParameter(DOUBLE, MANA_COST, (double) manaCost)
                 .addAction(CopyTargetsAction.make(ACTIVE, "player", OWNER))
                 .addAction(CopyTargetsAction.make(ON_UNEQUIP, "player", OWNER))
                 .addAction(CopyTargetsAction.make("apply", "player", HOLDER))
@@ -632,7 +637,7 @@ public class SpellsGen
         String opString = SpellsUtil.operationToString(op);
         String nameCode = " '" + SpellsAndShields.MOD_ID + ":" + attributeRL.getPath() + "_' + " + SPELL_SLOT;
 
-        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(PERMANENT_ICON_RL), spellIcon)), Component.translatable(key, component), 0F)
+        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(PERMANENT_ICON_RL), spellIcon)), Component.translatable(key, component))
                 .addAction(AddAttributeModifierAction.make(ON_EQUIP, OWNER, SpellsUtil.objectToString(attribute.value(), BuiltInRegistries.ATTRIBUTE), STRING.compile(nameCode), DOUBLE.reference("value"), STRING.reference("operation")))
                 .addAction(RemoveAttributeModifierAction.make(ON_UNEQUIP, OWNER, SpellsUtil.objectToString(attribute.value(), BuiltInRegistries.ATTRIBUTE), STRING.compile(nameCode)))
                 .addParameter(DOUBLE, "value", value)
@@ -673,7 +678,7 @@ public class SpellsGen
         ResourceLocation attributeRL = BuiltInRegistries.ATTRIBUTE.getKey(attribute.value());
         String modifierIDCode = " '" + SpellsAndShields.MOD_ID + ":" + attributeRL.getPath() + "_' + " + SPELL_SLOT;
 
-        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(TOGGLE_ICON_RL), DefaultSpellIcon.make(TOGGLE_ICON_RL), spellIcon)), key, manaCost)
+        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(TOGGLE_ICON_RL), DefaultSpellIcon.make(TOGGLE_ICON_RL), spellIcon)), key).addParameter(DOUBLE, MANA_COST, (double) manaCost)
                 .addAction(CopyTargetsAction.make(ACTIVE, "player", OWNER))
                 .addAction(CopyTargetsAction.make(ON_UNEQUIP, "player", OWNER))
                 .addAction(CopyTargetsAction.make("apply", "player", HOLDER));
@@ -727,7 +732,7 @@ public class SpellsGen
     public void addPermanentWalkerSpell(ResourceLocation rl, String key, String descKey, String icon, FluidType from, BlockState to, boolean tick)
     {
         String permanentKey = "permanent_walker" + rl;
-        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(PERMANENT_ICON_RL), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(modId, "textures/spell/" + icon + ".png")))), key, 0F)
+        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(PERMANENT_ICON_RL), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(modId, "textures/spell/" + icon + ".png")))), key)
                 .addAction(CopyTargetsAction.make(ON_EQUIP, "player", OWNER))
                 .addAction(CopyTargetsAction.make(ON_UNEQUIP, "player", OWNER))
                 .addAction(CopyTargetsAction.make("apply", "player", HOLDER))
@@ -748,7 +753,7 @@ public class SpellsGen
     public void addTemporaryWalkerSpell(ResourceLocation rl, String key, String descKey, String icon, FluidType from, BlockState to, float manaCost, boolean tick, int duration)
     {
         String uuidCode = " uuid_from_string('temporary_walker' + '%s' + %s) ".formatted(rl.toString(), SPELL_SLOT);
-        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(TEMPORARY_ICON_RL), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(modId, "textures/spell/" + icon + ".png")))), key, manaCost)
+        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(TEMPORARY_ICON_RL), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(modId, "textures/spell/" + icon + ".png")))), key).addParameter(DOUBLE, MANA_COST, (double) manaCost)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(CopyTargetsAction.make(ACTIVE, "player", OWNER))
                 .addAction(CopyTargetsAction.make("apply", "player", HOLDER))
@@ -769,7 +774,7 @@ public class SpellsGen
     public void addToggleWalkerSpell(ResourceLocation rl, String key, String descKey, String icon, FluidType from, BlockState to, float manaCost, boolean tick)
     {
         String toggleKey = "toggle_walker" + rl;
-        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(TOGGLE_ICON_RL), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(modId, "textures/spell/" + icon + ".png")))), key, manaCost)
+        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(TOGGLE_ICON_RL), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(modId, "textures/spell/" + icon + ".png")))), key).addParameter(DOUBLE, MANA_COST, (double) manaCost)
                 .addAction(CopyTargetsAction.make(ACTIVE, "player", OWNER))
                 .addAction(CopyTargetsAction.make(ON_UNEQUIP, "player", OWNER))
                 .addAction(CopyTargetsAction.make("apply", "player", HOLDER))
@@ -836,7 +841,7 @@ public class SpellsGen
 
     public void addSummonSpell(ResourceLocation rl, String key, String descKey, String entityType, SoundEvent spawnSound, float manaCost, int duration)
     {
-        addSpell(rl, new Spell(modId, rl.getPath(), key, manaCost)
+        addSpell(rl, new Spell(modId, rl.getPath(), key).addParameter(DOUBLE, MANA_COST, (double) manaCost)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(SpawnEntityAction.make(ACTIVE, "summoned", STRING.immediate(entityType), OWNER, ZERO_VEC3, ZERO_VEC3))
                 .addAction(PlaySoundAction.make(ACTIVE, "summoned", spawnSound, ONE_D, ONE_D))
@@ -861,7 +866,7 @@ public class SpellsGen
     {
         dummy(Spells.DUMMY);
         
-        addSpell(Spells.LEAP, new Spell(modId, "leap", Spells.KEY_LEAP, 5F)
+        addSpell(Spells.LEAP, new Spell(modId, "leap", Spells.KEY_LEAP).addParameter(DOUBLE, MANA_COST, 5D)
                 .addParameter(DOUBLE, "speed", 2.5)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(ResetFallDistanceAction.make(ACTIVE, OWNER))
@@ -887,7 +892,7 @@ public class SpellsGen
         amountsTag.putInt(BuiltInRegistries.ITEM.getKey(Items.CHICKEN).toString(), 8);
         amountsTag.putInt(BuiltInRegistries.ITEM.getKey(Items.PORKCHOP).toString(), 8);
         amountsTag.putInt(BuiltInRegistries.ITEM.getKey(Items.MUTTON).toString(), 8);
-        addSpell(Spells.SUMMON_ANIMAL, new Spell(modId, "summon_animal", Spells.KEY_SUMMON_ANIMAL, 4F)
+        addSpell(Spells.SUMMON_ANIMAL, new Spell(modId, "summon_animal", Spells.KEY_SUMMON_ANIMAL).addParameter(DOUBLE, MANA_COST, 4D)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.FIND_HAND_ITEM), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL, "spawn", "_found"), Map.of("item_id", "_item_id", "animals", "_accepted_items", "amounts", "_required_amounts"), Map.of(OWNER.toString(), OWNER_INTERNAL, "item", "_item")))
                 .addAction(GetEntityPositionDirectionMotionAction.make("spawn", OWNER, "", "direction", ""))
@@ -910,7 +915,7 @@ public class SpellsGen
         );
 
 
-        addSpell(Spells.FIRE_BALL, new Spell(modId, "fire_ball", Spells.KEY_FIRE_BALL, 5F)
+        addSpell(Spells.FIRE_BALL, new Spell(modId, "fire_ball", Spells.KEY_FIRE_BALL).addParameter(DOUBLE, MANA_COST, 5D)
                 .addParameter(DOUBLE, "speed", 2.5)
                 .addParameter(INT, "fire_seconds", 2)
                 .addParameter(STRING, ITEM, BuiltInRegistries.ITEM.getKey(Items.BLAZE_POWDER).toString())
@@ -979,7 +984,7 @@ public class SpellsGen
         );
         
         CompoundTag blastRecipes = blastFurnaceRecipes();
-        addSpell(Spells.BLAST_SMELT, new Spell(modId, "blast_smelt", Spells.KEY_BLAST_SMELT, 4F)
+        addSpell(Spells.BLAST_SMELT, new Spell(modId, "blast_smelt", Spells.KEY_BLAST_SMELT).addParameter(DOUBLE, MANA_COST, 4D)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.FIND_HAND_ITEM), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL, "smelt", "_found"), Map.of("item_id", "_item_id", "recipes", "_accepted_items"), Map.of(OWNER.toString(), OWNER_INTERNAL, "item", "_item"), List.of()))
                 .addAction(CallFunctionAction.make("smelt", getFunction(SpellFunctions.BURN_MANA_COST), Map.of(), Map.of(), Map.of()))
@@ -996,7 +1001,7 @@ public class SpellsGen
                 .addTooltip(textItemCostComponent(Component.translatable(Spells.KEY_BLAST_SMELT_DESC_COST), 1))
         );
 
-        addSpell(Spells.TRANSFER_MANA, new Spell(modId, "transfer_mana", Spells.KEY_TRANSFER_MANA, 4F)
+        addSpell(Spells.TRANSFER_MANA, new Spell(modId, "transfer_mana", Spells.KEY_TRANSFER_MANA).addParameter(DOUBLE, MANA_COST, 4D)
                 .addParameter(DOUBLE, "speed", 2.5)
                 .addParameter(DOUBLE, "range", 25D)
                 .addAction(checkManaCosts())
@@ -1014,7 +1019,7 @@ public class SpellsGen
         CompoundTag tag = new CompoundTag();
         tag.putBoolean("crit", true);
         tag.putInt("pickup", 1);
-        addSpell(Spells.BLOW_ARROW, new Spell(modId, "blow_arrow", Spells.KEY_BLOW_ARROW, 5F)
+        addSpell(Spells.BLOW_ARROW, new Spell(modId, "blow_arrow", Spells.KEY_BLOW_ARROW).addParameter(DOUBLE, MANA_COST, 5D)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(PutVarAction.makeCompoundTag(ACTIVE, tag, "tag"))
                 .addAction(GetEntityUUIDAction.make(ACTIVE, OWNER, "uuid"))
@@ -1058,7 +1063,7 @@ public class SpellsGen
         
         addPermanentAttributeSpell(Spells.MANA_BOOST, Spells.KEY_MANA_BOOST, Spells.KEY_MANA_BOOST_DESC, DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(SpellsAndShields.MOD_ID, "textures/mob_effect/" + BuiltInRegisters.MANA_BOOST_EFFECT.getId().getPath() + ".png")), BuiltInRegisters.MAX_MANA_ATTRIBUTE, AttributeModifier.Operation.ADD_VALUE, 4D);
         
-        addSpell(Spells.WATER_LEAP, new Spell(modId, "water_leap", Spells.KEY_WATER_LEAP, 5F)
+        addSpell(Spells.WATER_LEAP, new Spell(modId, "water_leap", Spells.KEY_WATER_LEAP).addParameter(DOUBLE, MANA_COST, 5D)
                 .addParameter(DOUBLE, "speed", 2.5)
                 .addAction(GetEntityEyePositionAction.make(ACTIVE, OWNER, "eye_pos"))
                 .addAction(GetBlockAction.make(ACTIVE, OWNER, "feet_block", "", ""))
@@ -1078,7 +1083,7 @@ public class SpellsGen
         
         ResourceLocation resistanceRL = BuiltInRegistries.MOB_EFFECT.getKey(MobEffects.DAMAGE_RESISTANCE.value());
         ResourceLocation waterBreathingRL = BuiltInRegistries.MOB_EFFECT.getKey(MobEffects.WATER_BREATHING.value());
-        addSpell(Spells.PERMANENT_AQUA_RESISTANCE, new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(waterBreathingRL.getNamespace(), "textures/mob_effect/" + waterBreathingRL.getPath() + ".png")), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(resistanceRL.getNamespace(), "textures/mob_effect/" + resistanceRL.getPath() + ".png")))), Spells.KEY_PERMANENT_AQUA_RESISTANCE, 0F)
+        addSpell(Spells.PERMANENT_AQUA_RESISTANCE, new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(waterBreathingRL.getNamespace(), "textures/mob_effect/" + waterBreathingRL.getPath() + ".png")), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(resistanceRL.getNamespace(), "textures/mob_effect/" + resistanceRL.getPath() + ".png")))), Spells.KEY_PERMANENT_AQUA_RESISTANCE)
                 .addAction(ConditionalDeactivationAction.make(LIVING_INCOMING_DAMAGE_VICTIM, BOOLEAN.compile(" damage_type == '" + DamageTypes.MOB_ATTACK.location() + "' ")))
                 .addAction(GetEntityEyePositionAction.make(LIVING_INCOMING_DAMAGE_VICTIM, OWNER, "eye_pos"))
                 .addAction(GetFluidAction.make(LIVING_INCOMING_DAMAGE_VICTIM, "eye_pos", "fluid_type", "", "", ""))
@@ -1090,7 +1095,7 @@ public class SpellsGen
                 .addTooltip(Component.translatable(Spells.KEY_PERMANENT_AQUA_RESISTANCE_DESC))
         );
 
-        addSpell(Spells.WATER_WHIP, new Spell(modId, "water_whip", Spells.KEY_WATER_WHIP, 5F)
+        addSpell(Spells.WATER_WHIP, new Spell(modId, "water_whip", Spells.KEY_WATER_WHIP).addParameter(DOUBLE, MANA_COST, 5D)
                 .addParameter(DOUBLE, "damage", 10.0)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.FIND_HAND_ITEM), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL, "shoot", "_found"), Map.of("item_id", "_item_id"), Map.of(OWNER.toString(), OWNER_INTERNAL, "item", "_item"), List.<CtxVar<?>>of(new CtxVar<>(TAG, "_accepted_items", acceptedItems(Items.WATER_BUCKET)))))
@@ -1136,7 +1141,7 @@ public class SpellsGen
         );
 
 
-        addSpell(Spells.POTION_SHOT, new Spell(modId, "potion_shot", Spells.KEY_POTION_SHOT, 5F)
+        addSpell(Spells.POTION_SHOT, new Spell(modId, "potion_shot", Spells.KEY_POTION_SHOT).addParameter(DOUBLE, MANA_COST, 5D)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.FIND_HAND_ITEM), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL, "shoot", "_found"), Map.of("item_id", "_item_id"), Map.of(OWNER.toString(), OWNER_INTERNAL, "item", "_item"), List.<CtxVar<?>>of(new CtxVar<>(TAG, "_accepted_items", acceptedItems(Items.POTION)))))
                 .addAction(GetItemAttributesAction.make("shoot", "item", "item", "amount", "damage", "item_tag"))
@@ -1212,7 +1217,7 @@ public class SpellsGen
         addTemporaryWalkerSpell(Spells.TEMPORARY_FROST_WALKER, Spells.KEY_TEMPORARY_FROST_WALKER, Spells.KEY_TEMPORARY_FROST_WALKER_DESC, "frost_walker", Fluids.WATER.getFluidType(), Blocks.FROSTED_ICE.defaultBlockState(), 16F, true, 400);
         addToggleWalkerSpell(Spells.TOGGLE_FROST_WALKER, Spells.KEY_TOGGLE_FROST_WALKER, Spells.KEY_TOGGLE_FROST_WALKER_DESC, "frost_walker", Fluids.WATER.getFluidType(), Blocks.FROSTED_ICE.defaultBlockState(), 5F, true);
         
-        addSpell(Spells.JUMP, new Spell(modId, "jump", Spells.KEY_JUMP, 5F)
+        addSpell(Spells.JUMP, new Spell(modId, "jump", Spells.KEY_JUMP).addParameter(DOUBLE, MANA_COST, 5D)
                 .addParameter(DOUBLE, "speed", 1.5)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(ResetFallDistanceAction.make(ACTIVE, OWNER))
@@ -1225,7 +1230,7 @@ public class SpellsGen
                 .addTooltip(Component.translatable(Spells.KEY_JUMP_DESC))
         );
         
-        addSpell(Spells.MANA_SOLES, new Spell(modId, "mana_soles", Spells.KEY_MANA_SOLES, 0F)
+        addSpell(Spells.MANA_SOLES, new Spell(modId, "mana_soles", Spells.KEY_MANA_SOLES)
                 .addAction(BooleanActivationAction.make(LIVING_INCOMING_DAMAGE_VICTIM, "reduce", BOOLEAN.compile(" damage_type == '" + DamageTypes.FALL.location() + "' "), TRUE, TRUE))
                 .addAction(GetManaAction.make("reduce", OWNER, "mana", "", ""))
                 .addAction(PutVarAction.makeDouble("reduce", DOUBLE.compile(" min(mana, damage_amount) "), "reduce_amount"))
@@ -1237,7 +1242,7 @@ public class SpellsGen
                 .addTooltip(Component.translatable(Spells.KEY_MANA_SOLES_DESC))
         );
 
-        addSpell(Spells.FIRE_CHARGE, new Spell(ItemSpellIcon.make(new ItemStack(Items.FIRE_CHARGE)), Spells.KEY_FIRE_CHARGE, 5F)
+        addSpell(Spells.FIRE_CHARGE, new Spell(ItemSpellIcon.make(new ItemStack(Items.FIRE_CHARGE)), Spells.KEY_FIRE_CHARGE).addParameter(DOUBLE, MANA_COST, 5D)
                 .addAction(checkManaItemCosts())
                 .addAction(ActivateAction.make(ACTIVE, "shoot"))
                 .addAction(GetEntityUUIDAction.make("shoot", OWNER, "uuid"))
@@ -1253,7 +1258,7 @@ public class SpellsGen
                 .addTooltip(itemCostComponent(new ItemStack(Items.FIRE_CHARGE)))
         );
         
-        addSpell(Spells.PRESSURIZE, new Spell(modId, "pressurize", Spells.KEY_PRESSURIZE, 4F)
+        addSpell(Spells.PRESSURIZE, new Spell(modId, "pressurize", Spells.KEY_PRESSURIZE).addParameter(DOUBLE, MANA_COST, 4D)
                 .addAction(checkManaCosts())
                 .addAction(RangedEntityTargetsAction.make(ACTIVE, "targets", OWNER, DOUBLE.reference("range")))
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL), Map.of(), Map.of("targets", "_targets")))
@@ -1267,7 +1272,7 @@ public class SpellsGen
                 .addTooltip(Component.translatable(Spells.KEY_PRESSURIZE_DESC))
         );
         
-        addSpell(Spells.INSTANT_MINE, new Spell(modId, "instant_mine", Spells.KEY_INSTANT_MINE, 4F)
+        addSpell(Spells.INSTANT_MINE, new Spell(modId, "instant_mine", Spells.KEY_INSTANT_MINE).addParameter(DOUBLE, MANA_COST, 4D)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(LookAtTargetAction.make(ACTIVE, OWNER, DOUBLE.reference("range"), 0F, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, "on_block_hit", "", ""))
                 .addAction(PlayerHarvestBlockAction.make("on_block_hit", OWNER, BLOCK_HIT, Direction.UP))
@@ -1286,7 +1291,7 @@ public class SpellsGen
         CompoundTag metalMap = new CompoundTag();
         metalMap.putDouble(BuiltInRegistries.ITEM.getKey(Items.IRON_NUGGET).toString(), Tiers.IRON.getAttackDamageBonus());
         metalMap.putDouble(BuiltInRegistries.ITEM.getKey(Items.GOLD_NUGGET).toString(), Tiers.GOLD.getAttackDamageBonus());
-        addSpell(Spells.SPIT_METAL, new Spell(modId, "spit_metal", Spells.KEY_SPIT_METAL, 4F)
+        addSpell(Spells.SPIT_METAL, new Spell(modId, "spit_metal", Spells.KEY_SPIT_METAL).addParameter(DOUBLE, MANA_COST, 4D)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.FIND_HAND_ITEM), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL, "shoot", "_found"), Map.of("item_id", "_item_id", "item_damage_map", "_accepted_items"), Map.of(OWNER.toString(), OWNER_INTERNAL, "item", "_item"), List.of()))
                 .addAction(CallFunctionAction.make("shoot", getFunction(SpellFunctions.BURN_MANA_COST), Map.of(), Map.of(), Map.of()))
@@ -1310,7 +1315,7 @@ public class SpellsGen
                 .addTooltip(itemCostComponent(new ItemStack(Items.GOLD_NUGGET)))
         );
         
-        addSpell(Spells.FLAMETHROWER, new Spell(modId, "flamethrower", Spells.KEY_FLAMETHROWER, 7F)
+        addSpell(Spells.FLAMETHROWER, new Spell(modId, "flamethrower", Spells.KEY_FLAMETHROWER).addParameter(DOUBLE, MANA_COST, 7D)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_COSTS), Map.of(), Map.of(), Map.of(), itemCostOverride(Items.BLAZE_POWDER)))
                 .addAction(ActivateAction.make(ACTIVE, "success"))
                 .addAction(ActivateAction.make("success", "shoot"))
@@ -1348,7 +1353,7 @@ public class SpellsGen
         addTemporaryWalkerSpell(Spells.TEMPORARY_LAVA_WALKER, Spells.KEY_TEMPORARY_LAVA_WALKER, Spells.KEY_TEMPORARY_LAVA_WALKER_DESC, "lava_walker", Fluids.LAVA.getFluidType(), Blocks.OBSIDIAN.defaultBlockState(), 16F, false, 400);
         addToggleWalkerSpell(Spells.TOGGLE_LAVA_WALKER, Spells.KEY_TOGGLE_LAVA_WALKER, Spells.KEY_TOGGLE_LAVA_WALKER_DESC, "lava_walker", Fluids.LAVA.getFluidType(), Blocks.OBSIDIAN.defaultBlockState(), 5F, false);
         
-        addSpell(Spells.SILENCE_TARGET, new Spell(DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(BuiltInRegisters.SILENCE_EFFECT.getId().getNamespace(), "textures/mob_effect/" + BuiltInRegisters.SILENCE_EFFECT.getId().getPath() + ".png")), Spells.KEY_SILENCE_TARGET, 5F)
+        addSpell(Spells.SILENCE_TARGET, new Spell(DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(BuiltInRegisters.SILENCE_EFFECT.getId().getNamespace(), "textures/mob_effect/" + BuiltInRegisters.SILENCE_EFFECT.getId().getPath() + ".png")), Spells.KEY_SILENCE_TARGET).addParameter(DOUBLE, MANA_COST, 5D)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_COSTS), Map.of(), Map.of(), Map.of(), itemCostOverride(Items.AMETHYST_SHARD)))
                 .addAction(LookAtTargetAction.make(ACTIVE, OWNER, DOUBLE.reference("range"), 0.5F, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, "", "on_entity_hit", ""))
                 
@@ -1366,7 +1371,7 @@ public class SpellsGen
                 .addTooltip(Component.translatable(Spells.KEY_SILENCE_TARGET_DESC))
         );
         
-        addSpell(Spells.RANDOM_TELEPORT, new Spell(modId, "random_teleport", Spells.KEY_RANDOM_TELEPORT, 5F)
+        addSpell(Spells.RANDOM_TELEPORT, new Spell(modId, "random_teleport", Spells.KEY_RANDOM_TELEPORT).addParameter(DOUBLE, MANA_COST, 5D)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_COSTS), Map.of(), Map.of(), Map.of(), itemCostOverride(Items.CHORUS_FRUIT)))
                 
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.FIND_TELEPORT_POSITION), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL, "success", "_success"), Map.of("range", "_range", "max_attempts", "_max_attempts", "max_inner_attempts", "_max_inner_attempts"), Map.of(OWNER.toString(), "_center", "teleport_position", "_teleport_position")))
@@ -1389,7 +1394,7 @@ public class SpellsGen
                 .addTooltip(itemCostComponent(new ItemStack(Items.CHORUS_FRUIT)))
         );
         
-        addSpell(Spells.FORCED_TELEPORT, new Spell(modId, "forced_teleport", Spells.KEY_FORCED_TELEPORT, 10F)
+        addSpell(Spells.FORCED_TELEPORT, new Spell(modId, "forced_teleport", Spells.KEY_FORCED_TELEPORT).addParameter(DOUBLE, MANA_COST, 10D)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_COSTS), Map.of(), Map.of(), Map.of(), itemCostOverride(Items.CHORUS_FRUIT)))
                 .addAction(LookAtTargetAction.make(ACTIVE, OWNER, DOUBLE.reference("target_range"), 0.5F, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, "fail", "on_entity_hit", "fail"))
                 .addAction(CopyTargetsAction.make("on_entity_hit", "player", ENTITY_HIT))
@@ -1418,7 +1423,7 @@ public class SpellsGen
                 .addTooltip(itemCostComponent(new ItemStack(Items.CHORUS_FRUIT)))
         );
         
-        addSpell(Spells.TELEPORT, new Spell(modId, "teleport", Spells.KEY_TELEPORT, 10F)
+        addSpell(Spells.TELEPORT, new Spell(modId, "teleport", Spells.KEY_TELEPORT).addParameter(DOUBLE, MANA_COST, 10D)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_COSTS), Map.of(), Map.of(), Map.of(), itemCostOverride(Items.CHORUS_FRUIT)))
                 .addAction(ActivateAction.make(ACTIVE, "success"))
                 .addAction(LookAtTargetAction.make("success", OWNER, DOUBLE.reference("range"), 0.5F, ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, "on_block_hit", "on_entity_hit", "on_miss"))
@@ -1443,7 +1448,7 @@ public class SpellsGen
                 .addTooltip(itemCostComponent(new ItemStack(Items.CHORUS_FRUIT)))
         );
         
-        addSpell(Spells.LIGHTNING_STRIKE, new Spell(modId, "lightning_strike", Spells.KEY_LIGHTNING_STRIKE, 8F)
+        addSpell(Spells.LIGHTNING_STRIKE, new Spell(modId, "lightning_strike", Spells.KEY_LIGHTNING_STRIKE).addParameter(DOUBLE, MANA_COST, 8D)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_COSTS), Map.of(), Map.of(), Map.of(), itemCostOverride(Items.COPPER_INGOT)))
                 .addAction(LookAtTargetAction.make(ACTIVE, OWNER, DOUBLE.reference("range"), 0.5F, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, "on_block_hit", "on_entity_hit", ""))
                 
@@ -1467,7 +1472,7 @@ public class SpellsGen
                 .addTooltip(itemCostComponent(new ItemStack(Items.COPPER_INGOT)))
         );
         
-        addSpell(Spells.DRAIN_FLAME, new Spell(modId, "drain_flame", Spells.KEY_DRAIN_FLAME, 0F)
+        addSpell(Spells.DRAIN_FLAME, new Spell(modId, "drain_flame", Spells.KEY_DRAIN_FLAME)
                 .addAction(LookAtTargetAction.make(ACTIVE, OWNER, DOUBLE.reference("range"), 0F, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, "on_block_hit", "", ""))
                 .addAction(CubeBlockTargetsAction.make("on_block_hit", BLOCK_HIT, "blocks", VEC3.compile(" vec3(-radius, -radius, -radius) "), VEC3.compile(" vec3(radius, radius, radius) ")))
                 .addAction(LabelAction.make("on_block_hit", "loop"))
@@ -1495,7 +1500,7 @@ public class SpellsGen
                 .addTooltip(Component.translatable(Spells.KEY_DRAIN_FLAME_DESC))
         );
         
-        addSpell(Spells.GROWTH, new Spell(modId, "growth", Spells.KEY_GROWTH, 4F)
+        addSpell(Spells.GROWTH, new Spell(modId, "growth", Spells.KEY_GROWTH).addParameter(DOUBLE, MANA_COST, 4D)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_COSTS), Map.of(), Map.of(), Map.of(), itemCostOverride(Items.BONE_MEAL)))
                 .addAction(ActivateAction.make(ACTIVE, "success"))
                 .addAction(CallFunctionAction.make("success", getFunction(SpellFunctions.PAY_COSTS), Map.of("success", ACTIVE_INTERNAL), Map.of(), Map.of(), itemCostOverride(Items.BONE_MEAL)))
@@ -1513,7 +1518,7 @@ public class SpellsGen
                 .addTooltip(itemCostComponent(new ItemStack(Items.BONE_MEAL)))
         );
         
-        addSpell(Spells.GHAST, new Spell(AdvancedSpellIcon.make(ResourceLocation.parse("textures/entity/ghast/ghast_shooting.png"), 16, 16, 16, 16, 64, 32), Spells.KEY_GHAST, 4F)
+        addSpell(Spells.GHAST, new Spell(AdvancedSpellIcon.make(ResourceLocation.parse("textures/entity/ghast/ghast_shooting.png"), 16, 16, 16, 16, 64, 32), Spells.KEY_GHAST).addParameter(DOUBLE, MANA_COST, 4D)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_COSTS), Map.of(), Map.of(), Map.of(), itemCostOverride(Items.FIRE_CHARGE)))
                 .addAction(ActivateAction.make(ACTIVE, "success"))
                 .addAction(CallFunctionAction.make("success", getFunction(SpellFunctions.PAY_COSTS), Map.of("success", ACTIVE_INTERNAL), Map.of(), Map.of(), itemCostOverride(Items.FIRE_CHARGE)))
@@ -1536,7 +1541,7 @@ public class SpellsGen
                 .addTooltip(itemCostComponent(new ItemStack(Items.FIRE_CHARGE)))
         );
         
-        addSpell(Spells.ENDER_ARMY, new Spell(modId, "ender_army", Spells.KEY_ENDER_ARMY, 20F)
+        addSpell(Spells.ENDER_ARMY, new Spell(modId, "ender_army", Spells.KEY_ENDER_ARMY).addParameter(DOUBLE, MANA_COST, 20D)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_COSTS), Map.of(), Map.of(), Map.of(), itemCostOverride(Items.DRAGON_HEAD)))
                 .addAction(ActivateAction.make(ACTIVE, "success"))
                 .addAction(LookAtTargetAction.make("success", OWNER, DOUBLE.reference("target_range"), 0.5F, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, "", "on_entity_hit", ""))
@@ -1575,7 +1580,7 @@ public class SpellsGen
                         AdvancedSpellIcon.make(ResourceLocation.parse("textures/entity/illager/evoker.png"), 6, 44, 8, 4, 64, 64, 0, 5),
                         AdvancedSpellIcon.make(ResourceLocation.parse("textures/entity/illager/evoker.png"), 22, 26, 8, 4, 64, 64, 0, 5),
                         AdvancedSpellIcon.make(ResourceLocation.parse("textures/entity/illager/evoker.png"), 8, 8, 8, 10, 64, 64, 0, -2)
-                )), Spells.KEY_EVOKER_FANGS, 6F)
+                )), Spells.KEY_EVOKER_FANGS).addParameter(DOUBLE, MANA_COST, 6D)
                         .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_MANA_COST), Map.of(), Map.of(), Map.of()))
                         .addAction(LookAtTargetAction.make(ACTIVE, OWNER, DOUBLE.reference("range"), 0.5F, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, "", "", ""))
                         .addAction(GetEntityUUIDAction.make(ACTIVE, OWNER, "owner_uuid"))
@@ -1635,7 +1640,7 @@ public class SpellsGen
                         .addTooltip(Component.translatable(Spells.KEY_EVOKER_FANGS_DESC))
         );
         
-        addSpell(Spells.POCKET_ROCKET, new Spell(ItemSpellIcon.make(new ItemStack(Items.FIREWORK_ROCKET)), Spells.KEY_POCKET_ROCKET, 8F)
+        addSpell(Spells.POCKET_ROCKET, new Spell(ItemSpellIcon.make(new ItemStack(Items.FIREWORK_ROCKET)), Spells.KEY_POCKET_ROCKET).addParameter(DOUBLE, MANA_COST, 8D)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_COSTS), Map.of(), Map.of(), Map.of(), itemCostOverride(Items.GUNPOWDER)))
                 .addAction(ActivateAction.make(ACTIVE, "success"))
                 .addAction(CallFunctionAction.make("success", getFunction(SpellFunctions.PAY_COSTS), Map.of("success", ACTIVE_INTERNAL), Map.of(), Map.of(), itemCostOverride(Items.GUNPOWDER)))
@@ -1702,7 +1707,7 @@ public class SpellsGen
         MutableComponent flightComponent = Component.translatable(NeoForgeMod.CREATIVE_FLIGHT.value().getDescriptionId());
         ResourceLocation flightAttributeRL = BuiltInRegistries.ATTRIBUTE.getKey(NeoForgeMod.CREATIVE_FLIGHT.value());
         String flightModifierIDCode = " '" + SpellsAndShields.MOD_ID + ":" + flightAttributeRL.getPath() + "_' + " + SPELL_SLOT;
-        Spell flightSpell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(TOGGLE_ICON_RL), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(modId, "textures/spell/toggle_flight.png")))), Component.translatable(Spells.KEY_TOGGLE_FLIGHT), 8F)
+        Spell flightSpell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(TOGGLE_ICON_RL), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(modId, "textures/spell/toggle_flight.png")))), Component.translatable(Spells.KEY_TOGGLE_FLIGHT)).addParameter(DOUBLE, MANA_COST, 8D)
                 .addAction(HasCooldownAction.make(ACTIVE, OWNER, INT.reference(SPELL_SLOT)))
 
                 .addAction(CopyTargetsAction.make(ACTIVE, "player", OWNER))
@@ -1753,7 +1758,7 @@ public class SpellsGen
         addTemporaryEffectSpell(Spells.TEMPORARY_CONDUIT_POWER, Spells.KEY_TEMPORARY_CONDUIT_POWER, Spells.KEY_TEMPORARY_CONDUIT_POWER_DESC, MobEffects.CONDUIT_POWER, 13F, 400, 0);
         addToggleEffectSpell(Spells.TOGGLE_CONDUIT_POWER, Spells.KEY_TOGGLE_CONDUIT_POWER, Spells.KEY_TOGGLE_CONDUIT_POWER_DESC, MobEffects.CONDUIT_POWER, 4F, 50, 0);
 
-        addSpell(Spells.TREMOR, new Spell(modId, "tremor", Spells.KEY_TREMOR, 5F)
+        addSpell(Spells.TREMOR, new Spell(modId, "tremor", Spells.KEY_TREMOR).addParameter(DOUBLE, MANA_COST, 5D)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(RangedEntityTargetsAction.make(ACTIVE, "targets", OWNER, DOUBLE.reference("range")))
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL), Map.of(), Map.of("targets", "_targets")))
@@ -1768,7 +1773,7 @@ public class SpellsGen
                 .addTooltip(Component.translatable(Spells.KEY_TREMOR_DESC))
         );
 
-        addSpell(Spells.MAGNETISM, new Spell(modId, "magnetism", Spells.KEY_MAGNETISM, 5F)
+        addSpell(Spells.MAGNETISM, new Spell(modId, "magnetism", Spells.KEY_MAGNETISM).addParameter(DOUBLE, MANA_COST, 5D)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(RangedEntityTargetsAction.make(ACTIVE, "pool", OWNER, DOUBLE.reference("range")))
                 .addAction(GetPositionAction.make(ACTIVE, OWNER, "own_pos"))
@@ -1790,7 +1795,7 @@ public class SpellsGen
         );
 
         ResourceLocation petrifyResistRL = BuiltInRegistries.MOB_EFFECT.getKey(MobEffects.DAMAGE_RESISTANCE.value());
-        addSpell(Spells.PETRIFY, new Spell(SpellsAndShields.MOD_ID, "petrify", Spells.KEY_PETRIFY, 0F)
+        addSpell(Spells.PETRIFY, new Spell(SpellsAndShields.MOD_ID, "petrify", Spells.KEY_PETRIFY)
                 .addAction(CopyTargetsAction.make(ON_EQUIP, "player", OWNER))
                 .addAction(CopyTargetsAction.make(ON_UNEQUIP, "player", OWNER))
                 .addAction(CopyTargetsAction.make("apply", "player", HOLDER))
@@ -1807,7 +1812,7 @@ public class SpellsGen
                 .addTooltip(Component.translatable(Spells.KEY_PETRIFY_DESC))
         );
 
-        addSpell(Spells.VEIN_MINE, new Spell(modId, "vein_mine", Spells.KEY_VEIN_MINE, 8F)
+        addSpell(Spells.VEIN_MINE, new Spell(modId, "vein_mine", Spells.KEY_VEIN_MINE).addParameter(DOUBLE, MANA_COST, 8D)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(LookAtTargetAction.make(ACTIVE, OWNER, DOUBLE.reference("look_range"), 0F, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, "on_block_hit", "", ""))
                 .addAction(CallFunctionAction.make("on_block_hit", getFunction(SpellFunctions.BURN_MANA_COST), Map.of(), Map.of(), Map.of()))
@@ -1825,7 +1830,7 @@ public class SpellsGen
         );
 
         ResourceLocation magmaFireResistRL = BuiltInRegistries.MOB_EFFECT.getKey(MobEffects.FIRE_RESISTANCE.value());
-        addSpell(Spells.MAGMA_ARMOR, new Spell(modId, "magma_armor", Spells.KEY_MAGMA_ARMOR, 0F)
+        addSpell(Spells.MAGMA_ARMOR, new Spell(modId, "magma_armor", Spells.KEY_MAGMA_ARMOR)
                 .addAction(CallFunctionAction.make(LIVING_DAMAGE_POST_VICTIM, getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of(LIVING_DAMAGE_POST_VICTIM.toString(), ACTIVE_INTERNAL), Map.of(), Map.of("attacker", "_targets")))
                 .addAction(SetOnFireAction.make(LIVING_DAMAGE_POST_VICTIM, "attacker", INT.reference("fire_seconds")))
                 .addAction(PlaySoundAction.make(LIVING_DAMAGE_POST_VICTIM, "attacker", SoundEvents.GENERIC_EXTINGUISH_FIRE, ONE_D, ONE_D))
@@ -1836,7 +1841,7 @@ public class SpellsGen
                 .addTooltip(Component.translatable(Spells.KEY_MAGMA_ARMOR_DESC))
         );
 
-        addSpell(Spells.ICE_SPIKE, new Spell(modId, "ice_spike", Spells.KEY_ICE_SPIKE, 5F)
+        addSpell(Spells.ICE_SPIKE, new Spell(modId, "ice_spike", Spells.KEY_ICE_SPIKE).addParameter(DOUBLE, MANA_COST, 5D)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(ShootAction.make(ACTIVE, OWNER, DOUBLE.immediate(2.5D), ZERO_D, INT.immediate(80), "", "on_entity_hit", "", "projectile"))
                 .addAction(PlaySoundAction.make(ACTIVE, OWNER, SoundEvents.ARROW_SHOOT, ONE_D, ONE_D))
@@ -1853,7 +1858,7 @@ public class SpellsGen
                 .addTooltip(Component.translatable(Spells.KEY_ICE_SPIKE_DESC))
         );
 
-        addSpell(Spells.TIDAL_WAVE, new Spell(modId, "tidal_wave", Spells.KEY_TIDAL_WAVE, 5F)
+        addSpell(Spells.TIDAL_WAVE, new Spell(modId, "tidal_wave", Spells.KEY_TIDAL_WAVE).addParameter(DOUBLE, MANA_COST, 5D)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(PlaySoundAction.make(ACTIVE, OWNER, SoundEvents.BUCKET_FILL, ONE_D, ONE_D))
                 .addAction(fxShockwave(ACTIVE, OWNER, new String[] {"2E7DFF", "9AD8FF"}, 32, 0.4, 14))
@@ -1875,7 +1880,7 @@ public class SpellsGen
                 .addTooltip(Component.translatable(Spells.KEY_TIDAL_WAVE_DESC))
         );
 
-        addSpell(Spells.WIND_BLAST, new Spell(modId, "wind_blast", Spells.KEY_WIND_BLAST, 4F)
+        addSpell(Spells.WIND_BLAST, new Spell(modId, "wind_blast", Spells.KEY_WIND_BLAST).addParameter(DOUBLE, MANA_COST, 4D)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(GetEntityEyePositionAction.make(ACTIVE, OWNER, "eye_pos"))
                 .addAction(GetEntityPositionDirectionMotionAction.make(ACTIVE, OWNER, "", "look_dir", ""))
@@ -1900,7 +1905,7 @@ public class SpellsGen
         // test spells - CustomParticleEmitter demos, throwaway
         ResourceLocation testIconRl = ResourceLocation.fromNamespaceAndPath(modId, "textures/spell/rainbow.png");
 
-        addSpell("rainbow_test_ar", new Spell(DefaultSpellIcon.make(testIconRl), Component.literal("Rainbow Test AR"), 0F)
+        addSpell("rainbow_test_ar", new Spell(DefaultSpellIcon.make(testIconRl), Component.literal("Rainbow Test AR"))
                 // tooltip tests: odd values, half icons, translation arguments
                 .addParameter(new CtxVar<>(INT, "tt_cost", 7))
                 .addParameter(new CtxVar<>(DOUBLE, "tt_heal", 4.5D))
@@ -1942,7 +1947,7 @@ public class SpellsGen
                 .addEventHook(ACTIVE)
         );
 
-        addSpell("rainbow_test_aa", new Spell(DefaultSpellIcon.make(testIconRl), Component.literal("Rainbow Test AA"), 0F)
+        addSpell("rainbow_test_aa", new Spell(DefaultSpellIcon.make(testIconRl), Component.literal("Rainbow Test AA"))
                 // tooltip tests: line wrapping (27 = 13 full + half, 20 = exactly 10, 21 = 10 + half on a new line)
                 .addParameter(new CtxVar<>(INT, "tt_big", 27))
                 .addParameter(new CtxVar<>(INT, "tt_food", 20))
@@ -1990,7 +1995,7 @@ public class SpellsGen
                 .addEventHook(ACTIVE)
         );
 
-        addSpell("rainbow_test_rr", new Spell(DefaultSpellIcon.make(testIconRl), Component.literal("Rainbow Test RR"), 0F)
+        addSpell("rainbow_test_rr", new Spell(DefaultSpellIcon.make(testIconRl), Component.literal("Rainbow Test RR"))
                 // tooltip tests: values, inline icons, unknown placeholders
                 .addParameter(new CtxVar<>(DOUBLE, "tt_damage", 6D))
                 .addParameter(new CtxVar<>(DOUBLE, "tt_cooldown", 1.333D))
@@ -2035,7 +2040,7 @@ public class SpellsGen
                 .addEventHook(ACTIVE)
         );
 
-        addSpell("rainbow_test_ra", new Spell(DefaultSpellIcon.make(testIconRl), Component.literal("Rainbow Test RA"), 0F)
+        addSpell("rainbow_test_ra", new Spell(DefaultSpellIcon.make(testIconRl), Component.literal("Rainbow Test RA"))
                 // tooltip tests: key bind, all icons
                 .addTooltip(Component.literal("Cast with {keybind}"))
                 .addTooltip(Component.literal("{icon:mana}{icon:mana_half} {icon:heart}{icon:heart_half} {icon:armor}{icon:armor_half} {icon:food}{icon:food_half} {icon:air}{icon:air_bursting}"))

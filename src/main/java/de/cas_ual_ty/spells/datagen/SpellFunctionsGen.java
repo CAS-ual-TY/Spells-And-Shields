@@ -53,7 +53,6 @@ import static de.cas_ual_ty.spells.spell.context.BuiltinTargetGroups.OWNER;
 import static de.cas_ual_ty.spells.spell.context.BuiltinValues.MAX_BLOCK_HEIGHT;
 import static de.cas_ual_ty.spells.spell.context.BuiltinValues.MIN_BLOCK_HEIGHT;
 import static de.cas_ual_ty.spells.spell.context.BuiltinVariables.DELAY_UUID;
-import static de.cas_ual_ty.spells.spell.context.BuiltinVariables.MANA_COST;
 import static de.cas_ual_ty.spells.spell.context.BuiltinVariables.SPELL_SLOT;
 
 /**
@@ -104,6 +103,8 @@ public class SpellFunctionsGen
 {
     public static final String ACTIVE_INTERNAL = "_active";
     public static final String OWNER_INTERNAL = "_owner";
+    /** the spell parameter holding the mana cost of built-in spells */
+    public static final String MANA_COST = "mana_cost";
     public static final String MANA_COST_INTERNAL = "_mana_cost";
 
     // attached to every function via addFunction() - a caller who leaves its own activations/targets map empty
@@ -111,7 +112,7 @@ public class SpellFunctionsGen
     public static final Map<String, String> DEFAULT_ACTIVATIONS = Map.of(ACTIVE.toString(), ACTIVE_INTERNAL);
     public static final Map<String, String> DEFAULT_TARGETS = Map.of(OWNER.toString(), OWNER_INTERNAL);
     // only attached to functions that actually use mana - see addFunction(key, parameters, defaultVariables, actions)
-    public static final Map<String, String> DEFAULT_VARIABLES_MANA = Map.of(MANA_COST.name, MANA_COST_INTERNAL);
+    public static final Map<String, String> DEFAULT_VARIABLES_MANA = Map.of(MANA_COST, MANA_COST_INTERNAL);
 
     public static final CtxVarType<Integer> INT = CtxVarTypes.INT.get();
     public static final CtxVarType<Double> DOUBLE = CtxVarTypes.DOUBLE.get();

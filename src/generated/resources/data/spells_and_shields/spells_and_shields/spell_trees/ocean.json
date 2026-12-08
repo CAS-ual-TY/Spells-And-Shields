@@ -7,18 +7,18 @@
     "texture": "minecraft:textures/mob_effect/dolphins_grace.png"
   },
   "t3/root_node": {
-    "n1/spell_id": "spells_and_shields:toggle_water_breathing",
-    "n2/node_id": "spells_and_shields:toggle_water_breathing",
+    "n1/node_id": "spells_and_shields:toggle_water_breathing",
+    "n2/spell_id": "spells_and_shields:toggle_water_breathing",
     "n4/level_cost": 10,
     "n5/hidden_requirements": [
       {
         "type": "spells_and_shields:config"
       }
     ],
-    "n9/child_nodes": [
+    "n8/child_nodes": [
       {
-        "n1/spell_id": "spells_and_shields:toggle_regeneration",
-        "n2/node_id": "spells_and_shields:toggle_regeneration",
+        "n1/node_id": "spells_and_shields:toggle_regeneration",
+        "n2/spell_id": "spells_and_shields:toggle_regeneration",
         "n4/level_cost": 20,
         "n6/learn_requirements": [
           {
@@ -26,10 +26,10 @@
             "bookshelves": 20
           }
         ],
-        "n9/child_nodes": [
+        "n8/child_nodes": [
           {
-            "n1/spell_id": "spells_and_shields:growth",
-            "n2/node_id": "spells_and_shields:growth",
+            "n1/node_id": "spells_and_shields:growth",
+            "n2/spell_id": "spells_and_shields:growth",
             "n4/level_cost": 20,
             "n6/learn_requirements": [
               {
@@ -37,10 +37,10 @@
                 "bookshelves": 20
               }
             ],
-            "n9/child_nodes": [
+            "n8/child_nodes": [
               {
-                "n1/spell_id": "spells_and_shields:summon_guardian",
-                "n2/node_id": "spells_and_shields:summon_guardian",
+                "n1/node_id": "spells_and_shields:summon_guardian",
+                "n2/spell_id": "spells_and_shields:summon_guardian",
                 "n4/level_cost": 30,
                 "n6/learn_requirements": [
                   {
@@ -48,13 +48,13 @@
                     "bookshelves": 28
                   }
                 ],
-                "n9/child_nodes": []
+                "n8/child_nodes": []
               }
             ]
           },
           {
-            "n1/spell_id": "spells_and_shields:permanent_aqua_resistance",
-            "n2/node_id": "spells_and_shields:permanent_aqua_resistance",
+            "n1/node_id": "spells_and_shields:permanent_aqua_resistance",
+            "n2/spell_id": "spells_and_shields:permanent_aqua_resistance",
             "n4/level_cost": 20,
             "n6/learn_requirements": [
               {
@@ -62,13 +62,13 @@
                 "bookshelves": 20
               }
             ],
-            "n9/child_nodes": []
+            "n8/child_nodes": []
           }
         ]
       },
       {
-        "n1/spell_id": "spells_and_shields:water_leap",
-        "n2/node_id": "spells_and_shields:water_leap",
+        "n1/node_id": "spells_and_shields:water_leap",
+        "n2/spell_id": "spells_and_shields:water_leap",
         "n4/level_cost": 5,
         "n6/learn_requirements": [
           {
@@ -76,10 +76,10 @@
             "bookshelves": 10
           }
         ],
-        "n9/child_nodes": [
+        "n8/child_nodes": [
           {
-            "n1/spell_id": "spells_and_shields:toggle_dolphins_grace",
-            "n2/node_id": "spells_and_shields:toggle_dolphins_grace",
+            "n1/node_id": "spells_and_shields:toggle_dolphins_grace",
+            "n2/spell_id": "spells_and_shields:toggle_dolphins_grace",
             "n4/level_cost": 30,
             "n6/learn_requirements": [
               {
@@ -87,11 +87,11 @@
                 "bookshelves": 30
               }
             ],
-            "n9/child_nodes": []
+            "n8/child_nodes": []
           },
           {
-            "n1/spell_id": "spells_and_shields:toggle_frost_walker",
-            "n2/node_id": "spells_and_shields:toggle_frost_walker",
+            "n1/node_id": "spells_and_shields:toggle_frost_walker",
+            "n2/spell_id": "spells_and_shields:toggle_frost_walker",
             "n4/level_cost": 10,
             "n6/learn_requirements": [
               {
@@ -99,13 +99,13 @@
                 "bookshelves": 14
               }
             ],
-            "n9/child_nodes": []
+            "n8/child_nodes": []
           }
         ]
       },
       {
-        "n1/spell_id": "spells_and_shields:water_whip",
-        "n2/node_id": "spells_and_shields:water_whip",
+        "n1/node_id": "spells_and_shields:water_whip",
+        "n2/spell_id": "spells_and_shields:water_whip",
         "n4/level_cost": 10,
         "n6/learn_requirements": [
           {
@@ -113,10 +113,10 @@
             "bookshelves": 10
           }
         ],
-        "n9/child_nodes": [
+        "n8/child_nodes": [
           {
-            "n1/spell_id": "spells_and_shields:potion_shot",
-            "n2/node_id": "spells_and_shields:potion_shot",
+            "n1/node_id": "spells_and_shields:potion_shot",
+            "n2/spell_id": "spells_and_shields:potion_shot",
             "n4/level_cost": 10,
             "n6/learn_requirements": [
               {
@@ -124,10 +124,10 @@
                 "bookshelves": 10
               }
             ],
-            "n9/child_nodes": [
+            "n8/child_nodes": [
               {
-                "n1/spell_id": "spells_and_shields:ice_spike",
-                "n2/node_id": "spells_and_shields:ice_spike",
+                "n1/node_id": "spells_and_shields:ice_spike",
+                "n2/spell_id": "spells_and_shields:ice_spike",
                 "n4/level_cost": 15,
                 "n6/learn_requirements": [
                   {
@@ -135,15 +135,15 @@
                     "bookshelves": 16
                   }
                 ],
-                "n9/child_nodes": []
+                "n8/child_nodes": []
               }
             ]
           }
         ]
       },
       {
-        "n1/spell_id": "spells_and_shields:lightning_strike",
-        "n2/node_id": "spells_and_shields:lightning_strike",
+        "n1/node_id": "spells_and_shields:lightning_strike",
+        "n2/spell_id": "spells_and_shields:lightning_strike",
         "n4/level_cost": 25,
         "n6/learn_requirements": [
           {
@@ -155,11 +155,11 @@
             "advancement": "minecraft:adventure/lightning_rod_with_villager_no_fire"
           }
         ],
-        "n9/child_nodes": []
+        "n8/child_nodes": []
       },
       {
-        "n1/spell_id": "spells_and_shields:tidal_wave",
-        "n2/node_id": "spells_and_shields:tidal_wave",
+        "n1/node_id": "spells_and_shields:tidal_wave",
+        "n2/spell_id": "spells_and_shields:tidal_wave",
         "n4/level_cost": 20,
         "n6/learn_requirements": [
           {
@@ -167,7 +167,7 @@
             "bookshelves": 22
           }
         ],
-        "n9/child_nodes": []
+        "n8/child_nodes": []
       }
     ]
   }

@@ -6,8 +6,7 @@
     "type": "spells_and_shields:default",
     "texture": "spells_and_shields:textures/spell/drain_flame.png"
   },
-  "s3/mana_cost": 0.0,
-  "s4/tooltip": [
+  "s3/tooltip": [
     {
       "extra": [
         ": ",
@@ -22,10 +21,7 @@
       "translate": "spell.spells_and_shields.drain_flame.desc"
     }
   ],
-  "s5/spell_events": {
-    "active": "active"
-  },
-  "s6/spell_parameters": [
+  "s4/spell_parameters": [
     {
       "type": "spells_and_shields:double",
       "value": 50.0,
@@ -42,7 +38,10 @@
       "var/name": "radius"
     }
   ],
-  "s7/spell_actions": [
+  "s5/spell_events": {
+    "active": "active"
+  },
+  "s6/spell_actions": [
     {
       "type": "spells_and_shields:look_at_target",
       "a/block_hit_activation": "on_block_hit",

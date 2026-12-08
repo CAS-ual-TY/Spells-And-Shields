@@ -6,8 +6,7 @@
     "type": "spells_and_shields:default",
     "texture": "spells_and_shields:textures/spell/magma_armor.png"
   },
-  "s3/mana_cost": 0.0,
-  "s4/tooltip": [
+  "s3/tooltip": [
     {
       "color": "gray",
       "translate": "spells_and_shields.tooltip.passive"
@@ -16,17 +15,17 @@
       "translate": "spell.spells_and_shields.magma_armor.desc"
     }
   ],
-  "s5/spell_events": {
-    "living_damage_post_victim": "living_damage_post_victim"
-  },
-  "s6/spell_parameters": [
+  "s4/spell_parameters": [
     {
       "type": "spells_and_shields:int",
       "value": 5,
       "var/name": "fire_seconds"
     }
   ],
-  "s7/spell_actions": [
+  "s5/spell_events": {
+    "living_damage_post_victim": "living_damage_post_victim"
+  },
+  "s6/spell_actions": [
     {
       "type": "spells_and_shields:call_function",
       "activation": "living_damage_post_victim",

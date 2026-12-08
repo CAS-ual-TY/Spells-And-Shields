@@ -5,7 +5,6 @@ import de.cas_ual_ty.spells.progression.FullSpellNodeId;
 import de.cas_ual_ty.spells.registers.Spells;
 import de.cas_ual_ty.spells.spell.Spell;
 import de.cas_ual_ty.spells.spell.SpellInstance;
-import de.cas_ual_ty.spells.spell.context.BuiltinVariables;
 import de.cas_ual_ty.spells.spell.variable.CtxVar;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -82,11 +81,6 @@ public class SpellsClientUtil
     @Nullable
     public static Object getTooltipValue(SpellInstance spellInstance, String name)
     {
-        if(name.equals(BuiltinVariables.MANA_COST.name))
-        {
-            return (double) spellInstance.getAppliedManaCost();
-        }
-        
         for(CtxVar<?> var : spellInstance.getParameters())
         {
             if(var.getName().equals(name))

@@ -193,7 +193,6 @@ public class SpellActionTypes
     public static final DeferredHolder<SpellActionType<?>, SpellActionType<HasManaAction>> HAS_MANA = DEFERRED_REGISTER.register("has_mana", () -> new SpellActionType<>(HasManaAction::new, HasManaAction::makeCodec));
     public static final DeferredHolder<SpellActionType<?>, SpellActionType<ReplenishManaAction>> REPLENISH_MANA = DEFERRED_REGISTER.register("replenish_mana", () -> new SpellActionType<>(ReplenishManaAction::new, ReplenishManaAction::makeCodec));
     public static final DeferredHolder<SpellActionType<?>, SpellActionType<TryBurnManaAction>> TRY_BURN_MANA = DEFERRED_REGISTER.register("try_burn_mana", () -> new SpellActionType<>(TryBurnManaAction::new, TryBurnManaAction::makeCodec));
-    public static final DeferredHolder<SpellActionType<?>, SpellActionType<TryBurnManaCostAction>> TRY_BURN_MANA_COST = DEFERRED_REGISTER.register("try_burn_mana_cost", () -> new SpellActionType<>(TryBurnManaCostAction::new, TryBurnManaCostAction::makeCodec));
     
     // server
     public static final DeferredHolder<SpellActionType<?>, SpellActionType<ExecuteCommandAction>> EXECUTE_COMMAND = DEFERRED_REGISTER.register("execute_command", () -> new SpellActionType<>(ExecuteCommandAction::new, ExecuteCommandAction::makeCodec));

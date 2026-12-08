@@ -71,7 +71,6 @@ public class SpellTreeSerializer
         encodeRequirements(spellNode.getLearnRequirements(), buf);
         buf.writeResourceLocation(spellNode.getNodeId());
         buf.writeByte(spellNode.getFrame());
-        buf.writeFloat(spellNode.getSpellInstance().getManaCost());
         encodeParameters(spellNode.getSpellInstance().getParameters(), buf);
     }
     
@@ -147,9 +146,8 @@ public class SpellTreeSerializer
         List<Requirement> learnRequirements = decodeRequirements(buf);
         ResourceLocation id = buf.readResourceLocation();
         int frame = buf.readByte();
-        float manaCost = buf.readFloat();
         List<CtxVar<?>> parameters = decodeParameters(buf);
         
-        return new SpellNode(id, SpellInstance.direct(spell, manaCost, parameters), levelCost, hiddenRequirements, learnRequirements, frame);
+        return new SpellNode(id, SpellInstance.direct(spell, parameters), levelCost, hiddenRequirements, learnRequirements, frame);
     }
 }

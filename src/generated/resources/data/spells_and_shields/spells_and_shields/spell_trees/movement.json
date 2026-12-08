@@ -7,8 +7,8 @@
     "texture": "minecraft:textures/mob_effect/jump_boost.png"
   },
   "t3/root_node": {
-    "n1/spell_id": "spells_and_shields:toggle_jump_boost",
-    "n2/node_id": "spells_and_shields:toggle_jump_boost",
+    "n1/node_id": "spells_and_shields:toggle_jump_boost",
+    "n2/spell_id": "spells_and_shields:toggle_jump_boost",
     "n4/level_cost": 15,
     "n5/hidden_requirements": [
       {
@@ -21,10 +21,10 @@
         "bookshelves": 12
       }
     ],
-    "n9/child_nodes": [
+    "n8/child_nodes": [
       {
-        "n1/spell_id": "spells_and_shields:leap",
-        "n2/node_id": "spells_and_shields:leap",
+        "n1/node_id": "spells_and_shields:leap",
+        "n2/spell_id": "spells_and_shields:leap",
         "n4/level_cost": 10,
         "n6/learn_requirements": [
           {
@@ -32,10 +32,10 @@
             "bookshelves": 14
           }
         ],
-        "n9/child_nodes": [
+        "n8/child_nodes": [
           {
-            "n1/spell_id": "spells_and_shields:toggle_speed",
-            "n2/node_id": "spells_and_shields:toggle_speed",
+            "n1/node_id": "spells_and_shields:toggle_speed",
+            "n2/spell_id": "spells_and_shields:toggle_speed",
             "n4/level_cost": 20,
             "n6/learn_requirements": [
               {
@@ -43,11 +43,11 @@
                 "bookshelves": 20
               }
             ],
-            "n9/child_nodes": []
+            "n8/child_nodes": []
           },
           {
-            "n1/spell_id": "spells_and_shields:jump",
-            "n2/node_id": "spells_and_shields:jump",
+            "n1/node_id": "spells_and_shields:jump",
+            "n2/spell_id": "spells_and_shields:jump",
             "n4/level_cost": 14,
             "n6/learn_requirements": [
               {
@@ -55,10 +55,10 @@
                 "bookshelves": 14
               }
             ],
-            "n9/child_nodes": [
+            "n8/child_nodes": [
               {
-                "n1/spell_id": "spells_and_shields:pocket_rocket",
-                "n2/node_id": "spells_and_shields:pocket_rocket",
+                "n1/node_id": "spells_and_shields:pocket_rocket",
+                "n2/spell_id": "spells_and_shields:pocket_rocket",
                 "n4/level_cost": 25,
                 "n6/learn_requirements": [
                   {
@@ -66,13 +66,13 @@
                     "bookshelves": 20
                   }
                 ],
-                "n9/child_nodes": []
+                "n8/child_nodes": []
               }
             ]
           },
           {
-            "n1/spell_id": "spells_and_shields:mana_soles",
-            "n2/node_id": "spells_and_shields:mana_soles",
+            "n1/node_id": "spells_and_shields:mana_soles",
+            "n2/spell_id": "spells_and_shields:mana_soles",
             "n4/level_cost": 15,
             "n6/learn_requirements": [
               {
@@ -80,10 +80,10 @@
                 "bookshelves": 12
               }
             ],
-            "n9/child_nodes": [
+            "n8/child_nodes": [
               {
-                "n1/spell_id": "spells_and_shields:toggle_slow_falling",
-                "n2/node_id": "spells_and_shields:toggle_slow_falling",
+                "n1/node_id": "spells_and_shields:toggle_slow_falling",
+                "n2/spell_id": "spells_and_shields:toggle_slow_falling",
                 "n4/level_cost": 15,
                 "n6/learn_requirements": [
                   {
@@ -91,13 +91,13 @@
                     "bookshelves": 16
                   }
                 ],
-                "n9/child_nodes": []
+                "n8/child_nodes": []
               }
             ]
           },
           {
-            "n1/spell_id": "spells_and_shields:blow_arrow",
-            "n2/node_id": "spells_and_shields:blow_arrow",
+            "n1/node_id": "spells_and_shields:blow_arrow",
+            "n2/spell_id": "spells_and_shields:blow_arrow",
             "n4/level_cost": 10,
             "n6/learn_requirements": [
               {
@@ -105,10 +105,10 @@
                 "bookshelves": 16
               }
             ],
-            "n9/child_nodes": [
+            "n8/child_nodes": [
               {
-                "n1/spell_id": "spells_and_shields:pressurize",
-                "n2/node_id": "spells_and_shields:pressurize",
+                "n1/node_id": "spells_and_shields:pressurize",
+                "n2/spell_id": "spells_and_shields:pressurize",
                 "n4/level_cost": 20,
                 "n6/learn_requirements": [
                   {
@@ -116,10 +116,10 @@
                     "bookshelves": 18
                   }
                 ],
-                "n9/child_nodes": [
+                "n8/child_nodes": [
                   {
-                    "n1/spell_id": "spells_and_shields:wind_blast",
-                    "n2/node_id": "spells_and_shields:wind_blast",
+                    "n1/node_id": "spells_and_shields:wind_blast",
+                    "n2/spell_id": "spells_and_shields:wind_blast",
                     "n4/level_cost": 25,
                     "n6/learn_requirements": [
                       {
@@ -127,7 +127,7 @@
                         "bookshelves": 22
                       }
                     ],
-                    "n9/child_nodes": []
+                    "n8/child_nodes": []
                   }
                 ]
               }

@@ -4,8 +4,7 @@
     "type": "spells_and_shields:default",
     "texture": "spells_and_shields:textures/spell/rainbow.png"
   },
-  "s3/mana_cost": 0.0,
-  "s4/tooltip": [
+  "s3/tooltip": [
     {
       "extra": [
         ": ",
@@ -27,10 +26,7 @@
       "text": "Typos stay: {tt_typo} {icon:nope} {bar:nope:tt_air}"
     }
   ],
-  "s5/spell_events": {
-    "active": "active"
-  },
-  "s6/spell_parameters": [
+  "s4/spell_parameters": [
     {
       "type": "spells_and_shields:double",
       "value": 6.0,
@@ -52,7 +48,10 @@
       "var/name": "tt_air"
     }
   ],
-  "s7/spell_actions": [
+  "s5/spell_events": {
+    "active": "active"
+  },
+  "s6/spell_actions": [
     {
       "type": "spells_and_shields:put_int",
       "activation": "active",

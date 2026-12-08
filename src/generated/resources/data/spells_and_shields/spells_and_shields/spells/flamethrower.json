@@ -6,8 +6,7 @@
     "type": "spells_and_shields:default",
     "texture": "spells_and_shields:textures/spell/flamethrower.png"
   },
-  "s3/mana_cost": 7.0,
-  "s4/tooltip": [
+  "s3/tooltip": [
     {
       "extra": [
         ": ",
@@ -37,10 +36,12 @@
       ]
     }
   ],
-  "s5/spell_events": {
-    "active": "active"
-  },
-  "s6/spell_parameters": [
+  "s4/spell_parameters": [
+    {
+      "type": "spells_and_shields:double",
+      "value": 7.0,
+      "var/name": "mana_cost"
+    },
     {
       "type": "spells_and_shields:int",
       "value": 10,
@@ -67,7 +68,10 @@
       "var/name": "inaccuracy"
     }
   ],
-  "s7/spell_actions": [
+  "s5/spell_events": {
+    "active": "active"
+  },
+  "s6/spell_actions": [
     {
       "type": "spells_and_shields:call_function",
       "activation": "active",

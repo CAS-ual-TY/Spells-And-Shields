@@ -15,8 +15,7 @@
       }
     ]
   },
-  "s3/mana_cost": 16.0,
-  "s4/tooltip": [
+  "s3/tooltip": [
     {
       "extra": [
         ": ",
@@ -39,10 +38,12 @@
       "translate": "spell.spells_and_shields.temporary_frost_walker.desc"
     }
   ],
-  "s5/spell_events": {
-    "active": "active"
-  },
-  "s6/spell_parameters": [
+  "s4/spell_parameters": [
+    {
+      "type": "spells_and_shields:double",
+      "value": 16.0,
+      "var/name": "mana_cost"
+    },
     {
       "type": "spells_and_shields:int",
       "value": 400,
@@ -76,7 +77,10 @@
       "var/name": "rect_radius"
     }
   ],
-  "s7/spell_actions": [
+  "s5/spell_events": {
+    "active": "active"
+  },
+  "s6/spell_actions": [
     {
       "type": "spells_and_shields:call_function",
       "activation": "active",

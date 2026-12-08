@@ -7,8 +7,8 @@
     "texture": "spells_and_shields:textures/spell/teleport.png"
   },
   "t3/root_node": {
-    "n1/spell_id": "spells_and_shields:random_teleport",
-    "n2/node_id": "spells_and_shields:random_teleport",
+    "n1/node_id": "spells_and_shields:random_teleport",
+    "n2/spell_id": "spells_and_shields:random_teleport",
     "n4/level_cost": 20,
     "n5/hidden_requirements": [
       {
@@ -25,10 +25,10 @@
         "bookshelves": 28
       }
     ],
-    "n9/child_nodes": [
+    "n8/child_nodes": [
       {
-        "n1/spell_id": "spells_and_shields:forced_teleport",
-        "n2/node_id": "spells_and_shields:forced_teleport",
+        "n1/node_id": "spells_and_shields:forced_teleport",
+        "n2/spell_id": "spells_and_shields:forced_teleport",
         "n4/level_cost": 30,
         "n6/learn_requirements": [
           {
@@ -36,11 +36,11 @@
             "bookshelves": 28
           }
         ],
-        "n9/child_nodes": []
+        "n8/child_nodes": []
       },
       {
-        "n1/spell_id": "spells_and_shields:teleport",
-        "n2/node_id": "spells_and_shields:teleport",
+        "n1/node_id": "spells_and_shields:teleport",
+        "n2/spell_id": "spells_and_shields:teleport",
         "n4/level_cost": 30,
         "n6/learn_requirements": [
           {
@@ -52,10 +52,10 @@
             "advancement": "minecraft:end/respawn_dragon"
           }
         ],
-        "n9/child_nodes": [
+        "n8/child_nodes": [
           {
-            "n1/spell_id": "spells_and_shields:ender_army",
-            "n2/node_id": "spells_and_shields:ender_army",
+            "n1/node_id": "spells_and_shields:ender_army",
+            "n2/spell_id": "spells_and_shields:ender_army",
             "n4/level_cost": 50,
             "n6/learn_requirements": [
               {
@@ -71,7 +71,7 @@
                 }
               }
             ],
-            "n9/child_nodes": []
+            "n8/child_nodes": []
           }
         ]
       }

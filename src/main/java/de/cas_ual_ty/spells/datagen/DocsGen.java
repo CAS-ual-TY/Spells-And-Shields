@@ -81,7 +81,7 @@ public class DocsGen implements DataProvider
             // order) - exactly what pack makers see, and no re-encoding of registry objects (holder references
             // like call_function's "function" don't survive that). Spells first, then functions, sorted by id.
             Path data = output.getOutputFolder(PackOutput.Target.DATA_PACK);
-            readUsages(data, Spells.REGISTRY_KEY.location(), "s7/spell_actions", "spell", infos, ops);
+            readUsages(data, Spells.REGISTRY_KEY.location(), "s6/spell_actions", "spell", infos, ops);
             readUsages(data, SpellFunctions.REGISTRY_KEY.location(), "f5/actions", "function", infos, ops);
 
             JsonObject actions = new JsonObject();

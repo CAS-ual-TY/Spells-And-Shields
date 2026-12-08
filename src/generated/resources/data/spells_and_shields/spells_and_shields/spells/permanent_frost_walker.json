@@ -15,8 +15,7 @@
       }
     ]
   },
-  "s3/mana_cost": 0.0,
-  "s4/tooltip": [
+  "s3/tooltip": [
     {
       "color": "gray",
       "translate": "spells_and_shields.tooltip.permanent"
@@ -25,11 +24,7 @@
       "translate": "spell.spells_and_shields.permanent_frost_walker.desc"
     }
   ],
-  "s5/spell_events": {
-    "on_equip": "on_equip",
-    "on_unequip": "on_unequip"
-  },
-  "s6/spell_parameters": [
+  "s4/spell_parameters": [
     {
       "type": "spells_and_shields:int",
       "value": 2,
@@ -58,7 +53,11 @@
       "var/name": "rect_radius"
     }
   ],
-  "s7/spell_actions": [
+  "s5/spell_events": {
+    "on_equip": "on_equip",
+    "on_unequip": "on_unequip"
+  },
+  "s6/spell_actions": [
     {
       "type": "spells_and_shields:copy_targets",
       "activation": "on_equip",

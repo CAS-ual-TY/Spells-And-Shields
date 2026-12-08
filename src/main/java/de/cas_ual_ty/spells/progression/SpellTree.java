@@ -1,6 +1,7 @@
 package de.cas_ual_ty.spells.progression;
 
 import de.cas_ual_ty.spells.capability.SpellProgressionHolder;
+import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.requirement.Requirement;
 import de.cas_ual_ty.spells.spell.Spell;
 import de.cas_ual_ty.spells.spell.SpellInstance;
@@ -228,10 +229,12 @@ public class SpellTree
             return this;
         }
         
+        /**
+         * Overrides the spell's "mana_cost" parameter for this node.
+         */
         public Builder manaCost(float manaCost)
         {
-            stack.peek().getSpellInstance().setManaCost(manaCost);
-            return this;
+            return addParameter(new CtxVar<>(CtxVarTypes.DOUBLE.get(), "mana_cost", (double) manaCost));
         }
         
         public Builder noManaCost()

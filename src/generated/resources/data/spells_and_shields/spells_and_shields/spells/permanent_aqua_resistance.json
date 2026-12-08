@@ -15,8 +15,7 @@
       }
     ]
   },
-  "s3/mana_cost": 0.0,
-  "s4/tooltip": [
+  "s3/tooltip": [
     {
       "color": "gray",
       "translate": "spells_and_shields.tooltip.passive"
@@ -25,17 +24,17 @@
       "translate": "spell.spells_and_shields.permanent_aqua_resistance.desc"
     }
   ],
-  "s5/spell_events": {
-    "living_incoming_damage_victim": "living_incoming_damage_victim"
-  },
-  "s6/spell_parameters": [
+  "s4/spell_parameters": [
     {
       "type": "spells_and_shields:double",
       "value": 0.75,
       "var/name": "factor"
     }
   ],
-  "s7/spell_actions": [
+  "s5/spell_events": {
+    "living_incoming_damage_victim": "living_incoming_damage_victim"
+  },
+  "s6/spell_actions": [
     {
       "type": "spells_and_shields:conditional_deactivation",
       "activation": "living_incoming_damage_victim",

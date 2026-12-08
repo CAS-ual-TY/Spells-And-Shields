@@ -29,7 +29,7 @@ import java.util.function.Consumer;
 /**
  * A spell a player can run. Either a {@link Direct} reference straight to a {@link Spell} registry entry,
  * or a {@link TreeNode} reference to a {@link de.cas_ual_ty.spells.progression.SpellNode} - which overrides
- * the referenced spell's mana cost/parameters with whatever that node bakes in. There is no third layer:
+ * the referenced spell's parameters with whatever that node bakes in. There is no third layer:
  * a {@link TreeNode} is a pure reference to a node's own values, it does not carry further overrides itself.
  */
 public abstract class SpellInstance
@@ -40,8 +40,6 @@ public abstract class SpellInstance
 
     public abstract Holder<Spell> getSpell();
 
-    public abstract float getManaCost();
-
     public abstract List<CtxVar<?>> getParameters();
 
     @Nullable
@@ -50,12 +48,6 @@ public abstract class SpellInstance
     public abstract SpellInstance copy();
 
     public abstract void toNbt(CompoundTag nbt, Registry<Spell> spellRegistry);
-
-    public float getAppliedManaCost()
-    {
-        float manaCost = getManaCost();
-        return manaCost >= 0 ? manaCost : getSpell().value().getManaCost();
-    }
 
     public boolean run(Player owner, String event)
     {
@@ -206,7 +198,6 @@ public abstract class SpellInstance
         SpellContext ctx = new SpellContext(level, owner, this);
 
         ctx.activate(activation);
-        ctx.initCtxVar(new CtxVar<>(CtxVarTypes.DOUBLE.get(), BuiltinVariables.MANA_COST.name, (double) getAppliedManaCost()));
         ctx.initCtxVar(new CtxVar<>(CtxVarTypes.STRING.get(), BuiltinVariables.SPELL_ID.name, getSpell().unwrapKey().map(key -> key.location().toString()).orElse("")));
         FullSpellNodeId nodeId = getNodeId();
         ctx.initCtxVar(new CtxVar<>(CtxVarTypes.STRING.get(), BuiltinVariables.TREE_ID.name, nodeId != null ? nodeId.treeId().toString() : ""));
@@ -242,19 +233,14 @@ public abstract class SpellInstance
         return null;
     }
 
-    public static Direct direct(Holder<Spell> spell, float manaCost, List<CtxVar<?>> parameters)
+    public static Direct direct(Holder<Spell> spell, List<CtxVar<?>> parameters)
     {
-        return new Direct(spell, manaCost, parameters);
-    }
-
-    public static Direct direct(Holder<Spell> spell, float manaCost)
-    {
-        return direct(spell, manaCost, new LinkedList<>());
+        return new Direct(spell, parameters);
     }
 
     public static Direct direct(Holder<Spell> spell)
     {
-        return direct(spell, -1, new LinkedList<>());
+        return direct(spell, new LinkedList<>());
     }
 
     public static TreeNode treeNode(FullSpellNodeId nodeId, Direct resolved)
@@ -263,19 +249,17 @@ public abstract class SpellInstance
     }
 
     /**
-     * References a {@link Spell} registry entry directly. Owns its own mana cost/parameter overrides.
+     * References a {@link Spell} registry entry directly. Owns its own parameter overrides.
      * This is also what every {@link de.cas_ual_ty.spells.progression.SpellNode} stores internally.
      */
     public static final class Direct extends SpellInstance
     {
         private final Holder<Spell> spell;
-        private float manaCost;
         private final List<CtxVar<?>> parameters;
 
-        private Direct(Holder<Spell> spell, float manaCost, List<CtxVar<?>> parameters)
+        private Direct(Holder<Spell> spell, List<CtxVar<?>> parameters)
         {
             this.spell = spell;
-            this.manaCost = manaCost;
             this.parameters = parameters;
         }
 
@@ -285,21 +269,10 @@ public abstract class SpellInstance
             return this;
         }
 
-        public void setManaCost(float manaCost)
-        {
-            this.manaCost = manaCost;
-        }
-
         @Override
         public Holder<Spell> getSpell()
         {
             return spell;
-        }
-
-        @Override
-        public float getManaCost()
-        {
-            return manaCost;
         }
 
         @Override
@@ -318,7 +291,7 @@ public abstract class SpellInstance
         @Override
         public Direct copy()
         {
-            return new Direct(spell, manaCost, new LinkedList<>(parameters));
+            return new Direct(spell, new LinkedList<>(parameters));
         }
 
         @Override
@@ -347,12 +320,6 @@ public abstract class SpellInstance
         public Holder<Spell> getSpell()
         {
             return resolved.getSpell();
-        }
-
-        @Override
-        public float getManaCost()
-        {
-            return resolved.getManaCost();
         }
 
         @Override

@@ -6,8 +6,7 @@
     "type": "spells_and_shields:default",
     "texture": "spells_and_shields:textures/spell/dummy.png"
   },
-  "s3/mana_cost": 0.0,
-  "s4/tooltip": [
+  "s3/tooltip": [
     {
       "translate": "spell.spells_and_shields.dummy.desc"
     },
@@ -17,7 +16,7 @@
       "text": "In Development"
     }
   ],
+  "s4/spell_parameters": [],
   "s5/spell_events": {},
-  "s6/spell_parameters": [],
-  "s7/spell_actions": []
+  "s6/spell_actions": []
 }

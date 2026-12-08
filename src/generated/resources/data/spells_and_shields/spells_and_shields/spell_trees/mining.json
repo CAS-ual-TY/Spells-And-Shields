@@ -7,8 +7,8 @@
     "texture": "minecraft:textures/mob_effect/haste.png"
   },
   "t3/root_node": {
-    "n1/spell_id": "spells_and_shields:blast_smelt",
-    "n2/node_id": "spells_and_shields:blast_smelt",
+    "n1/node_id": "spells_and_shields:blast_smelt",
+    "n2/spell_id": "spells_and_shields:blast_smelt",
     "n4/level_cost": 5,
     "n5/hidden_requirements": [
       {
@@ -21,10 +21,10 @@
         "bookshelves": 8
       }
     ],
-    "n9/child_nodes": [
+    "n8/child_nodes": [
       {
-        "n1/spell_id": "spells_and_shields:silence_target",
-        "n2/node_id": "spells_and_shields:silence_target",
+        "n1/node_id": "spells_and_shields:silence_target",
+        "n2/spell_id": "spells_and_shields:silence_target",
         "n4/level_cost": 25,
         "n6/learn_requirements": [
           {
@@ -32,10 +32,10 @@
             "bookshelves": 26
           }
         ],
-        "n9/child_nodes": [
+        "n8/child_nodes": [
           {
-            "n1/spell_id": "spells_and_shields:toggle_magic_immune",
-            "n2/node_id": "spells_and_shields:toggle_magic_immune",
+            "n1/node_id": "spells_and_shields:toggle_magic_immune",
+            "n2/spell_id": "spells_and_shields:toggle_magic_immune",
             "n4/level_cost": 25,
             "n6/learn_requirements": [
               {
@@ -43,11 +43,11 @@
                 "bookshelves": 26
               }
             ],
-            "n9/child_nodes": []
+            "n8/child_nodes": []
           },
           {
-            "n1/spell_id": "spells_and_shields:petrify",
-            "n2/node_id": "spells_and_shields:petrify",
+            "n1/node_id": "spells_and_shields:petrify",
+            "n2/spell_id": "spells_and_shields:petrify",
             "n4/level_cost": 30,
             "n6/learn_requirements": [
               {
@@ -55,13 +55,13 @@
                 "bookshelves": 28
               }
             ],
-            "n9/child_nodes": []
+            "n8/child_nodes": []
           }
         ]
       },
       {
-        "n1/spell_id": "spells_and_shields:instant_mine",
-        "n2/node_id": "spells_and_shields:instant_mine",
+        "n1/node_id": "spells_and_shields:instant_mine",
+        "n2/spell_id": "spells_and_shields:instant_mine",
         "n4/level_cost": 15,
         "n6/learn_requirements": [
           {
@@ -69,10 +69,10 @@
             "bookshelves": 18
           }
         ],
-        "n9/child_nodes": [
+        "n8/child_nodes": [
           {
-            "n1/spell_id": "spells_and_shields:toggle_haste",
-            "n2/node_id": "spells_and_shields:toggle_haste",
+            "n1/node_id": "spells_and_shields:toggle_haste",
+            "n2/spell_id": "spells_and_shields:toggle_haste",
             "n4/level_cost": 25,
             "n6/learn_requirements": [
               {
@@ -80,10 +80,10 @@
                 "bookshelves": 24
               }
             ],
-            "n9/child_nodes": [
+            "n8/child_nodes": [
               {
-                "n1/spell_id": "spells_and_shields:vein_mine",
-                "n2/node_id": "spells_and_shields:vein_mine",
+                "n1/node_id": "spells_and_shields:vein_mine",
+                "n2/spell_id": "spells_and_shields:vein_mine",
                 "n4/level_cost": 20,
                 "n6/learn_requirements": [
                   {
@@ -91,15 +91,15 @@
                     "bookshelves": 22
                   }
                 ],
-                "n9/child_nodes": []
+                "n8/child_nodes": []
               }
             ]
           }
         ]
       },
       {
-        "n1/spell_id": "spells_and_shields:spit_metal",
-        "n2/node_id": "spells_and_shields:spit_metal",
+        "n1/node_id": "spells_and_shields:spit_metal",
+        "n2/spell_id": "spells_and_shields:spit_metal",
         "n4/level_cost": 10,
         "n6/learn_requirements": [
           {
@@ -107,10 +107,10 @@
             "bookshelves": 12
           }
         ],
-        "n9/child_nodes": [
+        "n8/child_nodes": [
           {
-            "n1/spell_id": "spells_and_shields:tremor",
-            "n2/node_id": "spells_and_shields:tremor",
+            "n1/node_id": "spells_and_shields:tremor",
+            "n2/spell_id": "spells_and_shields:tremor",
             "n4/level_cost": 15,
             "n6/learn_requirements": [
               {
@@ -118,10 +118,10 @@
                 "bookshelves": 16
               }
             ],
-            "n9/child_nodes": [
+            "n8/child_nodes": [
               {
-                "n1/spell_id": "spells_and_shields:magnetism",
-                "n2/node_id": "spells_and_shields:magnetism",
+                "n1/node_id": "spells_and_shields:magnetism",
+                "n2/spell_id": "spells_and_shields:magnetism",
                 "n4/level_cost": 20,
                 "n6/learn_requirements": [
                   {
@@ -129,7 +129,7 @@
                     "bookshelves": 20
                   }
                 ],
-                "n9/child_nodes": []
+                "n8/child_nodes": []
               }
             ]
           }

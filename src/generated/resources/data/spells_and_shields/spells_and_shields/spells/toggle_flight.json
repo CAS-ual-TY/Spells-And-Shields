@@ -15,8 +15,7 @@
       }
     ]
   },
-  "s3/mana_cost": 8.0,
-  "s4/tooltip": [
+  "s3/tooltip": [
     {
       "extra": [
         ": ",
@@ -60,12 +59,12 @@
       ]
     }
   ],
-  "s5/spell_events": {
-    "active": "active",
-    "living_damage_post_victim": "living_damage_post_victim",
-    "on_unequip": "on_unequip"
-  },
-  "s6/spell_parameters": [
+  "s4/spell_parameters": [
+    {
+      "type": "spells_and_shields:double",
+      "value": 8.0,
+      "var/name": "mana_cost"
+    },
     {
       "type": "spells_and_shields:int",
       "value": 100,
@@ -97,7 +96,12 @@
       "var/name": "cooldown"
     }
   ],
-  "s7/spell_actions": [
+  "s5/spell_events": {
+    "active": "active",
+    "living_damage_post_victim": "living_damage_post_victim",
+    "on_unequip": "on_unequip"
+  },
+  "s6/spell_actions": [
     {
       "type": "spells_and_shields:has_cooldown",
       "activation": "active",

@@ -183,22 +183,11 @@ public class SpellHolder implements INBTSerializable<ListTag>
                 Arrays.stream(slots).map(s -> s != null ? s.getSpell().unwrap().map(ResourceKey::location, registry::getKey) : null).toArray(ResourceLocation[]::new),
                 Arrays.stream(slots).map(s -> s != null ? s.getNodeId() : null).toArray(FullSpellNodeId[]::new),
                 cooldowns.clone(),
-                toManaCosts(),
                 // copies: the packet may be encoded on the netty thread
                 Arrays.stream(slots).<List<CtxVar<?>>>map(s -> s != null ? ImmutableList.copyOf(s.getParameters()) : ImmutableList.of()).toList()
         );
     }
     
-    private float[] toManaCosts()
-    {
-        float[] manaCosts = new float[slots.length];
-        for(int i = 0; i < slots.length; ++i)
-        {
-            manaCosts[i] = slots[i] != null ? slots[i].getManaCost() : -1F;
-        }
-        return manaCosts;
-    }
-
     @Override
     public ListTag serializeNBT(HolderLookup.Provider provider)
     {

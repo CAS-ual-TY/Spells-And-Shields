@@ -16,48 +16,47 @@ import java.util.*;
 
 public class Spell
 {
-    protected List<SpellAction> spellActions;
-    protected SpellIcon icon;
     protected Component title;
+    protected SpellIcon icon;
     protected List<Component> tooltip;
-    protected float manaCost;
     private List<CtxVar<?>> parameters;
     private Map<String, String> events;
+    protected List<SpellAction> spellActions;
 
-    public Spell(List<SpellAction> spellActions, SpellIcon icon, Component title, List<Component> tooltip, float manaCost, List<CtxVar<?>> parameters, Map<String, String> events)
+    // same order as the json keys (s1/title ... s6/spell_actions)
+    public Spell(Component title, SpellIcon icon, List<Component> tooltip, List<CtxVar<?>> parameters, Map<String, String> events, List<SpellAction> spellActions)
     {
-        this.spellActions = spellActions;
-        this.icon = icon;
         this.title = title;
+        this.icon = icon;
         this.tooltip = tooltip;
-        this.manaCost = manaCost;
         this.parameters = parameters;
         this.events = events;
+        this.spellActions = spellActions;
     }
 
-    public Spell(SpellIcon icon, Component title, List<Component> tooltip, float manaCost)
+    public Spell(SpellIcon icon, Component title, List<Component> tooltip)
     {
-        this(new ArrayList<>(), icon, title, tooltip, manaCost, new LinkedList<>(), new LinkedHashMap<>());
+        this(title, icon, tooltip, new LinkedList<>(), new LinkedHashMap<>(), new ArrayList<>());
     }
     
-    public Spell(SpellIcon icon, Component title, float manaCost)
+    public Spell(SpellIcon icon, Component title)
     {
-        this(icon, title, new LinkedList<>(), manaCost);
+        this(icon, title, new LinkedList<>());
     }
     
-    public Spell(SpellIcon icon, String titleKey, float manaCost)
+    public Spell(SpellIcon icon, String titleKey)
     {
-        this(icon, Component.translatable(titleKey), manaCost);
+        this(icon, Component.translatable(titleKey));
     }
     
-    public Spell(ResourceLocation icon, Component title, float manaCost)
+    public Spell(ResourceLocation icon, Component title)
     {
-        this(new DefaultSpellIcon(SpellIconTypes.DEFAULT.get(), icon), title, manaCost);
+        this(new DefaultSpellIcon(SpellIconTypes.DEFAULT.get(), icon), title);
     }
     
-    public Spell(String modId, String icon, String titleKey, float manaCost)
+    public Spell(String modId, String icon, String titleKey)
     {
-        this(ResourceLocation.fromNamespaceAndPath(modId, "textures/spell/" + icon + ".png"), Component.translatable(titleKey), manaCost);
+        this(ResourceLocation.fromNamespaceAndPath(modId, "textures/spell/" + icon + ".png"), Component.translatable(titleKey));
     }
     
     public Spell addTooltip(Component component)
@@ -112,11 +111,6 @@ public class Spell
     public List<Component> getTooltip()
     {
         return tooltip;
-    }
-    
-    public float getManaCost()
-    {
-        return manaCost;
     }
     
     public List<CtxVar<?>> getParameters()
