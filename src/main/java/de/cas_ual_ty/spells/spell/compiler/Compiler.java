@@ -746,6 +746,11 @@ public class Compiler
                         throw makeException("Expected ')'");
                     }
                 }
+                else if(name.equals("true") || name.equals("false"))
+                {
+                    // boolean literals - reserved, can not be used as variable names inside formulas
+                    ref = new ConstantPart(new CtxVar<>(CtxVarTypes.BOOLEAN.get(), name.equals("true")));
+                }
                 else
                 {
                     ref = (ctx) -> Optional.ofNullable(ctx.getCtxVar(name));
