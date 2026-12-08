@@ -10,6 +10,7 @@ import de.cas_ual_ty.spells.network.*;
 import de.cas_ual_ty.spells.registers.*;
 import de.cas_ual_ty.spells.spell.compiler.BinaryOperation;
 import de.cas_ual_ty.spells.spell.compiler.Compiler;
+import de.cas_ual_ty.spells.spell.context.BuiltinValues;
 import de.cas_ual_ty.spells.spell.compiler.TernaryOperation;
 import de.cas_ual_ty.spells.spell.compiler.UnaryOperation;
 import de.cas_ual_ty.spells.spell.context.SpellsEvents;
@@ -59,6 +60,7 @@ public class SpellsAndShields
         SpellsEvents.registerEvents();
 
         Compiler.registerSuppliers();
+        BuiltinValues.register();
         UnaryOperation.registerToCompiler();
         BinaryOperation.registerToCompiler();
         TernaryOperation.registerToCompiler();

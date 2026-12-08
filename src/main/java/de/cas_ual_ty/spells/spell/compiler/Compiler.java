@@ -12,11 +12,14 @@ import de.cas_ual_ty.spells.spell.variable.ReferencedCtxVar;
 import net.minecraft.nbt.CompoundTag;
 
 import java.util.*;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 public class Compiler
 {
     private static Map<String, Supplier<CtxVar<?>>> SUPPLIERS = new HashMap<>();
+    // bare names (no parentheses) read live from the running context, eg. g_day_time - never folded
+    private static Map<String, Function<SpellContext, CtxVar<?>>> CONTEXT_VALUES = new HashMap<>();
     // suppliers that always return the same value, so they can be folded at compile time
     private static Set<String> CONSTANT_SUPPLIERS = new HashSet<>();
     private static Map<String, UnaryOperation> UNARY_FUNCTIONS = new HashMap<>();
@@ -52,6 +55,15 @@ public class Compiler
     {
         registerSupplier(name, type, value);
         CONSTANT_SUPPLIERS.add(name);
+    }
+    
+    /**
+     * A read-only value used in formulas by its bare name (no parentheses), eg. {@code g_day_time}.
+     * Computed from the running context only when a formula uses it; never stored as a variable and never folded at compile time.
+     */
+    public static <T> void registerContextValue(String name, Supplier<CtxVarType<T>> type, Function<SpellContext, T> value)
+    {
+        CONTEXT_VALUES.put(name, ctx -> new CtxVar<>(type.get(), value.apply(ctx)));
     }
     
     public static void registerUnaryFunction(String name, UnaryOperation op)
@@ -750,6 +762,12 @@ public class Compiler
                 {
                     // boolean literals - reserved, can not be used as variable names inside formulas
                     ref = new ConstantPart(new CtxVar<>(CtxVarTypes.BOOLEAN.get(), name.equals("true")));
+                }
+                else if(CONTEXT_VALUES.containsKey(name))
+                {
+                    // context values - reserved, can not be used as variable names inside formulas
+                    Function<SpellContext, CtxVar<?>> value = CONTEXT_VALUES.get(name);
+                    ref = (ctx) -> Optional.of(value.apply(ctx));
                 }
                 else
                 {

@@ -1,6 +1,5 @@
 package de.cas_ual_ty.spells.spell;
 
-import de.cas_ual_ty.spells.SpellsConfig;
 import de.cas_ual_ty.spells.progression.FullSpellNodeId;
 import de.cas_ual_ty.spells.progression.SpellTree;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
@@ -223,15 +222,10 @@ public abstract class SpellInstance
 
         ctx.activate(activation);
         ctx.initCtxVar(new CtxVar<>(CtxVarTypes.DOUBLE.get(), BuiltinVariables.MANA_COST.name, (double) getAppliedManaCost()));
-        ctx.initCtxVar(new CtxVar<>(CtxVarTypes.INT.get(), BuiltinVariables.MIN_BLOCK_HEIGHT.name, level.getMinBuildHeight()));
-        ctx.initCtxVar(new CtxVar<>(CtxVarTypes.INT.get(), BuiltinVariables.MAX_BLOCK_HEIGHT.name, level.getMaxBuildHeight() - 1));
-        // int: overflows only after ~3.4 years of world time
-        ctx.initCtxVar(new CtxVar<>(CtxVarTypes.INT.get(), BuiltinVariables.GAME_TIME.name, (int) level.getGameTime()));
-        ctx.initCtxVar(new CtxVar<>(CtxVarTypes.INT.get(), BuiltinVariables.DAY_TIME.name, (int) (level.getDayTime() % 24000L)));
-        ctx.initCtxVar(new CtxVar<>(CtxVarTypes.STRING.get(), BuiltinVariables.DIMENSION.name, level.dimension().location().toString()));
-        ctx.initCtxVar(new CtxVar<>(CtxVarTypes.BOOLEAN.get(), BuiltinVariables.PVP.name, SpellsConfig.GLOBAL_PVP.get()));
-        ctx.initCtxVar(new CtxVar<>(CtxVarTypes.BOOLEAN.get(), BuiltinVariables.ITEM_COSTS.name, SpellsConfig.GLOBAL_ITEM_COSTS.get()));
-        ctx.initCtxVar(new CtxVar<>(CtxVarTypes.BOOLEAN.get(), BuiltinVariables.TERRAIN_DAMAGE.name, SpellsConfig.GLOBAL_TERRAIN_DAMAGE.get()));
+        ctx.initCtxVar(new CtxVar<>(CtxVarTypes.STRING.get(), BuiltinVariables.SPELL_ID.name, getSpell().unwrapKey().map(key -> key.location().toString()).orElse("")));
+        FullSpellNodeId nodeId = getNodeId();
+        ctx.initCtxVar(new CtxVar<>(CtxVarTypes.STRING.get(), BuiltinVariables.TREE_ID.name, nodeId != null ? nodeId.treeId().toString() : ""));
+        ctx.initCtxVar(new CtxVar<>(CtxVarTypes.STRING.get(), BuiltinVariables.NODE_ID.name, nodeId != null ? nodeId.nodeId().toString() : ""));
 
         if(owner != null)
         {

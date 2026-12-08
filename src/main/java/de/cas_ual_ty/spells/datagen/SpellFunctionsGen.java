@@ -50,8 +50,8 @@ import java.util.Map;
 
 import static de.cas_ual_ty.spells.spell.context.BuiltinEvents.ACTIVE;
 import static de.cas_ual_ty.spells.spell.context.BuiltinTargetGroups.OWNER;
-import static de.cas_ual_ty.spells.spell.context.BuiltinVariables.MAX_BLOCK_HEIGHT;
-import static de.cas_ual_ty.spells.spell.context.BuiltinVariables.MIN_BLOCK_HEIGHT;
+import static de.cas_ual_ty.spells.spell.context.BuiltinValues.MAX_BLOCK_HEIGHT;
+import static de.cas_ual_ty.spells.spell.context.BuiltinValues.MIN_BLOCK_HEIGHT;
 import static de.cas_ual_ty.spells.spell.context.BuiltinVariables.DELAY_UUID;
 import static de.cas_ual_ty.spells.spell.context.BuiltinVariables.MANA_COST;
 import static de.cas_ual_ty.spells.spell.context.BuiltinVariables.SPELL_SLOT;
