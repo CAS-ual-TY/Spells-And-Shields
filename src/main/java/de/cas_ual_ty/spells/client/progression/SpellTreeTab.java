@@ -30,10 +30,9 @@ public class SpellTreeTab
     private final Minecraft minecraft;
     private final SpellProgressionScreen screen;
     private final int index;
-    private final SpellNode spellNode;
     private final SpellIcon icon;
     public final SpellTree spellTree;
-    public final SpellNodeWidget root;
+    public final List<SpellNodeWidget> roots;
     public final Map<SpellNode, SpellNodeWidget> widgets = Maps.newLinkedHashMap();
     private double scrollX;
     private double scrollY;
@@ -50,11 +49,10 @@ public class SpellTreeTab
         screen = mainScreen;
         this.index = index;
         this.spellTree = spellTree;
-        spellNode = spellTree.getRoot();
         icon = spellTree.getIcon();
         
         spellTree.forEach(spellNode -> addNode(spellNode, mainScreen.getMenu().spellProgression.getOrDefault(spellNode.getFullNodeId(spellTree.getClientId()), SpellStatus.LOCKED)));
-        root = widgets.get(spellTree.getRoot());
+        roots = spellTree.getRoots().stream().map(widgets::get).toList();
         fixPositions();
         
         // centralize, add extra FRAME_WIDTH to give more room to drag around
@@ -113,9 +111,19 @@ public class SpellTreeTab
         return index;
     }
     
+    @Nullable
     public SpellNode getSpellNode()
     {
-        return spellNode;
+        return spellTree.getRoots().isEmpty() ? null : spellTree.getRoots().getFirst();
+    }
+    
+    /**
+     * @return the widget of the first root, or null if the tree shows no nodes
+     */
+    @Nullable
+    public SpellNodeWidget getFirstRoot()
+    {
+        return roots.isEmpty() ? null : roots.getFirst();
     }
     
     public Component getTitle()
@@ -201,15 +209,13 @@ public class SpellTreeTab
             }
         }
         
-        if(root != null)
-        {
-            root.drawBackgroundConnectivity(guiGraphics, scrollX, scrollY);
-            root.drawLinkedConnectivity(guiGraphics, scrollX, scrollY, 0xFFFFFFFF, s -> true);
-            root.drawLinkedConnectivity(guiGraphics, scrollX, scrollY, 0xFF036A96 + 0x00202020, s -> s.parent.spellStatus.isAvailable());
-            root.drawLinkedConnectivity(guiGraphics, scrollX, scrollY, 0xFFB98F2C + 0x00202020, s -> s.parent.spellStatus.isAvailable() && s.spellStatus.isAvailable());
-            
-            root.draw(guiGraphics, scrollX, scrollY, deltaTick);
-        }
+        // each pass over all roots, so lines of one root are never drawn over nodes of another
+        roots.forEach(root -> root.drawBackgroundConnectivity(guiGraphics, scrollX, scrollY));
+        roots.forEach(root -> root.drawLinkedConnectivity(guiGraphics, scrollX, scrollY, 0xFFFFFFFF, s -> true));
+        roots.forEach(root -> root.drawLinkedConnectivity(guiGraphics, scrollX, scrollY, 0xFF036A96 + 0x00202020, s -> s.parent.spellStatus.isAvailable()));
+        roots.forEach(root -> root.drawLinkedConnectivity(guiGraphics, scrollX, scrollY, 0xFFB98F2C + 0x00202020, s -> s.parent.spellStatus.isAvailable() && s.spellStatus.isAvailable()));
+        
+        roots.forEach(root -> root.draw(guiGraphics, scrollX, scrollY, deltaTick));
         
         // DEBUGGING scrollX scrollY minX maxX minY maxY
         /*vLine(guiGraphics, minX, -10, SpellProgressionScreen.WINDOW_INSIDE_HEIGHT + 10, 0xFFFF0000);
@@ -304,13 +310,14 @@ public class SpellTreeTab
     
     private void fixPositions()
     {
-        if(root == null)
-        {
-            return;
-        }
-        
         final float size = 40F;
-        fixLeafPositions(0, 0, size, 1, root);
+        
+        // roots side by side: each one continues where the leaves of the previous one ended
+        int x = 0;
+        for(SpellNodeWidget root : roots)
+        {
+            x = fixLeafPositions(x, 0, size, 1, root);
+        }
     }
     
     private int fixLeafPositions(int x, int y, float size, int increment, SpellNodeWidget widget)

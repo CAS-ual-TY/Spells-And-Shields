@@ -27,23 +27,28 @@ import java.util.function.Consumer;
 
 public class SpellTree
 {
-    private SpellNode root;
+    private List<SpellNode> roots;
     private Component title;
     private SpellIcon icon;
+    private List<Requirement> hiddenRequirements;
+    private List<Requirement> learnRequirements;
 
     private ResourceLocation clientId;
 
-    public SpellTree(SpellNode root, Component title, SpellIcon icon)
+    // same order as the json keys (t1/title ... t5/learn_requirements)
+    public SpellTree(Component title, SpellIcon icon, List<SpellNode> roots, List<Requirement> hiddenRequirements, List<Requirement> learnRequirements)
     {
-        this.root = root;
         this.title = title;
         this.icon = icon;
+        this.roots = roots;
+        this.hiddenRequirements = hiddenRequirements;
+        this.learnRequirements = learnRequirements;
     }
 
     public SpellTree()
     {
         // only to be used by the codecs
-        this(null, null, null);
+        this(null, null, new LinkedList<>(), new LinkedList<>(), new LinkedList<>());
     }
     
     public ResourceLocation getId(Registry<SpellTree> registry)
@@ -62,9 +67,9 @@ public class SpellTree
         return this;
     }
     
-    public SpellNode getRoot()
+    public List<SpellNode> getRoots()
     {
-        return root;
+        return roots;
     }
     
     public Component getTitle()
@@ -72,11 +77,15 @@ public class SpellTree
         return title;
     }
     
+    /**
+     * Title plus the tree's own requirements, shown when hovering the tree tab.
+     */
     public List<Component> getTooltip(SpellProgressionHolder spellProgressionHolder, ContainerLevelAccess access)
     {
         List<Component> tooltips = new LinkedList<>();
         tooltips.add(getTitle());
-        getRequirements().forEach(requirement -> requirement.makeDescription(tooltips, spellProgressionHolder, access));
+        hiddenRequirements.forEach(requirement -> requirement.makeDescription(tooltips, spellProgressionHolder, access));
+        learnRequirements.forEach(requirement -> requirement.makeDescription(tooltips, spellProgressionHolder, access));
         return tooltips;
     }
     
@@ -85,16 +94,47 @@ public class SpellTree
         return icon;
     }
     
-    public List<Requirement> getRequirements()
+    /**
+     * Not met: the tree is not shown at all.
+     */
+    public List<Requirement> getHiddenRequirements()
     {
-        return root.getHiddenRequirements();
+        return hiddenRequirements;
+    }
+    
+    /**
+     * Not met: the tree tab is shown, but without any nodes.
+     */
+    public List<Requirement> getLearnRequirements()
+    {
+        return learnRequirements;
+    }
+    
+    public void setHiddenRequirements(List<Requirement> requirements)
+    {
+        hiddenRequirements = requirements;
+    }
+    
+    public void setLearnRequirements(List<Requirement> requirements)
+    {
+        learnRequirements = requirements;
+    }
+    
+    public boolean passesHidden(SpellProgressionHolder spellProgressionHolder, ContainerLevelAccess access)
+    {
+        return hiddenRequirements.stream().allMatch(requirement -> requirement.passes(spellProgressionHolder, access));
+    }
+    
+    public boolean passesLearn(SpellProgressionHolder spellProgressionHolder, ContainerLevelAccess access)
+    {
+        return learnRequirements.stream().allMatch(requirement -> requirement.passes(spellProgressionHolder, access));
     }
 
     @Nullable
     public SpellNode findNode(ResourceLocation id)
     {
         Stack<SpellNode> stack = new Stack<>();
-        stack.push(root);
+        roots.forEach(stack::push);
         
         while(!stack.isEmpty())
         {
@@ -113,7 +153,7 @@ public class SpellTree
     
     public void forEach(Consumer<SpellNode> consumer)
     {
-        if(root != null)
+        for(SpellNode root : roots)
         {
             innerForEach(root, consumer);
         }
@@ -129,9 +169,34 @@ public class SpellTree
         }
     }
     
+    /**
+     * Removes the node (and with it its children) from its parent, or from the roots if it is one.
+     */
+    public void removeNode(SpellNode spellNode)
+    {
+        if(spellNode.getParent() != null)
+        {
+            spellNode.getParent().getChildren().remove(spellNode);
+        }
+        else
+        {
+            roots.remove(spellNode);
+        }
+    }
+    
     public SpellTree copy() // deep copy
     {
-        return new SpellTree(innerDeepCopy(root), title, icon);
+        List<SpellNode> rootsCopy = new LinkedList<>();
+        roots.forEach(root -> rootsCopy.add(innerDeepCopy(root)));
+        return new SpellTree(title, icon, rootsCopy, new LinkedList<>(hiddenRequirements), new LinkedList<>(learnRequirements));
+    }
+    
+    /**
+     * Same tree, but without any nodes.
+     */
+    public SpellTree copyWithoutNodes()
+    {
+        return new SpellTree(title, icon, new LinkedList<>(), new LinkedList<>(hiddenRequirements), new LinkedList<>(learnRequirements));
     }
     
     private SpellNode innerDeepCopy(SpellNode original)
@@ -160,8 +225,10 @@ public class SpellTree
     public static class Builder
     {
         private Component title;
-        private SpellNode root;
+        private List<SpellNode> roots;
         private SpellIcon icon;
+        private List<Requirement> hiddenRequirements;
+        private List<Requirement> learnRequirements;
         
         private Stack<SpellNode> stack;
         
@@ -169,10 +236,30 @@ public class SpellTree
         {
             this.title = title;
 
-            root = null;
+            roots = new LinkedList<>();
             icon = null;
+            hiddenRequirements = new LinkedList<>();
+            learnRequirements = new LinkedList<>();
             
             stack = new Stack<>();
+        }
+        
+        /**
+         * Not met: the whole tree is not shown.
+         */
+        public Builder treeHiddenRequirements(Requirement... requirements)
+        {
+            hiddenRequirements.addAll(Arrays.asList(requirements));
+            return this;
+        }
+        
+        /**
+         * Not met: the tree tab is shown, but without any nodes.
+         */
+        public Builder treeLearnRequirements(Requirement... requirements)
+        {
+            learnRequirements.addAll(Arrays.asList(requirements));
+            return this;
         }
         
         public Builder icon(SpellIcon spell)
@@ -208,7 +295,8 @@ public class SpellTree
             }
             else
             {
-                root = spellNode;
+                // empty stack: every leaf() back to the top starts another root
+                roots.add(spellNode);
             }
             stack.push(spellNode);
             return this;
@@ -327,7 +415,12 @@ public class SpellTree
         
         public SpellTree finish()
         {
-            return new SpellTree(root, title, icon != null ? icon : root.getSpellInstance().getResolvedSpell().getIcon());
+            if(icon == null && roots.isEmpty())
+            {
+                throw new IllegalStateException("A spell tree without nodes needs an icon");
+            }
+            
+            return new SpellTree(title, icon != null ? icon : roots.getFirst().getSpellInstance().getResolvedSpell().getIcon(), roots, hiddenRequirements, learnRequirements);
         }
     }
 }

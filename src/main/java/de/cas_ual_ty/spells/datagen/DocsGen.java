@@ -173,9 +173,15 @@ public class DocsGen implements DataProvider
     protected Map<String, JsonArray> nodeOverrideActions(JsonObject tree)
     {
         Map<String, JsonArray> found = new LinkedHashMap<>();
-        if(tree.get("t3/root_node") instanceof JsonObject root)
+        if(tree.get("t3/root_nodes") instanceof JsonArray roots)
         {
-            collectNodeOverrideActions(root, found);
+            for(JsonElement root : roots)
+            {
+                if(root instanceof JsonObject rootNode)
+                {
+                    collectNodeOverrideActions(rootNode, found);
+                }
+            }
         }
         return found;
     }

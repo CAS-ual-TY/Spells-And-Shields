@@ -26,13 +26,15 @@ public class ProgressionHelper
             SpellTree spellTree0 = entry.getValue();
             ResourceLocation treeId = entry.getKey().location();
             
-            if(spellTree0.getRoot() == null)
+            if(!spellTree0.passesHidden(spellProgressionHolder, access))
             {
                 continue;
             }
             
-            if(!spellTree0.getRoot().passesHidden(spellProgressionHolder, access))
+            if(!spellTree0.passesLearn(spellProgressionHolder, access))
             {
+                // tab with title and requirements, but no nodes
+                strippedSkillTrees.add(spellTree0.copyWithoutNodes().setClientId(treeId));
                 continue;
             }
             
@@ -50,19 +52,6 @@ public class ProgressionHelper
                 }
             });
             
-            // add root
-            if(!visibleNodes.contains(stripped.getRoot()))
-            {
-                visibleNodes.add(stripped.getRoot());
-                
-                if(visibleNodes.size() == 1)
-                {
-                    stripped.getRoot().getChildren().clear();
-                    strippedSkillTrees.add(stripped);
-                    continue;
-                }
-            }
-            
             // add all spells above any visible spell
             for(SpellNode spellNode : visibleNodes.stream().toList())
             {
@@ -77,7 +66,7 @@ public class ProgressionHelper
             
             List<SpellNode> invisibleNodes = new LinkedList<>();
             
-            // remove all nodes that can not be seen (hidden requirements not met)
+            // remove all nodes that can not be seen (hidden requirements not met) - roots included, they only hide their own branch
             stripped.forEach(spellNode ->
             {
                 if(!visibleNodes.contains(spellNode))
@@ -88,9 +77,11 @@ public class ProgressionHelper
                     }
                 }
             });
-            invisibleNodes.forEach(spellNode -> spellNode.getParent().getChildren().remove(spellNode));
+            invisibleNodes.forEach(stripped::removeNode);
+            invisibleNodes.clear();
             
             // remove all invisible grandchildren of leaves of the visible tree
+            // (roots have no parent, so they are always "fully linked": a root that is not learned yet shows without its children)
             stripped.forEach(spellNode ->
             {
                 if(!visibleNodes.contains(spellNode))
@@ -107,13 +98,16 @@ public class ProgressionHelper
                     }
                 }
             });
-            invisibleNodes.forEach(spellNode -> spellNode.getParent().getChildren().remove(spellNode));
+            invisibleNodes.forEach(stripped::removeNode);
             
             strippedSkillTrees.add(stripped);
         }
         
         strippedSkillTrees.forEach(tree ->
         {
+            tree.setHiddenRequirements(tree.getHiddenRequirements().stream().map(r -> WrappedRequirement.wrap(r, spellProgressionHolder, access, true)).collect(Collectors.toList()));
+            tree.setLearnRequirements(tree.getLearnRequirements().stream().map(r -> WrappedRequirement.wrap(r, spellProgressionHolder, access, false)).collect(Collectors.toList()));
+            
             tree.forEach(node ->
             {
                 node.setHiddenRequirements(node.getHiddenRequirements().stream().map(r -> WrappedRequirement.wrap(r, spellProgressionHolder, access, true)).collect(Collectors.toList()));

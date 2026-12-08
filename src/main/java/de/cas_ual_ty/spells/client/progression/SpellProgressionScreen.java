@@ -68,7 +68,7 @@ public class SpellProgressionScreen extends AbstractContainerScreen<SpellProgres
     public static final Component VERY_SAD_LABEL = Component.translatable("advancements.sad_label");
     public static final Component NO_ADVANCEMENTS_LABEL = Component.translatable("advancements.empty");
     
-    private final Map<SpellNode, SpellTreeTab> tabs;
+    private final Map<SpellTree, SpellTreeTab> tabs;
     
     @Nullable
     private SpellTreeTab selectedTab;
@@ -122,7 +122,7 @@ public class SpellProgressionScreen extends AbstractContainerScreen<SpellProgres
             int index = 0;
             for(SpellTree tree : menu.spellTrees)
             {
-                tabs.put(tree.getRoot(), new SpellTreeTab(minecraft, this, index % MAX_TABS, index / MAX_TABS, tree));
+                tabs.put(tree, new SpellTreeTab(minecraft, this, index % MAX_TABS, index / MAX_TABS, tree));
                 index++;
             }
         }
@@ -143,10 +143,13 @@ public class SpellProgressionScreen extends AbstractContainerScreen<SpellProgres
                     // scroll to previous position
                     selectedTab.scroll(previous.getScrollX(), previous.getScrollY());
                     
-                    if(previous.root != null && selectedTab.root != null)
+                    SpellNodeWidget previousRoot = previous.getFirstRoot();
+                    SpellNodeWidget selectedRoot = selectedTab.getFirstRoot();
+                    
+                    if(previousRoot != null && selectedRoot != null)
                     {
                         // keep root node on same position
-                        selectedTab.scroll(previous.root.getX() - selectedTab.root.getX(), previous.root.getY() - selectedTab.root.getY());
+                        selectedTab.scroll(previousRoot.getX() - selectedRoot.getX(), previousRoot.getY() - selectedRoot.getY());
                     }
                 });
             }

@@ -58,7 +58,8 @@ public class SpellTrees
     {
         return SpellTree.builder(Component.translatable(KEY_NETHER))
                 .icon(DefaultSpellIcon.make(ResourceLocation.withDefaultNamespace("textures/mob_effect/fire_resistance.png")))
-                .add(spellGetter.apply(Spells.FIRE_BALL)).levelCost(15).learnRequirements(bookshelves(28)).hiddenRequirements(config())
+                .treeHiddenRequirements(config())
+                .add(spellGetter.apply(Spells.FIRE_BALL)).levelCost(15).learnRequirements(bookshelves(28))
                 .add(spellGetter.apply(Spells.TOGGLE_LAVA_WALKER)).levelCost(20).learnRequirements(bookshelves(19))
                 .add(spellGetter.apply(Spells.TOGGLE_FIRE_RESISTANCE)).levelCost(30).learnRequirements(bookshelves(30))
                 .leaf()
@@ -79,7 +80,8 @@ public class SpellTrees
     {
         return SpellTree.builder(Component.translatable(KEY_OCEAN))
                 .icon(DefaultSpellIcon.make(ResourceLocation.withDefaultNamespace("textures/mob_effect/dolphins_grace.png")))
-                .add(spellGetter.apply(Spells.TOGGLE_WATER_BREATHING)).levelCost(10).hiddenRequirements(config())
+                .treeHiddenRequirements(config())
+                .add(spellGetter.apply(Spells.TOGGLE_WATER_BREATHING)).levelCost(10)
                 .add(spellGetter.apply(Spells.TOGGLE_REGENERATION)).levelCost(20).learnRequirements(bookshelves(20))
                 .add(spellGetter.apply(Spells.GROWTH)).levelCost(20).learnRequirements(bookshelves(20))
                 .add(spellGetter.apply(Spells.SUMMON_GUARDIAN)).levelCost(30).learnRequirements(bookshelves(28))
@@ -111,7 +113,8 @@ public class SpellTrees
     {
         return SpellTree.builder(Component.translatable(KEY_MINING))
                 .icon(DefaultSpellIcon.make(ResourceLocation.withDefaultNamespace("textures/mob_effect/haste.png")))
-                .add(spellGetter.apply(Spells.BLAST_SMELT)).levelCost(5).learnRequirements(bookshelves(8)).hiddenRequirements(config())
+                .treeHiddenRequirements(config())
+                .add(spellGetter.apply(Spells.BLAST_SMELT)).levelCost(5).learnRequirements(bookshelves(8))
                 .add(spellGetter.apply(Spells.SILENCE_TARGET)).levelCost(25).learnRequirements(bookshelves(26))
                 .add(spellGetter.apply(Spells.TOGGLE_MAGIC_IMMUNE)).levelCost(25).learnRequirements(bookshelves(26))
                 .leaf()
@@ -136,7 +139,8 @@ public class SpellTrees
     {
         return SpellTree.builder(Component.translatable(KEY_MOVEMENT))
                 .icon(DefaultSpellIcon.make(ResourceLocation.withDefaultNamespace("textures/mob_effect/jump_boost.png")))
-                .add(spellGetter.apply(Spells.TOGGLE_JUMP_BOOST)).levelCost(15).learnRequirements(bookshelves(12)).hiddenRequirements(config())
+                .treeHiddenRequirements(config())
+                .add(spellGetter.apply(Spells.TOGGLE_JUMP_BOOST)).levelCost(15).learnRequirements(bookshelves(12))
                 .add(spellGetter.apply(Spells.LEAP)).levelCost(10).learnRequirements(bookshelves(14))
                 .add(spellGetter.apply(Spells.TOGGLE_SPEED)).levelCost(20).learnRequirements(bookshelves(20))
                 .leaf()
@@ -161,7 +165,8 @@ public class SpellTrees
     {
         return SpellTree.builder(Component.translatable(KEY_END))
                 .icon(DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(SpellsAndShields.MOD_ID, "textures/spell/teleport.png")))
-                .add(spellGetter.apply(Spells.RANDOM_TELEPORT)).levelCost(20).learnRequirements(bookshelves(28)).hiddenRequirements(advancement("end/root")).hiddenRequirements(config())
+                .treeHiddenRequirements(advancement("end/root"), config())
+                .add(spellGetter.apply(Spells.RANDOM_TELEPORT)).levelCost(20).learnRequirements(bookshelves(28))
                 .add(spellGetter.apply(Spells.FORCED_TELEPORT)).levelCost(30).learnRequirements(bookshelves(28))
                 .leaf()
                 .add(spellGetter.apply(Spells.TELEPORT)).levelCost(30).learnRequirements(bookshelves(28), advancement("end/respawn_dragon"))

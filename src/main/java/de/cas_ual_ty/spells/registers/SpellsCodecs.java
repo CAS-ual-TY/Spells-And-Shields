@@ -108,9 +108,11 @@ public class SpellsCodecs
         ).apply(instance, (id, spell, overrides, levelCost, hiddenRequirements, learnRequirements, frame, children) -> new SpellNode(id, SpellInstance.direct(spell, overrides), levelCost, hiddenRequirements, learnRequirements, children, frame))));
         
         SPELL_TREE_CONTENTS = Codec.lazyInitialized(() -> RecordCodecBuilder.create(instance -> instance.group(
-                SPELL_NODE.fieldOf("t3/root_node").forGetter(SpellTree::getRoot),
                 ComponentSerialization.CODEC.fieldOf("t1/title").forGetter(SpellTree::getTitle),
-                SPELL_ICON.fieldOf("t2/icon").forGetter(SpellTree::getIcon)
+                SPELL_ICON.fieldOf("t2/icon").forGetter(SpellTree::getIcon),
+                SPELL_NODE.listOf().fieldOf("t3/root_nodes").xmap(l -> (List<SpellNode>) new LinkedList<>(l), l -> l).forGetter(SpellTree::getRoots),
+                REQUIREMENT.listOf().optionalFieldOf("t4/hidden_requirements").xmap(o -> o.<List<Requirement>>map(LinkedList::new).orElseGet(LinkedList::new), r -> r.isEmpty() ? Optional.empty() : Optional.of(r)).forGetter(SpellTree::getHiddenRequirements),
+                REQUIREMENT.listOf().optionalFieldOf("t5/learn_requirements").xmap(o -> o.<List<Requirement>>map(LinkedList::new).orElseGet(LinkedList::new), r -> r.isEmpty() ? Optional.empty() : Optional.of(r)).forGetter(SpellTree::getLearnRequirements)
         ).apply(instance, SpellTree::new)));
         
         SPELL_TREE_SYNC = Codec.unit(() -> new SpellTree());

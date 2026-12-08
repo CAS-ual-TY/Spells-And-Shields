@@ -40,9 +40,14 @@ public class SpellTreeSerializer
         buf.writeResourceLocation(spellTree.getClientId());
         ComponentSerialization.STREAM_CODEC.encode(buf, spellTree.getTitle());
         SpellIcon.iconToBuf(buf, spellTree.getIcon());
+        encodeRequirements(spellTree.getHiddenRequirements(), buf);
+        encodeRequirements(spellTree.getLearnRequirements(), buf);
         
-        SpellNode spellNode = spellTree.getRoot();
-        encodeTreeRec(spellNode, spellsRegistry, buf);
+        // every root ends with TYPE_UP, so the builder starts the next one as another root
+        for(SpellNode root : spellTree.getRoots())
+        {
+            encodeTreeRec(root, spellsRegistry, buf);
+        }
         buf.writeByte(TYPE_FINISH);
     }
     
@@ -94,8 +99,12 @@ public class SpellTreeSerializer
         ResourceLocation id = buf.readResourceLocation();
         Component title = ComponentSerialization.STREAM_CODEC.decode(buf);
         SpellIcon icon = SpellIcon.iconFromBuf(buf);
+        List<Requirement> hiddenRequirements = decodeRequirements(buf);
+        List<Requirement> learnRequirements = decodeRequirements(buf);
         
-        SpellTree.Builder builder = SpellTree.builder(title);
+        SpellTree.Builder builder = SpellTree.builder(title)
+                .treeHiddenRequirements(hiddenRequirements.toArray(Requirement[]::new))
+                .treeLearnRequirements(learnRequirements.toArray(Requirement[]::new));
         
         byte next;
         
