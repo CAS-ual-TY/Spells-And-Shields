@@ -18,6 +18,9 @@ public class LayeredSpellIcon extends SpellIcon
         ).apply(instance, (list) -> new LayeredSpellIcon(type, list)));
     }
     
+    /**
+     * @param list the layers, top first: the first entry is drawn in front of all others
+     */
     public static LayeredSpellIcon make(List<SpellIcon> list)
     {
         return new LayeredSpellIcon(SpellIconTypes.LAYERED.get(), list);

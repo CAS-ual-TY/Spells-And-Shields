@@ -310,7 +310,7 @@ public class SpellsGen
             component = Component.translatable("potion.withAmplifier", component, Component.translatable("potion.potency." + amplifier));
         }
         ResourceLocation mobEffectRL = BuiltInRegistries.MOB_EFFECT.getKey(mobEffect.value());
-        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(mobEffectRL.getNamespace(), "textures/mob_effect/" + mobEffectRL.getPath() + ".png")), DefaultSpellIcon.make(PERMANENT_ICON_RL))), Component.translatable(key, component), 0F)
+        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(PERMANENT_ICON_RL), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(mobEffectRL.getNamespace(), "textures/mob_effect/" + mobEffectRL.getPath() + ".png")))), Component.translatable(key, component), 0F)
                 .addAction(CopyTargetsAction.make(ON_EQUIP, "player", OWNER))
                 .addAction(CopyTargetsAction.make(ON_UNEQUIP, "player", OWNER))
                 .addAction(CopyTargetsAction.make("apply", "player", HOLDER))
@@ -378,7 +378,7 @@ public class SpellsGen
             component = Component.translatable("potion.withAmplifier", component, Component.translatable("potion.potency." + amplifier));
         }
         ResourceLocation mobEffectRL = BuiltInRegistries.MOB_EFFECT.getKey(mobEffect.value());
-        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(mobEffectRL.getNamespace(), "textures/mob_effect/" + mobEffectRL.getPath() + ".png")), DefaultSpellIcon.make(TEMPORARY_ICON_RL))), Component.translatable(key, component), manaCost)
+        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(TEMPORARY_ICON_RL), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(mobEffectRL.getNamespace(), "textures/mob_effect/" + mobEffectRL.getPath() + ".png")))), Component.translatable(key, component), manaCost)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(ApplyMobEffectAction.make(ACTIVE, OWNER, STRING.reference("mob_effect"), INT.compile(" duration + 1 "), INT.reference("amplifier"), BOOLEAN.reference("ambient"), BOOLEAN.reference("visible"), BOOLEAN.reference("show_icon")))
                 .addAction(PlaySoundAction.make(ACTIVE, OWNER, SoundEvents.GENERIC_DRINK, ONE_D, ONE_D))
@@ -442,7 +442,7 @@ public class SpellsGen
             component = Component.translatable("potion.withAmplifier", component, Component.translatable("potion.potency." + amplifier));
         }
         ResourceLocation mobEffectRL = BuiltInRegistries.MOB_EFFECT.getKey(mobEffect.value());
-        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(mobEffectRL.getNamespace(), "textures/mob_effect/" + mobEffectRL.getPath() + ".png")), DefaultSpellIcon.make(TOGGLE_ICON_RL))), Component.translatable(key, component), manaCost)
+        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(TOGGLE_ICON_RL), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(mobEffectRL.getNamespace(), "textures/mob_effect/" + mobEffectRL.getPath() + ".png")))), Component.translatable(key, component), manaCost)
                 .addAction(CopyTargetsAction.make(ACTIVE, "player", OWNER))
                 .addAction(CopyTargetsAction.make(ON_UNEQUIP, "player", OWNER))
                 .addAction(CopyTargetsAction.make("apply", "player", HOLDER))
@@ -511,7 +511,7 @@ public class SpellsGen
         String opString = SpellsUtil.operationToString(op);
         String nameCode = " '" + SpellsAndShields.MOD_ID + ":" + attributeRL.getPath() + "_' + " + SPELL_SLOT;
 
-        Spell spell = new Spell(LayeredSpellIcon.make(List.of(spellIcon, DefaultSpellIcon.make(PERMANENT_ICON_RL))), Component.translatable(key, component), 0F)
+        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(PERMANENT_ICON_RL), spellIcon)), Component.translatable(key, component), 0F)
                 .addAction(AddAttributeModifierAction.make(ON_EQUIP, OWNER, SpellsUtil.objectToString(attribute.value(), BuiltInRegistries.ATTRIBUTE), STRING.compile(nameCode), DOUBLE.reference("value"), STRING.reference("operation")))
                 .addAction(RemoveAttributeModifierAction.make(ON_UNEQUIP, OWNER, SpellsUtil.objectToString(attribute.value(), BuiltInRegistries.ATTRIBUTE), STRING.compile(nameCode)))
                 .addParameter(DOUBLE, "value", value)
@@ -552,7 +552,7 @@ public class SpellsGen
         ResourceLocation attributeRL = BuiltInRegistries.ATTRIBUTE.getKey(attribute.value());
         String modifierIDCode = " '" + SpellsAndShields.MOD_ID + ":" + attributeRL.getPath() + "_' + " + SPELL_SLOT;
 
-        Spell spell = new Spell(LayeredSpellIcon.make(List.of(spellIcon, DefaultSpellIcon.make(TOGGLE_ICON_RL), DefaultSpellIcon.make(TOGGLE_ICON_RL))), key, manaCost)
+        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(TOGGLE_ICON_RL), DefaultSpellIcon.make(TOGGLE_ICON_RL), spellIcon)), key, manaCost)
                 .addAction(CopyTargetsAction.make(ACTIVE, "player", OWNER))
                 .addAction(CopyTargetsAction.make(ON_UNEQUIP, "player", OWNER))
                 .addAction(CopyTargetsAction.make("apply", "player", HOLDER));
@@ -604,7 +604,7 @@ public class SpellsGen
     public void addPermanentWalkerSpell(ResourceLocation rl, String key, String descKey, String icon, FluidType from, BlockState to, boolean tick)
     {
         String permanentKey = "permanent_walker" + rl;
-        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(modId, "textures/spell/" + icon + ".png")), DefaultSpellIcon.make(PERMANENT_ICON_RL))), key, 0F)
+        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(PERMANENT_ICON_RL), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(modId, "textures/spell/" + icon + ".png")))), key, 0F)
                 .addAction(CopyTargetsAction.make(ON_EQUIP, "player", OWNER))
                 .addAction(CopyTargetsAction.make(ON_UNEQUIP, "player", OWNER))
                 .addAction(CopyTargetsAction.make("apply", "player", HOLDER))
@@ -625,7 +625,7 @@ public class SpellsGen
     public void addTemporaryWalkerSpell(ResourceLocation rl, String key, String descKey, String icon, FluidType from, BlockState to, float manaCost, boolean tick, int duration)
     {
         String uuidCode = " uuid_from_string('temporary_walker' + '%s' + %s) ".formatted(rl.toString(), SPELL_SLOT);
-        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(modId, "textures/spell/" + icon + ".png")), DefaultSpellIcon.make(TEMPORARY_ICON_RL))), key, manaCost)
+        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(TEMPORARY_ICON_RL), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(modId, "textures/spell/" + icon + ".png")))), key, manaCost)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(CopyTargetsAction.make(ACTIVE, "player", OWNER))
                 .addAction(CopyTargetsAction.make("apply", "player", HOLDER))
@@ -646,7 +646,7 @@ public class SpellsGen
     public void addToggleWalkerSpell(ResourceLocation rl, String key, String descKey, String icon, FluidType from, BlockState to, float manaCost, boolean tick)
     {
         String toggleKey = "toggle_walker" + rl;
-        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(modId, "textures/spell/" + icon + ".png")), DefaultSpellIcon.make(TOGGLE_ICON_RL))), key, manaCost)
+        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(TOGGLE_ICON_RL), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(modId, "textures/spell/" + icon + ".png")))), key, manaCost)
                 .addAction(CopyTargetsAction.make(ACTIVE, "player", OWNER))
                 .addAction(CopyTargetsAction.make(ON_UNEQUIP, "player", OWNER))
                 .addAction(CopyTargetsAction.make("apply", "player", HOLDER))
@@ -953,7 +953,7 @@ public class SpellsGen
         
         ResourceLocation resistanceRL = BuiltInRegistries.MOB_EFFECT.getKey(MobEffects.DAMAGE_RESISTANCE.value());
         ResourceLocation waterBreathingRL = BuiltInRegistries.MOB_EFFECT.getKey(MobEffects.WATER_BREATHING.value());
-        addSpell(Spells.PERMANENT_AQUA_RESISTANCE, new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(resistanceRL.getNamespace(), "textures/mob_effect/" + resistanceRL.getPath() + ".png")), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(waterBreathingRL.getNamespace(), "textures/mob_effect/" + waterBreathingRL.getPath() + ".png")))), Spells.KEY_PERMANENT_AQUA_RESISTANCE, 0F)
+        addSpell(Spells.PERMANENT_AQUA_RESISTANCE, new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(waterBreathingRL.getNamespace(), "textures/mob_effect/" + waterBreathingRL.getPath() + ".png")), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(resistanceRL.getNamespace(), "textures/mob_effect/" + resistanceRL.getPath() + ".png")))), Spells.KEY_PERMANENT_AQUA_RESISTANCE, 0F)
                 .addAction(ConditionalDeactivationAction.make(LIVING_INCOMING_DAMAGE_VICTIM, BOOLEAN.compile(" damage_type == '" + DamageTypes.MOB_ATTACK.location() + "' ")))
                 .addAction(GetEntityEyePositionAction.make(LIVING_INCOMING_DAMAGE_VICTIM, OWNER, "eye_pos"))
                 .addAction(GetFluidAction.make(LIVING_INCOMING_DAMAGE_VICTIM, "eye_pos", "fluid_type", "", "", ""))
@@ -1446,10 +1446,10 @@ public class SpellsGen
         );
         
         addSpell(Spells.EVOKER_FANGS, new Spell(LayeredSpellIcon.make(ImmutableList.of(
-                        AdvancedSpellIcon.make(ResourceLocation.parse("textures/entity/illager/evoker.png"), 8, 8, 8, 10, 64, 64, 0, -2),
-                        AdvancedSpellIcon.make(ResourceLocation.parse("textures/entity/illager/evoker.png"), 22, 26, 8, 4, 64, 64, 0, 5),
+                        AdvancedSpellIcon.make(ResourceLocation.parse("textures/entity/illager/evoker.png"), 26, 2, 2, 4, 64, 64, 0, 2),
                         AdvancedSpellIcon.make(ResourceLocation.parse("textures/entity/illager/evoker.png"), 6, 44, 8, 4, 64, 64, 0, 5),
-                        AdvancedSpellIcon.make(ResourceLocation.parse("textures/entity/illager/evoker.png"), 26, 2, 2, 4, 64, 64, 0, 2)
+                        AdvancedSpellIcon.make(ResourceLocation.parse("textures/entity/illager/evoker.png"), 22, 26, 8, 4, 64, 64, 0, 5),
+                        AdvancedSpellIcon.make(ResourceLocation.parse("textures/entity/illager/evoker.png"), 8, 8, 8, 10, 64, 64, 0, -2)
                 )), Spells.KEY_EVOKER_FANGS, 6F)
                         .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_MANA_COST), Map.of(), Map.of(), Map.of()))
                         .addAction(LookAtTargetAction.make(ACTIVE, OWNER, DOUBLE.reference("range"), 0.5F, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, "", "", ""))
@@ -1577,7 +1577,7 @@ public class SpellsGen
         MutableComponent flightComponent = Component.translatable(NeoForgeMod.CREATIVE_FLIGHT.value().getDescriptionId());
         ResourceLocation flightAttributeRL = BuiltInRegistries.ATTRIBUTE.getKey(NeoForgeMod.CREATIVE_FLIGHT.value());
         String flightModifierIDCode = " '" + SpellsAndShields.MOD_ID + ":" + flightAttributeRL.getPath() + "_' + " + SPELL_SLOT;
-        Spell flightSpell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(modId, "textures/spell/toggle_flight.png")), DefaultSpellIcon.make(TOGGLE_ICON_RL))), Component.translatable(Spells.KEY_TOGGLE_FLIGHT), 8F)
+        Spell flightSpell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(TOGGLE_ICON_RL), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(modId, "textures/spell/toggle_flight.png")))), Component.translatable(Spells.KEY_TOGGLE_FLIGHT), 8F)
                 .addAction(HasCooldownAction.make(ACTIVE, OWNER, INT.reference(SPELL_SLOT)))
 
                 .addAction(CopyTargetsAction.make(ACTIVE, "player", OWNER))

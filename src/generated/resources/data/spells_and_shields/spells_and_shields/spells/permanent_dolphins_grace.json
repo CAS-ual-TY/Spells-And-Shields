@@ -12,11 +12,11 @@
     "icons_list": [
       {
         "type": "spells_and_shields:default",
-        "texture": "minecraft:textures/mob_effect/dolphins_grace.png"
+        "texture": "spells_and_shields:textures/spell/permanent.png"
       },
       {
         "type": "spells_and_shields:default",
-        "texture": "spells_and_shields:textures/spell/permanent.png"
+        "texture": "minecraft:textures/mob_effect/dolphins_grace.png"
       }
     ]
   },

@@ -7,11 +7,11 @@
     "icons_list": [
       {
         "type": "spells_and_shields:default",
-        "texture": "spells_and_shields:textures/spell/frost_walker.png"
+        "texture": "spells_and_shields:textures/spell/temporary.png"
       },
       {
         "type": "spells_and_shields:default",
-        "texture": "spells_and_shields:textures/spell/temporary.png"
+        "texture": "spells_and_shields:textures/spell/frost_walker.png"
       }
     ]
   },

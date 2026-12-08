@@ -8,6 +8,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class SpellIconRegistry
@@ -45,9 +46,11 @@ public class SpellIconRegistry
     };
     
     public static final SpellIconRenderer<LayeredSpellIcon> LAYERED_RENDERER = (icon, guiGraphics, width, height, x, y, partialTicks) -> {
-        for(SpellIcon i : icon.getList())
+        // first entry is the top layer: draw back to front
+        List<SpellIcon> list = icon.getList();
+        for(int i = list.size() - 1; i >= 0; i--)
         {
-            render(i, guiGraphics, width, height, x, y, partialTicks);
+            render(list.get(i), guiGraphics, width, height, x, y, partialTicks);
         }
     };
     

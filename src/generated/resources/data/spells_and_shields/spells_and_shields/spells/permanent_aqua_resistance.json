@@ -7,11 +7,11 @@
     "icons_list": [
       {
         "type": "spells_and_shields:default",
-        "texture": "minecraft:textures/mob_effect/resistance.png"
+        "texture": "minecraft:textures/mob_effect/water_breathing.png"
       },
       {
         "type": "spells_and_shields:default",
-        "texture": "minecraft:textures/mob_effect/water_breathing.png"
+        "texture": "minecraft:textures/mob_effect/resistance.png"
       }
     ]
   },
