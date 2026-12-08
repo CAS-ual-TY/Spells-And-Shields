@@ -1,8 +1,6 @@
 package de.cas_ual_ty.spells;
 
 import com.google.common.collect.ImmutableList;
-import de.cas_ual_ty.spells.registers.CtxVarTypes;
-import de.cas_ual_ty.spells.spell.compiler.Compiler;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.util.List;
@@ -84,12 +82,5 @@ public class SpellsConfig
         configBuilder.pop();
         
         GENERAL_SPEC = configBuilder.build();
-    }
-    
-    public static void registerGlobals()
-    {
-        Compiler.registerSupplier("item_costs", CtxVarTypes.BOOLEAN, GLOBAL_ITEM_COSTS);
-        Compiler.registerSupplier("terrain_damage", CtxVarTypes.BOOLEAN, GLOBAL_TERRAIN_DAMAGE);
-        Compiler.registerSupplier("pvp", CtxVarTypes.BOOLEAN, GLOBAL_PVP);
     }
 }

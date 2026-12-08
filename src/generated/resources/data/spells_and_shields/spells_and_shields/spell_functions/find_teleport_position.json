@@ -70,7 +70,7 @@
     {
       "type": "spells_and_shields:put_double",
       "activation": "_active",
-      "d/double/source": "<< min(max_block_height, max(min_block_height, get_y(_start_pos) + random_double() * 2 * _range - _range)) - get_y(_start_pos) >>",
+      "d/double/source": "<< min(g_max_block_height, max(g_min_block_height, get_y(_start_pos) + random_double() * 2 * _range - _range)) - get_y(_start_pos) >>",
       "var/result": "_y"
     },
     {

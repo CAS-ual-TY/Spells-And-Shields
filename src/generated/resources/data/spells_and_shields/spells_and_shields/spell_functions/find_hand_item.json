@@ -39,7 +39,7 @@
       "activation": "_active",
       "d/boolean/activate_if_true": true,
       "d/boolean/deactivate_if_false": false,
-      "d/boolean/input": "<< nbt_contains(_accepted_items, _item_id) && (!item_costs() || !nbt_contains(_required_amounts, _item_id)) >>"
+      "d/boolean/input": "<< nbt_contains(_accepted_items, _item_id) && (!c_item_costs || !nbt_contains(_required_amounts, _item_id)) >>"
     },
     {
       "type": "spells_and_shields:boolean_activation",
@@ -47,7 +47,7 @@
       "activation": "_active",
       "d/boolean/activate_if_true": true,
       "d/boolean/deactivate_if_false": false,
-      "d/boolean/input": "<< nbt_contains(_accepted_items, _item_id) && item_costs() && _item_amount >= get_nbt_int(_required_amounts, _item_id) >>"
+      "d/boolean/input": "<< nbt_contains(_accepted_items, _item_id) && c_item_costs && _item_amount >= get_nbt_int(_required_amounts, _item_id) >>"
     },
     {
       "type": "spells_and_shields:activate",
@@ -85,7 +85,7 @@
       "activation": "_hand_offhand",
       "d/boolean/activate_if_true": true,
       "d/boolean/deactivate_if_false": false,
-      "d/boolean/input": "<< nbt_contains(_accepted_items, _item_id) && (!item_costs() || !nbt_contains(_required_amounts, _item_id)) >>"
+      "d/boolean/input": "<< nbt_contains(_accepted_items, _item_id) && (!c_item_costs || !nbt_contains(_required_amounts, _item_id)) >>"
     },
     {
       "type": "spells_and_shields:boolean_activation",
@@ -93,7 +93,7 @@
       "activation": "_hand_offhand",
       "d/boolean/activate_if_true": true,
       "d/boolean/deactivate_if_false": false,
-      "d/boolean/input": "<< nbt_contains(_accepted_items, _item_id) && item_costs() && _item_amount >= get_nbt_int(_required_amounts, _item_id) >>"
+      "d/boolean/input": "<< nbt_contains(_accepted_items, _item_id) && c_item_costs && _item_amount >= get_nbt_int(_required_amounts, _item_id) >>"
     }
   ]
 }

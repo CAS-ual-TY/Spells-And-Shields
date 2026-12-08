@@ -6,8 +6,14 @@ public enum BuiltinVariables
     DELAY_TIME("delay_time"),
     DELAY_UUID("delay_uuid"),
     SPELL_SLOT("spell_slot"),
-    MIN_BLOCK_HEIGHT("min_block_height"),
-    MAX_BLOCK_HEIGHT("max_block_height"),
+    MIN_BLOCK_HEIGHT("g_min_block_height"),
+    MAX_BLOCK_HEIGHT("g_max_block_height"),
+    GAME_TIME("g_game_time"),
+    DAY_TIME("g_day_time"),
+    DIMENSION("g_dimension"),
+    PVP("c_pvp"),
+    ITEM_COSTS("c_item_costs"),
+    TERRAIN_DAMAGE("c_terrain_damage"),
     EVENT_IS_CANCELED("event_is_canceled");
     
     public final String name;

@@ -454,7 +454,7 @@ public class SpellFunctionsGen
      */
     protected DynamicCtxVar<Integer> effectiveItemAmount()
     {
-        return INT.compile(" item_costs() ? " + ITEM_AMOUNT + " : 0 ");
+        return INT.compile(" c_item_costs ? " + ITEM_AMOUNT + " : 0 ");
     }
 
 
@@ -738,8 +738,8 @@ public class SpellFunctionsGen
         // Split in two: DSL operators evaluate all operands (no short-circuit), and get_nbt_int on a missing key yields
         // no value, which would make a single combined formula empty (= never found). The second formula is only
         // evaluated to a value when the key exists, else it yields nothing and leaves _found untouched.
-        String acceptedNoAmount = " nbt_contains(_accepted_items, _item_id) && (!item_costs() || !nbt_contains(_required_amounts, _item_id)) ";
-        String acceptedWithAmount = " nbt_contains(_accepted_items, _item_id) && item_costs() && _item_amount >= get_nbt_int(_required_amounts, _item_id) ";
+        String acceptedNoAmount = " nbt_contains(_accepted_items, _item_id) && (!c_item_costs || !nbt_contains(_required_amounts, _item_id)) ";
+        String acceptedWithAmount = " nbt_contains(_accepted_items, _item_id) && c_item_costs && _item_amount >= get_nbt_int(_required_amounts, _item_id) ";
         String offhand = "_hand_offhand";
 
         List<SpellAction> actions = new LinkedList<>();
@@ -872,7 +872,7 @@ public class SpellFunctionsGen
     protected List<SpellAction> filterPvpTargets()
     {
         List<SpellAction> actions = new LinkedList<>();
-        actions.add(BooleanActivationAction.make(ACTIVE_INTERNAL, "_no_pvp", BOOLEAN.compile(" !pvp() "), TRUE, FALSE));
+        actions.add(BooleanActivationAction.make(ACTIVE_INTERNAL, "_no_pvp", BOOLEAN.compile(" !c_pvp "), TRUE, FALSE));
         actions.add(FilterPlayerTargetsAction.make("_no_pvp", "", "_targets", TRUE));
         return actions;
     }
@@ -887,7 +887,7 @@ public class SpellFunctionsGen
     {
         List<SpellAction> actions = new LinkedList<>();
         actions.add(GetIsCreativeAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, "_is_creative"));
-        actions.add(BooleanActivationAction.make(ACTIVE_INTERNAL, "_consume", BOOLEAN.compile(" item_costs() && !_is_creative "), TRUE, FALSE));
+        actions.add(BooleanActivationAction.make(ACTIVE_INTERNAL, "_consume", BOOLEAN.compile(" c_item_costs && !_is_creative "), TRUE, FALSE));
         actions.add(GetItemAttributesAction.make("_consume", "_item", "", "_amount", "_damage", ""));
         actions.add(OverrideItemAction.make("_consume", "_item", INT.reference("_amount"), INT.reference("_damage"), TAG.immediate(new CompoundTag()), STRING.reference("_remainder")));
         return actions;

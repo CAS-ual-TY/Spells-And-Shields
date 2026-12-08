@@ -85,7 +85,7 @@
     {
       "type": "spells_and_shields:put_boolean",
       "activation": "shoot",
-      "d/boolean/source": "<< item_costs() && !is_creative >>",
+      "d/boolean/source": "<< c_item_costs && !is_creative >>",
       "var/result": "refill_allowed"
     },
     {

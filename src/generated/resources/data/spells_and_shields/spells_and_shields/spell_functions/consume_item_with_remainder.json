@@ -25,7 +25,7 @@
       "activation": "_active",
       "d/boolean/activate_if_true": true,
       "d/boolean/deactivate_if_false": false,
-      "d/boolean/input": "<< item_costs() && !_is_creative >>"
+      "d/boolean/input": "<< c_item_costs && !_is_creative >>"
     },
     {
       "type": "spells_and_shields:get_item_attributes",

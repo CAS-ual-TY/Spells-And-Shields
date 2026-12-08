@@ -13,7 +13,7 @@
       "activation": "_active",
       "d/boolean/activate_if_true": true,
       "d/boolean/deactivate_if_false": false,
-      "d/boolean/input": "<< !pvp() >>"
+      "d/boolean/input": "<< !c_pvp >>"
     },
     {
       "type": "spells_and_shields:filter_player_targets",

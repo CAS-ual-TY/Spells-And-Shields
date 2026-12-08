@@ -59,7 +59,6 @@ public class SpellsAndShields
         SpellsEvents.registerEvents();
 
         Compiler.registerSuppliers();
-        SpellsConfig.registerGlobals();
         UnaryOperation.registerToCompiler();
         BinaryOperation.registerToCompiler();
         TernaryOperation.registerToCompiler();

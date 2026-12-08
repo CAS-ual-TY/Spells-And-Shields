@@ -417,7 +417,7 @@
       "activation": "consume",
       "d/boolean/activate_if_true": false,
       "d/boolean/deactivate_if_false": true,
-      "d/boolean/input": "<< item_costs() >>"
+      "d/boolean/input": "<< c_item_costs >>"
     },
     {
       "type": "spells_and_shields:consume_item",
