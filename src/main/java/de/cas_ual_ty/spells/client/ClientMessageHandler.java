@@ -16,6 +16,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
+import java.util.LinkedList;
+
 public class ClientMessageHandler
 {
     public static void handleManaSync(ManaSyncMessage msg)
@@ -55,12 +57,9 @@ public class ClientMessageHandler
                 {
                     if(msg.spells()[i] != null)
                     {
-                        // the client's SpellTree registry only ever holds empty placeholders (real tree
-                        // content is synced separately, only while the progression screen is open), so we
-                        // can't resolve a node's overridden mana cost/parameters here - same as before this
-                        // was ever tracked, this always falls back to the base spell's own values. The node
-                        // id is still attached purely so slot tooltips can show it.
-                        SpellInstance.Direct direct = SpellInstance.direct(spellRegistry.getHolderOrThrow(ResourceKey.create(Spells.REGISTRY_KEY, msg.spells()[i])));
+                        // the client's SpellTree registry only ever holds empty placeholders, so the node's
+                        // overridden mana cost/parameters are sent along with the slot instead (for tooltips)
+                        SpellInstance.Direct direct = SpellInstance.direct(spellRegistry.getHolderOrThrow(ResourceKey.create(Spells.REGISTRY_KEY, msg.spells()[i])), msg.manaCosts()[i], new LinkedList<>(msg.parameters().get(i)));
                         SpellInstance spellInst = msg.nodeIds()[i] != null ? SpellInstance.treeNode(msg.nodeIds()[i], direct) : direct;
 
                         spellHolder.setSpell(i, spellInst);

@@ -1,0 +1,19 @@
+{
+  "providers": [
+    { "type": "bitmap", "file": "spells_and_shields:gui/sprites/hud/mana/full.png", "ascent": 8, "height": 9, "chars": ["\uE000"] },
+    { "type": "bitmap", "file": "spells_and_shields:gui/sprites/hud/mana/half.png", "ascent": 8, "height": 9, "chars": ["\uE001"] },
+    { "type": "bitmap", "file": "minecraft:gui/sprites/hud/heart/full.png", "ascent": 8, "height": 9, "chars": ["\uE002"] },
+    { "type": "bitmap", "file": "minecraft:gui/sprites/hud/heart/half.png", "ascent": 8, "height": 9, "chars": ["\uE003"] },
+    { "type": "bitmap", "file": "minecraft:item/clock_00.png", "ascent": 7, "height": 8, "chars": ["\uE004"] },
+    { "type": "bitmap", "file": "minecraft:item/iron_sword.png", "ascent": 7, "height": 8, "chars": ["\uE005"] },
+    { "type": "bitmap", "file": "minecraft:item/spyglass.png", "ascent": 7, "height": 8, "chars": ["\uE006"] },
+    { "type": "bitmap", "file": "minecraft:item/experience_bottle.png", "ascent": 7, "height": 8, "chars": ["\uE007"] },
+    { "type": "bitmap", "file": "minecraft:item/bundle.png", "ascent": 7, "height": 8, "chars": ["\uE008"] },
+    { "type": "bitmap", "file": "minecraft:gui/sprites/hud/armor_full.png", "ascent": 8, "height": 9, "chars": ["\uE009"] },
+    { "type": "bitmap", "file": "minecraft:gui/sprites/hud/armor_half.png", "ascent": 8, "height": 9, "chars": ["\uE00A"] },
+    { "type": "bitmap", "file": "minecraft:gui/sprites/hud/food_full.png", "ascent": 8, "height": 9, "chars": ["\uE00B"] },
+    { "type": "bitmap", "file": "minecraft:gui/sprites/hud/food_half.png", "ascent": 8, "height": 9, "chars": ["\uE00C"] },
+    { "type": "bitmap", "file": "minecraft:gui/sprites/hud/air.png", "ascent": 8, "height": 9, "chars": ["\uE00D"] },
+    { "type": "bitmap", "file": "minecraft:gui/sprites/hud/air_bursting.png", "ascent": 8, "height": 9, "chars": ["\uE00E"] }
+  ]
+}

@@ -12,6 +12,11 @@
     },
     {
       "type": "spells_and_shields:int",
+      "value": 100,
+      "var/name": "_mana_interval"
+    },
+    {
+      "type": "spells_and_shields:int",
       "value": -1,
       "var/name": "_duration"
     },
@@ -37,7 +42,7 @@
     {
       "type": "spells_and_shields:try_burn_mana",
       "activation": "_active",
-      "d/double/amount": "<< _burn_mana ? (mana_cost * _interval) / 100 : 0.0 >>",
+      "d/double/amount": "<< _burn_mana ? (mana_cost * _interval) / _mana_interval : 0.0 >>",
       "t/target": "_owner"
     },
     {

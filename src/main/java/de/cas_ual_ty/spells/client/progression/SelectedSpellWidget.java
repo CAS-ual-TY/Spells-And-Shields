@@ -74,7 +74,7 @@ public class SelectedSpellWidget
                 guiGraphics.pose().pushPose();
                 guiGraphics.pose().translate(0, 0, 400D);
                 
-                SpellsClientUtil.renderSpellTooltip(guiGraphics, font, spellInstance, null, clickedWidget.fullSpellNodeId, mouseX, mouseY);
+                SpellsClientUtil.renderSpellTooltip(guiGraphics, font, spellInstance, -1, clickedWidget.fullSpellNodeId, mouseX, mouseY);
                 
                 guiGraphics.pose().popPose();
             }

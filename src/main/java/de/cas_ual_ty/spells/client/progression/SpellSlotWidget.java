@@ -3,11 +3,9 @@ package de.cas_ual_ty.spells.client.progression;
 import com.mojang.blaze3d.systems.RenderSystem;
 import de.cas_ual_ty.spells.capability.SpellHolder;
 import de.cas_ual_ty.spells.client.SpellsClientUtil;
-import de.cas_ual_ty.spells.client.SpellsKeyBindings;
 import de.cas_ual_ty.spells.client.hud.SpellIconRegistry;
 import de.cas_ual_ty.spells.spell.SpellInstance;
 import de.cas_ual_ty.spells.spell.icon.SpellIcon;
-import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.AdvancementType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -120,8 +118,7 @@ public class SpellSlotWidget extends Button
                     guiGraphics.pose().pushPose();
                     guiGraphics.pose().translate(0, 0, 10D);
                     
-                    Component keyBindTooltip = SpellsKeyBindings.getBaseTooltip().append(": ").append(SpellsKeyBindings.getTooltip(slot).withStyle(ChatFormatting.YELLOW));
-                    SpellsClientUtil.renderSpellTooltip(guiGraphics, Minecraft.getInstance().font, spell, keyBindTooltip, spell.getNodeId(), mouseX, mouseY);
+                    SpellsClientUtil.renderSpellTooltip(guiGraphics, Minecraft.getInstance().font, spell, slot, spell.getNodeId(), mouseX, mouseY);
                     
                     guiGraphics.pose().popPose();
                 }

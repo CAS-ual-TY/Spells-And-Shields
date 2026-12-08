@@ -6,8 +6,13 @@ import de.cas_ual_ty.spells.requirement.RequirementType;
 import de.cas_ual_ty.spells.spell.Spell;
 import de.cas_ual_ty.spells.spell.SpellInstance;
 import de.cas_ual_ty.spells.spell.icon.SpellIcon;
+import de.cas_ual_ty.spells.spell.variable.CtxVar;
+import de.cas_ual_ty.spells.registers.SpellsCodecs;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -67,6 +72,27 @@ public class SpellTreeSerializer
         buf.writeResourceLocation(spellNode.getNodeId());
         buf.writeByte(spellNode.getFrame());
         buf.writeFloat(spellNode.getSpellInstance().getManaCost());
+        encodeParameters(spellNode.getSpellInstance().getParameters(), buf);
+    }
+    
+    /**
+     * Node parameter overrides, synced so tooltip placeholders show the node's values.
+     */
+    public static void encodeParameters(List<CtxVar<?>> parameters, FriendlyByteBuf buf)
+    {
+        CompoundTag tag = new CompoundTag();
+        tag.put("p", SpellsCodecs.CTX_VAR.listOf().encodeStart(NbtOps.INSTANCE, parameters).getOrThrow());
+        buf.writeNbt(tag);
+    }
+    
+    public static List<CtxVar<?>> decodeParameters(FriendlyByteBuf buf)
+    {
+        CompoundTag tag = buf.readNbt();
+        if(tag == null || !tag.contains("p"))
+        {
+            return new LinkedList<>();
+        }
+        return new LinkedList<>(SpellsCodecs.CTX_VAR.listOf().parse(NbtOps.INSTANCE, tag.get("p")).getOrThrow());
     }
     
     public static SpellTree decodeTree(Registry<Spell> registry, RegistryFriendlyByteBuf buf)
@@ -122,7 +148,8 @@ public class SpellTreeSerializer
         ResourceLocation id = buf.readResourceLocation();
         int frame = buf.readByte();
         float manaCost = buf.readFloat();
+        List<CtxVar<?>> parameters = decodeParameters(buf);
         
-        return new SpellNode(id, SpellInstance.direct(spell, manaCost), levelCost, hiddenRequirements, learnRequirements, frame);
+        return new SpellNode(id, SpellInstance.direct(spell, manaCost, parameters), levelCost, hiddenRequirements, learnRequirements, frame);
     }
 }

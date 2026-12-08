@@ -113,8 +113,10 @@ public class SpellsCodecs
                 Codec.lazyInitialized(() -> SPELL_ICON).fieldOf("s2/icon").forGetter(Spell::getIcon),
                 ComponentSerialization.CODEC.fieldOf("s1/title").forGetter(Spell::getTitle),
                 ComponentSerialization.CODEC.listOf().fieldOf("s4/tooltip").forGetter(s -> s.getTooltip().isEmpty() ? ImmutableList.of(Component.empty()) : s.getTooltip()),
-                Codec.FLOAT.fieldOf("s3/mana_cost").xmap(f -> Math.max(0, f), f -> Math.max(0, f)).forGetter(Spell::getManaCost)
-        ).apply(instance, Spell::new)));
+                Codec.FLOAT.fieldOf("s3/mana_cost").xmap(f -> Math.max(0, f), f -> Math.max(0, f)).forGetter(Spell::getManaCost),
+                // parameters are synced so tooltip placeholders ({damage}, {bar:mana:mana_cost}, ...) can show their values
+                CTX_VAR.listOf().fieldOf("s6/spell_parameters").forGetter(Spell::getParameters)
+        ).apply(instance, (icon, title, tooltip, manaCost, parameters) -> new Spell(new LinkedList<>(), icon, title, tooltip, manaCost, parameters, new HashMap<>()))));
 
         SPELL_FUNCTION_CONTENTS = Codec.lazyInitialized(() -> RecordCodecBuilder.create(instance -> instance.group(
                 CTX_VAR.listOf().fieldOf("f1/parameters").forGetter(SpellFunction::getParameters),

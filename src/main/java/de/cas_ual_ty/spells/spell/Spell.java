@@ -135,16 +135,11 @@ public class Spell
         return events.get(eventId);
     }
     
-    public List<Component> makeTooltipList(@Nullable Component keyBindTooltip)
+    public List<Component> makeTooltipList()
     {
         List<Component> tooltip = new LinkedList<>();
         
         tooltip.add(MutableComponent.create(getTitle().getContents()).withStyle(ChatFormatting.YELLOW));
-        
-        if(keyBindTooltip != null)
-        {
-            tooltip.add(keyBindTooltip);
-        }
         
         tooltip.addAll(getTooltip());
         

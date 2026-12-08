@@ -9,6 +9,10 @@
   "s3/mana_cost": 0.0,
   "s4/tooltip": [
     {
+      "color": "gray",
+      "translate": "spells_and_shields.tooltip.passive"
+    },
+    {
       "translate": "spell.spells_and_shields.magma_armor.desc"
     }
   ],

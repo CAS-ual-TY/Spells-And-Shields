@@ -9,6 +9,16 @@
   "s3/mana_cost": 0.0,
   "s4/tooltip": [
     {
+      "extra": [
+        ": ",
+        {
+          "color": "yellow",
+          "text": "{keybind}"
+        }
+      ],
+      "translate": "controls.keybinds.title"
+    },
+    {
       "translate": "spell.spells_and_shields.drain_flame.desc"
     }
   ],

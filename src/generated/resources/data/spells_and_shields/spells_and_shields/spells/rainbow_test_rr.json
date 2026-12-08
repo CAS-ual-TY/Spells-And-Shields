@@ -5,11 +5,53 @@
     "texture": "spells_and_shields:textures/spell/rainbow.png"
   },
   "s3/mana_cost": 0.0,
-  "s4/tooltip": [],
+  "s4/tooltip": [
+    {
+      "extra": [
+        ": ",
+        {
+          "color": "yellow",
+          "text": "{keybind}"
+        }
+      ],
+      "translate": "controls.keybinds.title"
+    },
+    "{icon:sword} {tt_damage} damage  {icon:clock} {tt_cooldown}s  {icon:spyglass} 32 blocks",
+    {
+      "color": "red",
+      "text": "Element: {tt_name}"
+    },
+    "Air 9: {bar:air:tt_air}{bar_half:air_bursting:tt_air}",
+    {
+      "color": "dark_gray",
+      "text": "Typos stay: {tt_typo} {icon:nope} {bar:nope:tt_air}"
+    }
+  ],
   "s5/spell_events": {
     "active": "active"
   },
-  "s6/spell_parameters": [],
+  "s6/spell_parameters": [
+    {
+      "type": "spells_and_shields:double",
+      "value": 6.0,
+      "var/name": "tt_damage"
+    },
+    {
+      "type": "spells_and_shields:double",
+      "value": 1.333,
+      "var/name": "tt_cooldown"
+    },
+    {
+      "type": "spells_and_shields:string",
+      "value": "Fire",
+      "var/name": "tt_name"
+    },
+    {
+      "type": "spells_and_shields:int",
+      "value": 9,
+      "var/name": "tt_air"
+    }
+  ],
   "s7/spell_actions": [
     {
       "type": "spells_and_shields:put_int",

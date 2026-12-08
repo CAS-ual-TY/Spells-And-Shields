@@ -297,9 +297,129 @@ public class SpellsGen
         addSpell(ResourceLocation.fromNamespaceAndPath(modId, key), spell);
     }
     
+    public static final String KEY_TOOLTIP_MANA_PER = SpellsAndShields.MOD_ID + ".tooltip.mana_per";
+    public static final String KEY_TOOLTIP_DURATION = SpellsAndShields.MOD_ID + ".tooltip.duration";
+    public static final String KEY_TOOLTIP_COOLDOWN = SpellsAndShields.MOD_ID + ".tooltip.cooldown";
+    public static final String KEY_TOOLTIP_PERMANENT = SpellsAndShields.MOD_ID + ".tooltip.permanent";
+    public static final String KEY_TOOLTIP_PASSIVE = SpellsAndShields.MOD_ID + ".tooltip.passive";
+
+    // parameters the standard tooltip header reads (all in ticks)
+    public static final String PARAM_DURATION = "duration";
+    public static final String PARAM_COOLDOWN = "cooldown";
+    public static final String PARAM_MANA_INTERVAL = "mana_interval";
+    public static final int DEFAULT_MANA_INTERVAL = 100;
+
+    /**
+     * Decides the standard first tooltip lines of built-in spells (see {@link #makeTooltipHeader}). Datagen only -
+     * spells themselves know nothing about kinds, it is all plain tooltip text with placeholders.
+     */
+    public enum SpellKind
+    {
+        /** cast: key bind, mana per cast, cooldown (if a "cooldown" parameter exists) */
+        ACTIVE,
+        /** cast, lasts a while: like ACTIVE plus the "duration" parameter */
+        TEMPORARY,
+        /** cast to turn on/off: key bind, mana per "mana_interval", cooldown (if a "cooldown" parameter exists) */
+        TOGGLE,
+        /** works while equipped: "Active while equipped" label */
+        PERMANENT,
+        /** reacts to events: "Passive" label, mana per trigger if it has a mana cost */
+        PASSIVE,
+        /** no header at all */
+        NONE
+    }
+
+    /**
+     * Kind from the spell's events: castable = {@link SpellKind#ACTIVE}, works on equip = {@link SpellKind#PERMANENT},
+     * no events at all = {@link SpellKind#NONE}, anything else = {@link SpellKind#PASSIVE}.
+     */
     public void addSpell(ResourceLocation key, Spell spell)
     {
+        SpellKind kind;
+        if(spell.getEvents().containsKey(ACTIVE.toString()))
+        {
+            kind = SpellKind.ACTIVE;
+        }
+        else if(spell.getEvents().containsKey(ON_EQUIP.toString()))
+        {
+            kind = SpellKind.PERMANENT;
+        }
+        else if(spell.getEvents().isEmpty())
+        {
+            kind = SpellKind.NONE;
+        }
+        else
+        {
+            kind = SpellKind.PASSIVE;
+        }
+        addSpell(key, spell, kind);
+    }
+
+    public void addSpell(String key, Spell spell, SpellKind kind)
+    {
+        addSpell(ResourceLocation.fromNamespaceAndPath(modId, key), spell, kind);
+    }
+
+    public void addSpell(ResourceLocation key, Spell spell, SpellKind kind)
+    {
+        spell.getTooltip().addAll(0, makeTooltipHeader(spell, kind));
         context.register(ResourceKey.create(Spells.REGISTRY_KEY, key), spell);
+    }
+
+    /**
+     * The standard first tooltip lines, before the description.
+     */
+    public List<Component> makeTooltipHeader(Spell spell, SpellKind kind)
+    {
+        List<Component> lines = new LinkedList<>();
+        String manaIcons = "{bar:mana:" + MANA_COST.name + "}{bar_half:mana_half:" + MANA_COST.name + "}";
+        boolean hasMana = spell.getManaCost() > 0;
+
+        switch(kind)
+        {
+            case ACTIVE, TEMPORARY, TOGGLE ->
+            {
+                // "Key Binds: <key>" - hidden automatically while the spell is not in a spell slot
+                lines.add(Component.translatable("controls.keybinds.title").append(": ").append(Component.literal("{keybind}").withStyle(ChatFormatting.YELLOW)));
+
+                if(hasMana)
+                {
+                    lines.add(kind == SpellKind.TOGGLE
+                            ? Component.translatable(KEY_TOOLTIP_MANA_PER, Component.literal(manaIcons), Component.literal("{icon:clock} {sec:" + PARAM_MANA_INTERVAL + "}s"))
+                            : Component.literal(manaIcons));
+                }
+
+                if(kind == SpellKind.TEMPORARY && hasParameter(spell, PARAM_DURATION))
+                {
+                    lines.add(Component.translatable(KEY_TOOLTIP_DURATION, Component.literal("{icon:clock} {sec:" + PARAM_DURATION + "}s")).withStyle(ChatFormatting.GRAY));
+                }
+
+                if(hasParameter(spell, PARAM_COOLDOWN))
+                {
+                    lines.add(Component.translatable(KEY_TOOLTIP_COOLDOWN, Component.literal("{icon:clock} {sec:" + PARAM_COOLDOWN + "}s")).withStyle(ChatFormatting.GRAY));
+                }
+            }
+            case NONE ->
+            {
+            }
+            case PERMANENT -> lines.add(Component.translatable(KEY_TOOLTIP_PERMANENT).withStyle(ChatFormatting.GRAY));
+            case PASSIVE ->
+            {
+                lines.add(Component.translatable(KEY_TOOLTIP_PASSIVE).withStyle(ChatFormatting.GRAY));
+
+                if(hasMana)
+                {
+                    lines.add(Component.literal(manaIcons));
+                }
+            }
+        }
+
+        return lines;
+    }
+
+    private static boolean hasParameter(Spell spell, String name)
+    {
+        return spell.getParameters().stream().anyMatch(p -> p.getName().equals(name));
     }
     
     public void addPermanentEffectSpell(ResourceLocation rl, String key, String descKey, Holder<MobEffect> mobEffect, int duration, int amplifier)
@@ -367,7 +487,7 @@ public class SpellsGen
             }
         }
 
-        addSpell(rl, spell);
+        addSpell(rl, spell, SpellKind.PERMANENT);
     }
 
     public void addTemporaryEffectSpell(ResourceLocation rl, String key, String descKey, Holder<MobEffect> mobEffect, float manaCost, int duration, int amplifier)
@@ -431,7 +551,7 @@ public class SpellsGen
             }
         }
 
-        addSpell(rl, spell);
+        addSpell(rl, spell, SpellKind.TEMPORARY);
     }
 
     public void addToggleEffectSpell(ResourceLocation rl, String key, String descKey, Holder<MobEffect> mobEffect, float manaCost, int duration, int amplifier)
@@ -450,12 +570,13 @@ public class SpellsGen
                 .addAction(CallFunctionAction.make(ON_UNEQUIP, getFunction(SpellFunctions.TOGGLE), Map.of(ON_UNEQUIP.toString(), ACTIVE_INTERNAL, "apply", "_apply", "remove", "_remove"), Map.of(), Map.of("player", OWNER_INTERNAL), List.<CtxVar<?>>of(new CtxVar<>(STRING, "_key", "toggle" + mobEffectRL.getPath()), new CtxVar<>(BOOLEAN, "_can_apply", false))))
                 .addAction(PlaySoundAction.make("remove", "player", SoundEvents.SPLASH_POTION_BREAK, ONE_D, ONE_D))
                 .addAction(fxBurst("remove", "player", new String[] {"303030", "7A7A7A"}, 12, 0.1, 1.0, 14, -0.01))
-                .addAction(CallFunctionAction.make("apply", getFunction(SpellFunctions.RENEW), Map.of("apply", ACTIVE_INTERNAL, ACTIVE.toString(), "_cast", "sound", "_started"), Map.of("duration", "_interval"), Map.of("player", OWNER_INTERNAL), List.<CtxVar<?>>of(new CtxVar<>(BOOLEAN, "_burn_mana", true))))
+                .addAction(CallFunctionAction.make("apply", getFunction(SpellFunctions.RENEW), Map.of("apply", ACTIVE_INTERNAL, ACTIVE.toString(), "_cast", "sound", "_started"), Map.of("duration", "_interval", PARAM_MANA_INTERVAL, "_mana_interval"), Map.of("player", OWNER_INTERNAL), List.<CtxVar<?>>of(new CtxVar<>(BOOLEAN, "_burn_mana", true))))
                 .addAction(ApplyMobEffectAction.make("apply", "player", STRING.reference("mob_effect"), INT.compile(" duration + 1 "), INT.reference("amplifier"), BOOLEAN.reference("ambient"), BOOLEAN.reference("visible"), BOOLEAN.reference("show_icon")))
                 .addAction(PlaySoundAction.make("sound", "player", SoundEvents.GENERIC_DRINK, ONE_D, ONE_D))
                 .addAction(fxAura("sound", "player", fxColorOf(mobEffect.value().getColor()), 20, 0.6, 24))
                 .addParameter(STRING, "mob_effect", BuiltInRegistries.MOB_EFFECT.getKey(mobEffect.value()).toString())
                 .addParameter(INT, "duration", duration)
+                .addParameter(INT, PARAM_MANA_INTERVAL, DEFAULT_MANA_INTERVAL)
                 .addParameter(INT, "amplifier", amplifier)
                 .addParameter(BOOLEAN, "ambient", false)
                 .addParameter(BOOLEAN, "visible", false)
@@ -501,7 +622,7 @@ public class SpellsGen
             }
         }
 
-        addSpell(rl, spell);
+        addSpell(rl, spell, SpellKind.TOGGLE);
     }
 
     public void addPermanentAttributeSpell(ResourceLocation rl, String key, String descKey, SpellIcon spellIcon, Holder<Attribute> attribute, AttributeModifier.Operation op, double value)
@@ -543,7 +664,7 @@ public class SpellsGen
             spell.addTooltip(Component.translatable("attribute.modifier.take." + op.id(), ATTRIBUTE_MODIFIER_FORMAT.format(d), component.copy()).withStyle(ChatFormatting.RED));
         }
 
-        addSpell(rl, spell);
+        addSpell(rl, spell, SpellKind.PERMANENT);
     }
 
     public void addToggleAttributeSpell(ResourceLocation rl, String key, String descKey, SpellIcon spellIcon, Holder<Attribute> attribute, float manaCost, double value, AttributeModifier.Operation operation, int duration)
@@ -570,13 +691,15 @@ public class SpellsGen
                 .addTooltip(Component.translatable("potion.whenDrank").withStyle(ChatFormatting.DARK_PURPLE))
                 .addTooltip(Component.translatable("attribute.modifier.plus." + AttributeModifier.Operation.ADD_VALUE.id(), ATTRIBUTE_MODIFIER_FORMAT.format(1D), component.copy()).withStyle(ChatFormatting.BLUE));
 
-        addSpell(rl, spell);
+        addSpell(rl, spell, SpellKind.TOGGLE);
     }
 
     // shared part of toggle attribute spells (toggle_flight included): cast toggles, every activation in "offActivations" only
     // turns off; while on, mana is burned every "duration" ticks and the modifier is removed as soon as the mana runs out
     private void addToggleAttributeCore(Spell spell, String toggleKey, String modifierIDCode, List<?> offActivations)
     {
+        spell.addParameter(INT, PARAM_MANA_INTERVAL, DEFAULT_MANA_INTERVAL);
+
         spell.addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.TOGGLE), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL, "apply", "_apply", "remove", "_remove"), Map.of(), Map.of("player", OWNER_INTERNAL), List.<CtxVar<?>>of(new CtxVar<>(STRING, "_key", toggleKey), new CtxVar<>(BOOLEAN, "_can_apply", true))));
 
         for(Object off : offActivations)
@@ -591,7 +714,7 @@ public class SpellsGen
                 .addAction(PutVarAction.makeString("apply", STRING.compile(modifierIDCode), "attribute_mod"))
                 // stays active only if renew stops the loop (deactivates "apply") because the mana ran out
                 .addAction(ActivateAction.make("apply", "mana_out"))
-                .addAction(CallFunctionAction.make("apply", getFunction(SpellFunctions.RENEW), Map.of("apply", ACTIVE_INTERNAL, ACTIVE.toString(), "_cast", "started", "_started"), Map.of("duration", "_interval"), Map.of("player", OWNER_INTERNAL), List.<CtxVar<?>>of(new CtxVar<>(BOOLEAN, "_burn_mana", true))))
+                .addAction(CallFunctionAction.make("apply", getFunction(SpellFunctions.RENEW), Map.of("apply", ACTIVE_INTERNAL, ACTIVE.toString(), "_cast", "started", "_started"), Map.of("duration", "_interval", PARAM_MANA_INTERVAL, "_mana_interval"), Map.of("player", OWNER_INTERNAL), List.<CtxVar<?>>of(new CtxVar<>(BOOLEAN, "_burn_mana", true))))
                 .addAction(DeactivateAction.make("apply", "mana_out"))
                 .addAction(RemoveAttributeModifierAction.make("mana_out", "player", STRING.reference("attribute"), STRING.reference("attribute_mod")))
 
@@ -619,7 +742,7 @@ public class SpellsGen
                 .addEventHook(ON_UNEQUIP)
                 .addTooltip(Component.translatable(descKey));
 
-        addSpell(rl, spell);
+        addSpell(rl, spell, SpellKind.PERMANENT);
     }
 
     public void addTemporaryWalkerSpell(ResourceLocation rl, String key, String descKey, String icon, FluidType from, BlockState to, float manaCost, boolean tick, int duration)
@@ -640,7 +763,7 @@ public class SpellsGen
         spell.addEventHook(ACTIVE)
                 .addTooltip(Component.translatable(descKey));
 
-        addSpell(rl, spell);
+        addSpell(rl, spell, SpellKind.TEMPORARY);
     }
 
     public void addToggleWalkerSpell(ResourceLocation rl, String key, String descKey, String icon, FluidType from, BlockState to, float manaCost, boolean tick)
@@ -653,7 +776,7 @@ public class SpellsGen
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.TOGGLE), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL, "apply", "_apply", "remove", "_remove"), Map.of(), Map.of("player", OWNER_INTERNAL), List.<CtxVar<?>>of(new CtxVar<>(STRING, "_key", toggleKey), new CtxVar<>(BOOLEAN, "_can_apply", true))))
                 .addAction(CallFunctionAction.make(ON_UNEQUIP, getFunction(SpellFunctions.TOGGLE), Map.of(ON_UNEQUIP.toString(), ACTIVE_INTERNAL, "apply", "_apply", "remove", "_remove"), Map.of(), Map.of("player", OWNER_INTERNAL), List.<CtxVar<?>>of(new CtxVar<>(STRING, "_key", toggleKey), new CtxVar<>(BOOLEAN, "_can_apply", false))))
                 .addAction(PlaySoundAction.make("remove", "player", SoundEvents.SPLASH_POTION_BREAK, ONE_D, ONE_D))
-                .addAction(CallFunctionAction.make("apply", getFunction(SpellFunctions.RENEW), Map.of("apply", ACTIVE_INTERNAL, ACTIVE.toString(), "_cast", "sound", "_started"), Map.of("refresh_rate", "_interval"), Map.of("player", OWNER_INTERNAL), List.<CtxVar<?>>of(new CtxVar<>(BOOLEAN, "_burn_mana", true))));
+                .addAction(CallFunctionAction.make("apply", getFunction(SpellFunctions.RENEW), Map.of("apply", ACTIVE_INTERNAL, ACTIVE.toString(), "_cast", "sound", "_started"), Map.of("refresh_rate", "_interval", PARAM_MANA_INTERVAL, "_mana_interval"), Map.of("player", OWNER_INTERNAL), List.<CtxVar<?>>of(new CtxVar<>(BOOLEAN, "_burn_mana", true))));
 
         addWalkerSpellCore(spell, from, to, tick);
 
@@ -661,7 +784,9 @@ public class SpellsGen
                 .addEventHook(ON_UNEQUIP)
                 .addTooltip(Component.translatable(descKey));
 
-        addSpell(rl, spell);
+        spell.addParameter(INT, PARAM_MANA_INTERVAL, DEFAULT_MANA_INTERVAL);
+
+        addSpell(rl, spell, SpellKind.TOGGLE);
     }
 
     // shared part of all walker spells: on "apply", turn fluid source blocks below the player into the target block.
@@ -1602,7 +1727,7 @@ public class SpellsGen
                 .addTooltip(Component.translatable("potion.whenDrank").withStyle(ChatFormatting.DARK_PURPLE))
                 .addTooltip(Component.translatable("attribute.modifier.plus." + AttributeModifier.Operation.ADD_VALUE.id(), ATTRIBUTE_MODIFIER_FORMAT.format(1D), flightComponent.copy()).withStyle(ChatFormatting.BLUE));
 
-        addSpell(Spells.TOGGLE_FLIGHT, flightSpell);
+        addSpell(Spells.TOGGLE_FLIGHT, flightSpell, SpellKind.TOGGLE);
 
         addPermanentEffectSpell(Spells.PERMANENT_STRENGTH, Spells.KEY_PERMANENT_STRENGTH, Spells.KEY_PERMANENT_STRENGTH_DESC, MobEffects.DAMAGE_BOOST, 50, 0);
         addTemporaryEffectSpell(Spells.TEMPORARY_STRENGTH, Spells.KEY_TEMPORARY_STRENGTH, Spells.KEY_TEMPORARY_STRENGTH_DESC, MobEffects.DAMAGE_BOOST, 13F, 400, 0);
@@ -1776,6 +1901,12 @@ public class SpellsGen
         ResourceLocation testIconRl = ResourceLocation.fromNamespaceAndPath(modId, "textures/spell/rainbow.png");
 
         addSpell("rainbow_test_ar", new Spell(DefaultSpellIcon.make(testIconRl), Component.literal("Rainbow Test AR"), 0F)
+                // tooltip tests: odd values, half icons, translation arguments
+                .addParameter(new CtxVar<>(INT, "tt_cost", 7))
+                .addParameter(new CtxVar<>(DOUBLE, "tt_heal", 4.5D))
+                .addTooltip(Component.literal("{bar:mana:tt_cost}{bar_half:mana_half:tt_cost}"))
+                .addTooltip(Component.literal("Heals {tt_heal}: {bar:heart:tt_heal}{bar_half:heart_half:tt_heal}"))
+                .addTooltip(Component.translatable("Costs %s mana: %s", Component.literal("{tt_cost}"), Component.literal("{bar:mana:tt_cost}{bar_half:mana_half:tt_cost}")).withStyle(ChatFormatting.GRAY))
                 .addAction(PutVarAction.makeInt(ACTIVE, 6, "rows"))
                 .addAction(PutVarAction.makeDouble(ACTIVE, 2D, "speed"))
                 .addAction(PutVarAction.makeDouble(ACTIVE, 0.2D, "v_distance"))
@@ -1812,6 +1943,13 @@ public class SpellsGen
         );
 
         addSpell("rainbow_test_aa", new Spell(DefaultSpellIcon.make(testIconRl), Component.literal("Rainbow Test AA"), 0F)
+                // tooltip tests: line wrapping (27 = 13 full + half, 20 = exactly 10, 21 = 10 + half on a new line)
+                .addParameter(new CtxVar<>(INT, "tt_big", 27))
+                .addParameter(new CtxVar<>(INT, "tt_food", 20))
+                .addParameter(new CtxVar<>(INT, "tt_armor", 21))
+                .addTooltip(Component.literal("27: {bar:mana:tt_big}{bar_half:mana_half:tt_big}"))
+                .addTooltip(Component.literal("20: {bar:food:tt_food}{bar_half:food_half:tt_food}"))
+                .addTooltip(Component.literal("21: {bar:armor:tt_armor}{bar_half:armor_half:tt_armor}"))
                 .addAction(PutVarAction.makeInt(ACTIVE, 6, "rows"))
                 .addAction(PutVarAction.makeDouble(ACTIVE, 2D, "speed"))
                 .addAction(PutVarAction.makeDouble(ACTIVE, 0.2D, "v_distance"))
@@ -1853,6 +1991,15 @@ public class SpellsGen
         );
 
         addSpell("rainbow_test_rr", new Spell(DefaultSpellIcon.make(testIconRl), Component.literal("Rainbow Test RR"), 0F)
+                // tooltip tests: values, inline icons, unknown placeholders
+                .addParameter(new CtxVar<>(DOUBLE, "tt_damage", 6D))
+                .addParameter(new CtxVar<>(DOUBLE, "tt_cooldown", 1.333D))
+                .addParameter(new CtxVar<>(STRING, "tt_name", "Fire"))
+                .addParameter(new CtxVar<>(INT, "tt_air", 9))
+                .addTooltip(Component.literal("{icon:sword} {tt_damage} damage  {icon:clock} {tt_cooldown}s  {icon:spyglass} 32 blocks"))
+                .addTooltip(Component.literal("Element: {tt_name}").withStyle(ChatFormatting.RED))
+                .addTooltip(Component.literal("Air 9: {bar:air:tt_air}{bar_half:air_bursting:tt_air}"))
+                .addTooltip(Component.literal("Typos stay: {tt_typo} {icon:nope} {bar:nope:tt_air}").withStyle(ChatFormatting.DARK_GRAY))
                 .addAction(PutVarAction.makeInt(ACTIVE, 6, "rows"))
                 .addAction(PutVarAction.makeDouble(ACTIVE, 2D, "speed"))
                 .addAction(PutVarAction.makeDouble(ACTIVE, 0.2D, "v_distance"))
@@ -1889,6 +2036,10 @@ public class SpellsGen
         );
 
         addSpell("rainbow_test_ra", new Spell(DefaultSpellIcon.make(testIconRl), Component.literal("Rainbow Test RA"), 0F)
+                // tooltip tests: key bind, all icons
+                .addTooltip(Component.literal("Cast with {keybind}"))
+                .addTooltip(Component.literal("{icon:mana}{icon:mana_half} {icon:heart}{icon:heart_half} {icon:armor}{icon:armor_half} {icon:food}{icon:food_half} {icon:air}{icon:air_bursting}"))
+                .addTooltip(Component.literal("{icon:clock} {icon:sword} {icon:spyglass} {icon:xp} {icon:bundle}"))
                 .addAction(PutVarAction.makeInt(ACTIVE, 6, "rows"))
                 .addAction(PutVarAction.makeDouble(ACTIVE, 2D, "speed"))
                 .addAction(PutVarAction.makeDouble(ACTIVE, 0.2D, "v_distance"))

@@ -18,6 +18,30 @@
   "s3/mana_cost": 8.0,
   "s4/tooltip": [
     {
+      "extra": [
+        ": ",
+        {
+          "color": "yellow",
+          "text": "{keybind}"
+        }
+      ],
+      "translate": "controls.keybinds.title"
+    },
+    {
+      "translate": "spells_and_shields.tooltip.mana_per",
+      "with": [
+        "{bar:mana:mana_cost}{bar_half:mana_half:mana_cost}",
+        "{icon:clock} {sec:mana_interval}s"
+      ]
+    },
+    {
+      "color": "gray",
+      "translate": "spells_and_shields.tooltip.cooldown",
+      "with": [
+        "{icon:clock} {sec:cooldown}s"
+      ]
+    },
+    {
       "translate": "spell.spells_and_shields.toggle_flight.desc"
     },
     "",
@@ -42,6 +66,11 @@
     "on_unequip": "on_unequip"
   },
   "s6/spell_parameters": [
+    {
+      "type": "spells_and_shields:int",
+      "value": 100,
+      "var/name": "mana_interval"
+    },
     {
       "type": "spells_and_shields:string",
       "value": "neoforge:creative_flight",
@@ -226,7 +255,8 @@
         "player": "_owner"
       },
       "variables": {
-        "duration": "_interval"
+        "duration": "_interval",
+        "mana_interval": "_mana_interval"
       }
     },
     {

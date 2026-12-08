@@ -18,13 +18,11 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -36,11 +34,8 @@ import java.util.function.Consumer;
  */
 public abstract class SpellInstance
 {
-    private Optional<TooltipComponent> tooltipComponent;
-
     protected SpellInstance()
     {
-        tooltipComponent = null;
     }
 
     public abstract Holder<Spell> getSpell();
@@ -60,16 +55,6 @@ public abstract class SpellInstance
     {
         float manaCost = getManaCost();
         return manaCost >= 0 ? manaCost : getSpell().value().getManaCost();
-    }
-
-    public Optional<TooltipComponent> getTooltipComponent()
-    {
-        if(tooltipComponent == null)
-        {
-            float applied = getAppliedManaCost();
-            tooltipComponent = applied != 0 ? Optional.of(new ManaTooltipComponent(applied)) : Optional.empty();
-        }
-        return tooltipComponent;
     }
 
     public boolean run(Player owner, String event)

@@ -5,7 +5,6 @@ import de.cas_ual_ty.spells.SpellsConfig;
 import de.cas_ual_ty.spells.SpellsUtil;
 import de.cas_ual_ty.spells.capability.ParticleEmitterHolder;
 import de.cas_ual_ty.spells.capability.SpellHolder;
-import de.cas_ual_ty.spells.client.hud.ManaClientTooltipComponent;
 import de.cas_ual_ty.spells.client.hud.ManaRenderer;
 import de.cas_ual_ty.spells.client.hud.SlotsPosition;
 import de.cas_ual_ty.spells.client.hud.SpellIconRegistry;
@@ -17,7 +16,6 @@ import de.cas_ual_ty.spells.network.RequestSpellProgressionMenuMessage;
 import de.cas_ual_ty.spells.progression.SpellProgressionMenu;
 import de.cas_ual_ty.spells.registers.BuiltInRegisters;
 import de.cas_ual_ty.spells.registers.SpellIconTypes;
-import de.cas_ual_ty.spells.spell.ManaTooltipComponent;
 import de.cas_ual_ty.spells.spell.projectile.HomingSpellProjectile;
 import de.cas_ual_ty.spells.spell.projectile.SpellProjectile;
 import net.minecraft.client.Minecraft;
@@ -45,7 +43,6 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -70,7 +67,6 @@ public class SpellsAndShieldsClient
 
         modEventBus.addListener(SpellsAndShieldsClient::clientSetup);
         modEventBus.addListener(SpellsAndShieldsClient::entityRenderers);
-        modEventBus.addListener(SpellsAndShieldsClient::registerClientTooltipComponent);
         modEventBus.addListener(SpellsAndShieldsClient::registerMenuScreens);
 
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, SpellsAndShieldsClient::rightClickBlock);
@@ -107,11 +103,6 @@ public class SpellsAndShieldsClient
                 return null;
             }
         });
-    }
-
-    private static void registerClientTooltipComponent(RegisterClientTooltipComponentFactoriesEvent event)
-    {
-        event.register(ManaTooltipComponent.class, tooltip -> new ManaClientTooltipComponent(tooltip.mana));
     }
 
     private static void registerMenuScreens(RegisterMenuScreensEvent event)

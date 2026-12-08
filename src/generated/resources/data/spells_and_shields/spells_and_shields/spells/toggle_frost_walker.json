@@ -18,6 +18,23 @@
   "s3/mana_cost": 5.0,
   "s4/tooltip": [
     {
+      "extra": [
+        ": ",
+        {
+          "color": "yellow",
+          "text": "{keybind}"
+        }
+      ],
+      "translate": "controls.keybinds.title"
+    },
+    {
+      "translate": "spells_and_shields.tooltip.mana_per",
+      "with": [
+        "{bar:mana:mana_cost}{bar_half:mana_half:mana_cost}",
+        "{icon:clock} {sec:mana_interval}s"
+      ]
+    },
+    {
       "translate": "spell.spells_and_shields.toggle_frost_walker.desc"
     }
   ],
@@ -52,6 +69,11 @@
       "type": "spells_and_shields:int",
       "value": 3,
       "var/name": "rect_radius"
+    },
+    {
+      "type": "spells_and_shields:int",
+      "value": 100,
+      "var/name": "mana_interval"
     }
   ],
   "s7/spell_actions": [
@@ -151,6 +173,7 @@
         "player": "_owner"
       },
       "variables": {
+        "mana_interval": "_mana_interval",
         "refresh_rate": "_interval"
       }
     },

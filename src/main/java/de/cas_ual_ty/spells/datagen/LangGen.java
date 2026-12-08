@@ -34,18 +34,25 @@ public class LangGen extends LanguageProvider
     public static final String TEMPORARY_EFFECT_NAME = "Temp. %s";
     public static final String TEMPORARY_EFFECT_DESC = "Applies the %s effect for a short period of time.";
     public static final String TOGGLE_EFFECT_NAME = "Toggle %s";
-    public static final String TOGGLE_EFFECT_DESC = "Toggles the %s effect and burns mana (per 5 seconds) while it is active.";
+    public static final String TOGGLE_EFFECT_DESC = "Toggles the %s effect and burns mana while it is active.";
     
     public static final String PERMANENT_SPELL_NAME = "Perm. %s";
     public static final String PERMANENT_SPELL_DESC = "Applies the following effect while this spell is equipped: %s";
     public static final String TEMPORARY_SPELL_NAME = "Temp. %s";
     public static final String TEMPORARY_SPELL_DESC = "Applies the following effect for a short period of time: %s";
     public static final String TOGGLE_SPELL_NAME = "Toggle %s";
-    public static final String TOGGLE_SPELL_DESC = "Toggles the following effect and burns mana (per 5 seconds) while it is active: %s";
+    public static final String TOGGLE_SPELL_DESC = "Toggles the following effect and burns mana while it is active: %s";
     
     @Override
     protected void addTranslations()
     {
+        // standard spell tooltip header lines, see SpellsGen.SpellKind
+        add(SpellsGen.KEY_TOOLTIP_MANA_PER, "%s per %s");
+        add(SpellsGen.KEY_TOOLTIP_DURATION, "Duration: %s");
+        add(SpellsGen.KEY_TOOLTIP_COOLDOWN, "Cooldown: %s");
+        add(SpellsGen.KEY_TOOLTIP_PERMANENT, "Active while equipped");
+        add(SpellsGen.KEY_TOOLTIP_PASSIVE, "Passive");
+        
         addAttribute(BuiltInRegisters.MAX_MANA_ATTRIBUTE, "Max Mana");
         addAttribute(BuiltInRegisters.MANA_REGENERATION_ATTRIBUTE, "Mana Regeneration");
         
@@ -178,7 +185,7 @@ public class LangGen extends LanguageProvider
         add(Spells.KEY_MANA_BOOST, "Mana Boost");
         add(Spells.KEY_MANA_BOOST_DESC, "Increases your maximum mana.");
         add(Spells.KEY_TOGGLE_FLIGHT, "Toggle Flight");
-        add(Spells.KEY_TOGGLE_FLIGHT_DESC, "Toggles the ability to fly and burns mana (per 5 seconds) while it is active. Taking damages makes you temporarily lose this ability!");
+        add(Spells.KEY_TOGGLE_FLIGHT_DESC, "Toggles the ability to fly and burns mana while it is active. Taking damage makes you temporarily lose this ability!");
         add(Spells.KEY_WATER_LEAP, "Water Leap");
         add(Spells.KEY_WATER_LEAP_DESC, "Leap forward like a dolphin (must be underwater).");
         add(Spells.KEY_PERMANENT_AQUA_RESISTANCE, PERMANENT_EFFECT_NAME.formatted("Aqua Resistance"));

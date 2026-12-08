@@ -18,6 +18,24 @@
   "s3/mana_cost": 16.0,
   "s4/tooltip": [
     {
+      "extra": [
+        ": ",
+        {
+          "color": "yellow",
+          "text": "{keybind}"
+        }
+      ],
+      "translate": "controls.keybinds.title"
+    },
+    "{bar:mana:mana_cost}{bar_half:mana_half:mana_cost}",
+    {
+      "color": "gray",
+      "translate": "spells_and_shields.tooltip.duration",
+      "with": [
+        "{icon:clock} {sec:duration}s"
+      ]
+    },
+    {
       "translate": "spell.spells_and_shields.temporary_frost_walker.desc"
     }
   ],

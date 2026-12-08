@@ -24,8 +24,11 @@ import net.neoforged.neoforge.common.util.INBTSerializable;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import com.google.common.collect.ImmutableList;
+import de.cas_ual_ty.spells.spell.variable.CtxVar;
 import javax.annotation.Nullable;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 
 public class SpellHolder implements INBTSerializable<ListTag>
@@ -179,8 +182,21 @@ public class SpellHolder implements INBTSerializable<ListTag>
                 player.getId(),
                 Arrays.stream(slots).map(s -> s != null ? s.getSpell().unwrap().map(ResourceKey::location, registry::getKey) : null).toArray(ResourceLocation[]::new),
                 Arrays.stream(slots).map(s -> s != null ? s.getNodeId() : null).toArray(FullSpellNodeId[]::new),
-                cooldowns.clone()
+                cooldowns.clone(),
+                toManaCosts(),
+                // copies: the packet may be encoded on the netty thread
+                Arrays.stream(slots).<List<CtxVar<?>>>map(s -> s != null ? ImmutableList.copyOf(s.getParameters()) : ImmutableList.of()).toList()
         );
+    }
+    
+    private float[] toManaCosts()
+    {
+        float[] manaCosts = new float[slots.length];
+        for(int i = 0; i < slots.length; ++i)
+        {
+            manaCosts[i] = slots[i] != null ? slots[i].getManaCost() : -1F;
+        }
+        return manaCosts;
     }
 
     @Override

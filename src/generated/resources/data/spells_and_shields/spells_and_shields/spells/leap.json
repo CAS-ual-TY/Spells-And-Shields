@@ -9,6 +9,17 @@
   "s3/mana_cost": 5.0,
   "s4/tooltip": [
     {
+      "extra": [
+        ": ",
+        {
+          "color": "yellow",
+          "text": "{keybind}"
+        }
+      ],
+      "translate": "controls.keybinds.title"
+    },
+    "{bar:mana:mana_cost}{bar_half:mana_half:mana_cost}",
+    {
       "translate": "spell.spells_and_shields.leap.desc"
     }
   ],

@@ -5,11 +5,41 @@
     "texture": "spells_and_shields:textures/spell/rainbow.png"
   },
   "s3/mana_cost": 0.0,
-  "s4/tooltip": [],
+  "s4/tooltip": [
+    {
+      "extra": [
+        ": ",
+        {
+          "color": "yellow",
+          "text": "{keybind}"
+        }
+      ],
+      "translate": "controls.keybinds.title"
+    },
+    "27: {bar:mana:tt_big}{bar_half:mana_half:tt_big}",
+    "20: {bar:food:tt_food}{bar_half:food_half:tt_food}",
+    "21: {bar:armor:tt_armor}{bar_half:armor_half:tt_armor}"
+  ],
   "s5/spell_events": {
     "active": "active"
   },
-  "s6/spell_parameters": [],
+  "s6/spell_parameters": [
+    {
+      "type": "spells_and_shields:int",
+      "value": 27,
+      "var/name": "tt_big"
+    },
+    {
+      "type": "spells_and_shields:int",
+      "value": 20,
+      "var/name": "tt_food"
+    },
+    {
+      "type": "spells_and_shields:int",
+      "value": 21,
+      "var/name": "tt_armor"
+    }
+  ],
   "s7/spell_actions": [
     {
       "type": "spells_and_shields:put_int",

@@ -829,7 +829,7 @@ public class SpellFunctionsGen
 
     /**
      * Call at the start of the spell's "apply" activation (it must be named exactly that: the delayed spell always
-     * calls back into "apply"). Burns {@code mana_cost} per 100 ticks if {@code _burn_mana} (stopping - deactivating
+     * calls back into "apply"). Burns {@code mana_cost} per {@code _mana_interval} ticks (default 100) if {@code _burn_mana} (stopping - deactivating
      * {@code _active} - if the player can't pay), schedules the next "apply" in {@code _interval} ticks, and
      * activates {@code _started} only when this is the first apply after a cast ({@code _cast}), not a renewal.
      * With {@code _duration} >= 0 it stops after that many ticks instead and activates {@code _expired} on the last
@@ -840,7 +840,7 @@ public class SpellFunctionsGen
         List<SpellAction> actions = new LinkedList<>();
         // a renewal run gets the uuid back as delay_uuid
         actions.add(PutVarAction.moveString(ACTIVE_INTERNAL, DELAY_UUID, "_loop_uuid"));
-        actions.add(TryBurnManaAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, DOUBLE.compile(" _burn_mana ? (" + MANA_COST + " * _interval) / 100 : 0.0 ")));
+        actions.add(TryBurnManaAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, DOUBLE.compile(" _burn_mana ? (" + MANA_COST + " * _interval) / _mana_interval : 0.0 ")));
         actions.add(BooleanActivationAction.make(ACTIVE_INTERNAL, "_schedule", BOOLEAN.compile(" _duration < 0 || _time < _duration "), TRUE, FALSE));
         actions.add(ActivateAction.make(ACTIVE_INTERNAL, "_expired"));
         actions.add(DeactivateAction.make("_schedule", "_expired"));
@@ -858,6 +858,8 @@ public class SpellFunctionsGen
         List<CtxVar<?>> parameters = new LinkedList<>();
         parameters.add(new CtxVar<>(INT, "_interval", 20));
         parameters.add(new CtxVar<>(BOOLEAN, "_burn_mana", false));
+        // mana_cost is burned per this many ticks; spells map their mana_interval parameter onto it so the tooltip shows the real rate
+        parameters.add(new CtxVar<>(INT, "_mana_interval", 100));
         parameters.add(new CtxVar<>(INT, "_duration", -1));
         // only initialized if absent: on a renewal it was already restored from the captured variables
         parameters.add(new CtxVar<>(INT, "_time", 0));

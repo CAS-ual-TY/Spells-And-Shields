@@ -23,6 +23,23 @@
   "s3/mana_cost": 4.0,
   "s4/tooltip": [
     {
+      "extra": [
+        ": ",
+        {
+          "color": "yellow",
+          "text": "{keybind}"
+        }
+      ],
+      "translate": "controls.keybinds.title"
+    },
+    {
+      "translate": "spells_and_shields.tooltip.mana_per",
+      "with": [
+        "{bar:mana:mana_cost}{bar_half:mana_half:mana_cost}",
+        "{icon:clock} {sec:mana_interval}s"
+      ]
+    },
+    {
       "translate": "spell.spells_and_shields.toggle_slow_falling.desc",
       "with": [
         {
@@ -46,6 +63,11 @@
       "type": "spells_and_shields:int",
       "value": 50,
       "var/name": "duration"
+    },
+    {
+      "type": "spells_and_shields:int",
+      "value": 100,
+      "var/name": "mana_interval"
     },
     {
       "type": "spells_and_shields:int",
@@ -213,7 +235,8 @@
         "player": "_owner"
       },
       "variables": {
-        "duration": "_interval"
+        "duration": "_interval",
+        "mana_interval": "_mana_interval"
       }
     },
     {
