@@ -100,6 +100,7 @@ public class LangGen extends LanguageProvider
         addRequirement(RequirementTypes.ITEM, ItemRequirement.MULTIPLE_SUFFIX, "%sx %s (Not Consumed)");
         addRequirement(RequirementTypes.ITEM, ItemRequirement.MULTIPLE_CONSUMED_SUFFIX, "%sx %s (Consumed)");
         addRequirement(RequirementTypes.CONFIG, "Disabled by Configuration File");
+        addRequirement(RequirementTypes.DEBUG, "Debug Mode (Configuration File)");
         addRequirement(RequirementTypes.MIN, "Min. %2$s of the following (%1$s/%2$s):");
         addRequirement(RequirementTypes.MIN, MinRequirement.ANY_SUFFIX, "Any of the Following:");
         addRequirement(RequirementTypes.MIN, MinRequirement.ALL_SUFFIX, "All of the Following:");
@@ -157,6 +158,7 @@ public class LangGen extends LanguageProvider
         add(SpellTrees.KEY_MINING, "Mining");
         add(SpellTrees.KEY_MOVEMENT, "Movement");
         add(SpellTrees.KEY_END, "End");
+        add(SpellTrees.KEY_RAINBOW_TEST, "Rainbow Test");
         
         add(SpellsGen.KEY_HAND_ITEM_REQUIREMENT_TITLE, "Item Requirement (In Your Hand):");
         add(SpellsGen.KEY_HAND_ITEM_COST_TITLE, "Item Costs (Hand):");

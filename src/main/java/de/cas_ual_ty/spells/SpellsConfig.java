@@ -17,6 +17,7 @@ public class SpellsConfig
     public static final ModConfigSpec.ConfigValue<List<? extends String>> PROGRESSION_BLOCK;
     
     public static final ModConfigSpec.BooleanValue DEBUG_SPELLS;
+    public static final ModConfigSpec.BooleanValue DEBUG_SPELL_TREES;
     public static final ModConfigSpec.BooleanValue DEBUG_ENCHANTING_TABLE;
     public static final ModConfigSpec.IntValue ACTION_JUMP_LIMIT;
     public static final ModConfigSpec.IntValue FUNCTION_NEST_LIMIT;
@@ -55,6 +56,9 @@ public class SpellsConfig
         DEBUG_SPELLS = configBuilder
                 .comment("Debug spells on use. For data pack creators.")
                 .define("debugSpells", false);
+        DEBUG_SPELL_TREES = configBuilder
+                .comment("Shows spell trees that have the \"spells_and_shields:debug\" requirement, eg. the built-in Rainbow Test tree. For data pack creators.")
+                .define("debugSpellTrees", false);
         DEBUG_ENCHANTING_TABLE = configBuilder
                 .comment("Prints the last right-clicked block when opening a menu to allow easy obtaining of the IDs of modded enchanting tables.")
                 .define("debugEnchantingTable", false);

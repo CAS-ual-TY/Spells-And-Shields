@@ -43,6 +43,7 @@ public class SpellTrees
     public static final String KEY_MINING = "spell_tree." + SpellsAndShields.MOD_ID + ".mining";
     public static final String KEY_MOVEMENT = "spell_tree." + SpellsAndShields.MOD_ID + ".movement";
     public static final String KEY_END = "spell_tree." + SpellsAndShields.MOD_ID + ".end";
+    public static final String KEY_RAINBOW_TEST = "spell_tree." + SpellsAndShields.MOD_ID + ".rainbow_test";
 
     public static void register(IEventBus modEventBus)
     {
@@ -52,6 +53,25 @@ public class SpellTrees
     private static void newDataPackRegistry(DataPackRegistryEvent.NewRegistry event)
     {
         event.dataPackRegistry(REGISTRY_KEY, SpellsCodecs.SPELL_TREE_CONTENTS, SpellsCodecs.SPELL_TREE_SYNC);
+    }
+
+    /**
+     * Test tree for the rainbow test spells: two roots with one child each. Only visible with debug mode on.
+     */
+    public static SpellTree rainbowTestTree(Function<ResourceLocation, Holder<Spell>> spellGetter)
+    {
+        return SpellTree.builder(Component.translatable(KEY_RAINBOW_TEST))
+                .icon(DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/spell/rainbow.png")))
+                .treeHiddenRequirements(config(), debug())
+                .add(spellGetter.apply(ResourceLocation.fromNamespaceAndPath(MOD_ID, "rainbow_test_ar"))).levelCost(0)
+                .add(spellGetter.apply(ResourceLocation.fromNamespaceAndPath(MOD_ID, "rainbow_test_aa"))).levelCost(0)
+                .leaf()
+                .leaf()
+                .add(spellGetter.apply(ResourceLocation.fromNamespaceAndPath(MOD_ID, "rainbow_test_rr"))).levelCost(0)
+                .add(spellGetter.apply(ResourceLocation.fromNamespaceAndPath(MOD_ID, "rainbow_test_ra"))).levelCost(0)
+                .leaf()
+                .leaf()
+                .finish();
     }
 
     public static SpellTree fireTree(Function<ResourceLocation, Holder<Spell>> spellGetter)
@@ -227,5 +247,10 @@ public class SpellTrees
     public static Requirement config()
     {
         return new ConfigRequirement(RequirementTypes.CONFIG.get());
+    }
+
+    public static Requirement debug()
+    {
+        return new DebugRequirement(RequirementTypes.DEBUG.get());
     }
 }

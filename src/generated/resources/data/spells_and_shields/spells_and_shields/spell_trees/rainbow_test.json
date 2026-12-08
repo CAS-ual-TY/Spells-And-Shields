@@ -1,0 +1,45 @@
+{
+  "t1/title": {
+    "translate": "spell_tree.spells_and_shields.rainbow_test"
+  },
+  "t2/icon": {
+    "type": "spells_and_shields:default",
+    "texture": "spells_and_shields:textures/spell/rainbow.png"
+  },
+  "t3/root_nodes": [
+    {
+      "n1/node_id": "spells_and_shields:rainbow_test_ar",
+      "n2/spell_id": "spells_and_shields:rainbow_test_ar",
+      "n4/level_cost": 0,
+      "n8/child_nodes": [
+        {
+          "n1/node_id": "spells_and_shields:rainbow_test_aa",
+          "n2/spell_id": "spells_and_shields:rainbow_test_aa",
+          "n4/level_cost": 0,
+          "n8/child_nodes": []
+        }
+      ]
+    },
+    {
+      "n1/node_id": "spells_and_shields:rainbow_test_rr",
+      "n2/spell_id": "spells_and_shields:rainbow_test_rr",
+      "n4/level_cost": 0,
+      "n8/child_nodes": [
+        {
+          "n1/node_id": "spells_and_shields:rainbow_test_ra",
+          "n2/spell_id": "spells_and_shields:rainbow_test_ra",
+          "n4/level_cost": 0,
+          "n8/child_nodes": []
+        }
+      ]
+    }
+  ],
+  "t4/hidden_requirements": [
+    {
+      "type": "spells_and_shields:config"
+    },
+    {
+      "type": "spells_and_shields:debug"
+    }
+  ]
+}
