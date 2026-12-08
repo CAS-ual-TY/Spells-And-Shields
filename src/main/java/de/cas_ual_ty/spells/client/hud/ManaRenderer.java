@@ -22,7 +22,6 @@ import java.util.Random;
 
 public class ManaRenderer implements LayeredDraw.Layer
 {
-    public static final ResourceLocation GUI_ICONS_LOCATION = ResourceLocation.fromNamespaceAndPath(SpellsAndShields.MOD_ID, "textures/gui/spells_icons.png");
 
     protected Minecraft minecraft;
 
@@ -207,39 +206,52 @@ public class ManaRenderer implements LayeredDraw.Layer
 
     private void renderUnit(GuiGraphics guiGraphics, UnitType unitType, int x, int y, int v, boolean highlight, boolean half)
     {
-        guiGraphics.blit(GUI_ICONS_LOCATION, x, y, unitType.getU(half, highlight), v, 9, 9);
+        guiGraphics.blitSprite(unitType.getSprite(half, highlight), x, y, 9, 9);
     }
 
     public enum UnitType
     {
-        CONTAINER(0, false),
-        NORMAL(2, true),
-        DRAINED(4, true),
-        EXTRA(6, false);
+        CONTAINER("container", false),
+        NORMAL("", true),
+        DRAINED("drained_", true),
+        EXTRA("extra_", false);
 
-        private final int index;
-        private final boolean whiteFlash;
+        private final ResourceLocation full;
+        private final ResourceLocation half;
+        private final ResourceLocation fullBlinking;
+        private final ResourceLocation halfBlinking;
 
-        UnitType(int index, boolean canBlink)
+        UnitType(String prefix, boolean canBlink)
         {
-            this.index = index;
-            whiteFlash = canBlink;
-        }
-
-        public int getU(boolean half, boolean highlight)
-        {
-            int i;
-
-            if(this == CONTAINER)
+            if(prefix.equals("container"))
             {
-                i = highlight ? 1 : 0;
+                // container has no half variant, only a blinking one
+                full = sprite("container");
+                half = full;
+                fullBlinking = sprite("container_blinking");
+                halfBlinking = fullBlinking;
             }
             else
             {
-                i = (half ? 1 : 0) + (whiteFlash && highlight ? 2 : 0);
+                full = sprite(prefix + "full");
+                half = sprite(prefix + "half");
+                fullBlinking = canBlink ? sprite(prefix + "full_blinking") : full;
+                halfBlinking = canBlink ? sprite(prefix + "half_blinking") : half;
             }
+        }
 
-            return (index * 2 + i) * 9;
+        public ResourceLocation getSprite(boolean half, boolean highlight)
+        {
+            if(highlight)
+            {
+                return half ? halfBlinking : fullBlinking;
+            }
+            return half ? this.half : full;
+        }
+
+        private static ResourceLocation sprite(String name)
+        {
+            return ResourceLocation.fromNamespaceAndPath(SpellsAndShields.MOD_ID, "hud/mana/" + name);
         }
 
         static UnitType forPlayer(Player player)

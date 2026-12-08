@@ -51,14 +51,13 @@ public class ManaClientTooltipComponent extends ManaTooltipComponent implements 
             int idx2 = idx * 2;
             boolean half = idx2 + 1 == mana;
             
-            RenderSystem.setShaderTexture(0, ManaRenderer.GUI_ICONS_LOCATION);
             RenderSystem.enableBlend();
             
-            guiGraphics.blit(ManaRenderer.GUI_ICONS_LOCATION, x, y, 9, 9, ManaRenderer.UnitType.CONTAINER.getU(false, false), 0, 9, 9, 256, 256);
+            guiGraphics.blitSprite(ManaRenderer.UnitType.CONTAINER.getSprite(false, false), x, y, 9, 9);
             
             if(idx2 < mana)
             {
-                guiGraphics.blit(ManaRenderer.GUI_ICONS_LOCATION, x, y, 9, 9, ManaRenderer.UnitType.NORMAL.getU(half, false), 0, 9, 9, 256, 256);
+                guiGraphics.blitSprite(ManaRenderer.UnitType.NORMAL.getSprite(half, false), x, y, 9, 9);
             }
             
             RenderSystem.disableBlend();
