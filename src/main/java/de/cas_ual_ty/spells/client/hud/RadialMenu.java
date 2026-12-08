@@ -206,7 +206,7 @@ public class RadialMenu extends Screen
                     RenderSystem.setShaderColor(0.5F, 0.5F, 0.5F, 1F);
                 }
 
-                SpellIconRegistry.render(spell.getSpell().value().getIcon(), guiGraphics, iconWidth, iconHeight, Math.round(pos.x), Math.round(pos.y), pPartialTick);
+                SpellIconRegistry.render(spell.getResolvedSpell().getIcon(), guiGraphics, iconWidth, iconHeight, Math.round(pos.x), Math.round(pos.y), pPartialTick);
 
                 if(cooldown > 0)
                 {

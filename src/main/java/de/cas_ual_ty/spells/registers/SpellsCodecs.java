@@ -13,6 +13,7 @@ import de.cas_ual_ty.spells.requirement.RequirementType;
 import de.cas_ual_ty.spells.spell.Spell;
 import de.cas_ual_ty.spells.spell.SpellFunction;
 import de.cas_ual_ty.spells.spell.SpellInstance;
+import de.cas_ual_ty.spells.spell.SpellOverrides;
 import de.cas_ual_ty.spells.spell.action.SpellAction;
 import de.cas_ual_ty.spells.spell.action.SpellActionType;
 import de.cas_ual_ty.spells.spell.icon.SpellIcon;
@@ -29,10 +30,7 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 public class SpellsCodecs
 {
@@ -52,6 +50,8 @@ public class SpellsCodecs
     public static Codec<SpellIcon> SPELL_ICON;
     
     public static Codec<SpellNode> SPELL_NODE;
+    public static Codec<SpellOverrides> SPELL_OVERRIDES;
+    public static Codec<SpellOverrides> SPELL_OVERRIDES_SYNC;
     public static Codec<SpellTree> SPELL_TREE_CONTENTS;
     public static Codec<SpellTree> SPELL_TREE_SYNC;
     
@@ -78,16 +78,34 @@ public class SpellsCodecs
         CTX_VAR = Codec.lazyInitialized(() -> CTX_VAR_TYPE.dispatch("type", CtxVar::getType, type -> MapCodec.assumeMapUnsafe(type.getCodec())));
         SPELL_ICON = Codec.lazyInitialized(() -> SPELL_ICON_TYPE.dispatch("type", SpellIcon::getType, type -> MapCodec.assumeMapUnsafe(type.getCodec())));
         
+        // same keys as the spell, all optional; see SpellOverrides for how each one is applied
+        SPELL_OVERRIDES = Codec.lazyInitialized(() -> RecordCodecBuilder.create(instance -> instance.group(
+                ComponentSerialization.CODEC.optionalFieldOf("s1/title").forGetter(SpellOverrides::getTitle),
+                Codec.lazyInitialized(() -> SPELL_ICON).optionalFieldOf("s2/icon").forGetter(SpellOverrides::getIcon),
+                ComponentSerialization.CODEC.listOf().optionalFieldOf("s3/tooltip").forGetter(SpellOverrides::getTooltip),
+                Codec.lazyInitialized(() -> CTX_VAR).listOf().optionalFieldOf("s4/spell_parameters").xmap(o -> o.<List<CtxVar<?>>>map(LinkedList::new).orElseGet(LinkedList::new), l -> l.isEmpty() ? Optional.empty() : Optional.of(l)).forGetter(SpellOverrides::getParameters),
+                Codec.lazyInitialized(() -> STRING_MAP).optionalFieldOf("s5/spell_events").xmap(o -> o.<Map<String, String>>map(LinkedHashMap::new).orElseGet(LinkedHashMap::new), m -> m.isEmpty() ? Optional.empty() : Optional.of(m)).forGetter(SpellOverrides::getEvents),
+                Codec.lazyInitialized(() -> SPELL_ACTION).listOf().optionalFieldOf("s6/spell_actions").forGetter(SpellOverrides::getSpellActions)
+        ).apply(instance, (title, icon, tooltip, parameters, events, actions) -> new SpellOverrides(title.orElse(null), icon.orElse(null), tooltip.orElse(null), parameters, events, actions.orElse(null)))));
+        
+        // what the client needs to show a node/slot: no events, no actions
+        SPELL_OVERRIDES_SYNC = Codec.lazyInitialized(() -> RecordCodecBuilder.create(instance -> instance.group(
+                ComponentSerialization.CODEC.optionalFieldOf("s1/title").forGetter(SpellOverrides::getTitle),
+                Codec.lazyInitialized(() -> SPELL_ICON).optionalFieldOf("s2/icon").forGetter(SpellOverrides::getIcon),
+                ComponentSerialization.CODEC.listOf().optionalFieldOf("s3/tooltip").forGetter(SpellOverrides::getTooltip),
+                Codec.lazyInitialized(() -> CTX_VAR).listOf().optionalFieldOf("s4/spell_parameters").xmap(o -> o.<List<CtxVar<?>>>map(LinkedList::new).orElseGet(LinkedList::new), l -> l.isEmpty() ? Optional.empty() : Optional.of(l)).forGetter(SpellOverrides::getParameters)
+        ).apply(instance, (title, icon, tooltip, parameters) -> new SpellOverrides(title.orElse(null), icon.orElse(null), tooltip.orElse(null), parameters, new LinkedHashMap<>(), null))));
+        
         SPELL_NODE = Codec.lazyInitialized(() -> RecordCodecBuilder.create(instance -> instance.group(
                 ResourceLocation.CODEC.fieldOf("n1/node_id").forGetter(SpellNode::getNodeId),
                 Codec.lazyInitialized(() -> SPELL).fieldOf("n2/spell_id").forGetter(node -> node.getSpellInstance().getSpell()),
-                Codec.lazyInitialized(() -> CTX_VAR).listOf().optionalFieldOf("n3/spell_parameters").xmap(o -> o.orElse(new LinkedList<>()), r -> Optional.of(r).map(l -> l.isEmpty() ? null : l)).forGetter(node -> node.getSpellInstance().getParameters()),
+                Codec.lazyInitialized(() -> SPELL_OVERRIDES).optionalFieldOf("n3/overrides").xmap(o -> o.orElseGet(SpellOverrides::new), o -> o.isEmpty() ? Optional.empty() : Optional.of(o)).forGetter(node -> node.getSpellInstance().getOverrides()),
                 Codec.INT.fieldOf("n4/level_cost").forGetter(SpellNode::getLevelCost),
                 REQUIREMENT.listOf().optionalFieldOf("n5/hidden_requirements").xmap(o -> o.orElse(new LinkedList<>()), r -> Optional.of(r).map(l -> l.isEmpty() ? null : l)).forGetter(SpellNode::getHiddenRequirements),
                 REQUIREMENT.listOf().optionalFieldOf("n6/learn_requirements").xmap(o -> o.orElse(new LinkedList<>()), r -> Optional.of(r).map(l -> l.isEmpty() ? null : l)).forGetter(SpellNode::getLearnRequirements),
                 Codec.intRange(0, 2).optionalFieldOf("n7/node_frame").xmap(o -> o.orElse(0), f -> Optional.of(f).map(i -> i <= 0 ? null : i)).forGetter(SpellNode::getFrame),
                 Codec.lazyInitialized(() -> SPELL_NODE).listOf().fieldOf("n8/child_nodes").forGetter(SpellNode::getChildren)
-        ).apply(instance, (id, spell, parameters, levelCost, hiddenRequirements, learnRequirements, frame, children) -> new SpellNode(id, SpellInstance.direct(spell, parameters), levelCost, hiddenRequirements, learnRequirements, children, frame))));
+        ).apply(instance, (id, spell, overrides, levelCost, hiddenRequirements, learnRequirements, frame, children) -> new SpellNode(id, SpellInstance.direct(spell, overrides), levelCost, hiddenRequirements, learnRequirements, children, frame))));
         
         SPELL_TREE_CONTENTS = Codec.lazyInitialized(() -> RecordCodecBuilder.create(instance -> instance.group(
                 SPELL_NODE.fieldOf("t3/root_node").forGetter(SpellTree::getRoot),

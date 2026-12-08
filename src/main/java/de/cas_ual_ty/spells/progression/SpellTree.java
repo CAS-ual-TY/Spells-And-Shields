@@ -5,6 +5,8 @@ import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.requirement.Requirement;
 import de.cas_ual_ty.spells.spell.Spell;
 import de.cas_ual_ty.spells.spell.SpellInstance;
+import de.cas_ual_ty.spells.spell.action.SpellAction;
+import de.cas_ual_ty.spells.spell.SpellOverrides;
 import de.cas_ual_ty.spells.spell.icon.SpellIcon;
 import de.cas_ual_ty.spells.spell.variable.CtxVar;
 import net.minecraft.core.Holder;
@@ -17,6 +19,7 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 
 import javax.annotation.Nullable;
 import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Stack;
@@ -248,6 +251,46 @@ public class SpellTree
             return this;
         }
         
+        /**
+         * Edits this node's {@link SpellOverrides} directly.
+         */
+        public Builder overrides(Consumer<SpellOverrides> editor)
+        {
+            stack.peek().getSpellInstance().editOverrides(editor);
+            return this;
+        }
+        
+        public Builder overrideTitle(Component title)
+        {
+            return overrides(o -> o.setTitle(title));
+        }
+        
+        public Builder overrideIcon(SpellIcon icon)
+        {
+            return overrides(o -> o.setIcon(icon));
+        }
+        
+        /**
+         * Replaces the whole tooltip, including the standard header lines of built-in spells.
+         */
+        public Builder overrideTooltip(List<Component> tooltip)
+        {
+            return overrides(o -> o.setTooltip(new LinkedList<>(tooltip)));
+        }
+        
+        /**
+         * @param activation the activation to fire, or "" to remove the spell's hook for this event
+         */
+        public Builder overrideEvent(Object event, Object activation)
+        {
+            return overrides(o -> o.putEvent(event.toString(), activation.toString()));
+        }
+        
+        public Builder overrideActions(List<SpellAction> actions)
+        {
+            return overrides(o -> o.setSpellActions(new ArrayList<>(actions)));
+        }
+        
         public Builder goalFrame()
         {
             return frame(2);
@@ -284,7 +327,7 @@ public class SpellTree
         
         public SpellTree finish()
         {
-            return new SpellTree(root, title, icon != null ? icon : root.getSpellInstance().getSpell().value().getIcon());
+            return new SpellTree(root, title, icon != null ? icon : root.getSpellInstance().getResolvedSpell().getIcon());
         }
     }
 }

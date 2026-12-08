@@ -82,7 +82,7 @@ public class SpellSlotWidget extends Button
                 RenderSystem.enableBlend();
                 renderFrame(guiGraphics, mouseX, mouseY, spellHolder, spell, cooldown);
                 RenderSystem.disableBlend();
-                SpellIcon icon = spell.getSpell().value().getIcon();
+                SpellIcon icon = spell.getResolvedSpell().getIcon();
                 SpellIconRegistry.render(icon, guiGraphics, SpellNodeWidget.FRAME_WIDTH, SpellNodeWidget.FRAME_HEIGHT, getX(), getY(), deltaTick);
 
                 if(cooldown > 0)

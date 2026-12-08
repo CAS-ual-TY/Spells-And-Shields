@@ -49,7 +49,7 @@ public class SpellsClientUtil
      */
     public static void renderSpellTooltip(GuiGraphics guiGraphics, Font font, SpellInstance spellInstance, int slot, @Nullable FullSpellNodeId nodeId, int mouseX, int mouseY)
     {
-        List<Component> tooltip = SpellTooltipFormatter.format(spellInstance.getSpell().value().makeTooltipList(), name ->
+        List<Component> tooltip = SpellTooltipFormatter.format(spellInstance.getResolvedSpell().makeTooltipList(), name ->
         {
             if(name.equals(KEYBIND_PLACEHOLDER))
             {
@@ -76,20 +76,12 @@ public class SpellsClientUtil
     public static final String KEYBIND_PLACEHOLDER = "keybind";
 
     /**
-     * Value for a tooltip placeholder: the instance's own parameters (eg. spell tree node overrides) win over the spell's.
+     * Value for a tooltip placeholder: a parameter of the resolved spell (spell tree node overrides included).
      */
     @Nullable
     public static Object getTooltipValue(SpellInstance spellInstance, String name)
     {
-        for(CtxVar<?> var : spellInstance.getParameters())
-        {
-            if(var.getName().equals(name))
-            {
-                return var.getValue();
-            }
-        }
-        
-        for(CtxVar<?> var : spellInstance.getSpell().value().getParameters())
+        for(CtxVar<?> var : spellInstance.getResolvedSpell().getParameters())
         {
             if(var.getName().equals(name))
             {

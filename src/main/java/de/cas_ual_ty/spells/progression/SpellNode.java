@@ -106,9 +106,12 @@ public class SpellNode
         learnRequirements = requirements;
     }
     
+    /**
+     * The spell with this node's overrides applied.
+     */
     public Spell getSpellDirect()
     {
-        return spell.getSpell().value();
+        return spell.getResolvedSpell();
     }
     
     public boolean passesHidden(SpellProgressionHolder spellProgressionHolder, ContainerLevelAccess access)

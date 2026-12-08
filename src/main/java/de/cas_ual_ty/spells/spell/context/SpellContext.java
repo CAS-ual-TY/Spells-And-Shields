@@ -12,6 +12,7 @@ import de.cas_ual_ty.spells.spell.SpellInstance;
 import de.cas_ual_ty.spells.spell.action.SpellAction;
 import de.cas_ual_ty.spells.spell.variable.CtxVar;
 import de.cas_ual_ty.spells.spell.variable.CtxVarType;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -330,12 +331,13 @@ public class SpellContext
     
     public void run()
     {
-        Spell spell = this.spell.getSpell().value();
+        Spell spell = this.spell.getResolvedSpell();
         ResourceLocation spellRl = null;
 
         if(SpellsConfig.DEBUG_SPELLS.get())
         {
-            spellRl = Spells.getRegistry(level).getKey(spell);
+            // the resolved spell may be an overridden copy that is not in the registry: key from the reference
+            spellRl = this.spell.getSpell().unwrap().map(ResourceKey::location, Spells.getRegistry(level)::getKey);
             SpellsAndShields.LOGGER.info("Running spell " + spellRl);
         }
 

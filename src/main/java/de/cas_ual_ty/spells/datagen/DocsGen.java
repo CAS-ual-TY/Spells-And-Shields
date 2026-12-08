@@ -12,6 +12,7 @@ import com.mojang.serialization.MapCodec;
 import de.cas_ual_ty.spells.SpellsAndShields;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.SpellFunctions;
+import de.cas_ual_ty.spells.registers.SpellTrees;
 import de.cas_ual_ty.spells.registers.Spells;
 import de.cas_ual_ty.spells.registers.SpellsCodecs;
 import de.cas_ual_ty.spells.spell.action.SpellAction;
@@ -31,6 +32,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 import java.util.stream.Stream;
 
 /**
@@ -81,8 +83,9 @@ public class DocsGen implements DataProvider
             // order) - exactly what pack makers see, and no re-encoding of registry objects (holder references
             // like call_function's "function" don't survive that). Spells first, then functions, sorted by id.
             Path data = output.getOutputFolder(PackOutput.Target.DATA_PACK);
-            readUsages(data, Spells.REGISTRY_KEY.location(), "s6/spell_actions", "spell", infos, ops);
-            readUsages(data, SpellFunctions.REGISTRY_KEY.location(), "f5/actions", "function", infos, ops);
+            readUsages(data, Spells.REGISTRY_KEY.location(), json -> topLevelActions(json, "s6/spell_actions"), "spell", infos, ops);
+            readUsages(data, SpellFunctions.REGISTRY_KEY.location(), json -> topLevelActions(json, "f5/actions"), "function", infos, ops);
+            readUsages(data, SpellTrees.REGISTRY_KEY.location(), this::nodeOverrideActions, "spell_tree", infos, ops);
 
             JsonObject actions = new JsonObject();
 
@@ -101,9 +104,10 @@ public class DocsGen implements DataProvider
 
     /**
      * Walks {@code data/<namespace>/<registry namespace>/<registry path>/**.json} for every namespace and records
-     * each entry of the given action list key.
+     * each action the extractor finds. The extractor returns action lists by a suffix for the usage id
+     * ("" for the file itself, eg. "#node_id" for a spell tree node).
      */
-    protected void readUsages(Path data, ResourceLocation registry, String actionsKey, String kind, Map<String, ActionInfo> infos, DynamicOps<JsonElement> ops)
+    protected void readUsages(Path data, ResourceLocation registry, Function<JsonObject, Map<String, JsonArray>> extractor, String kind, Map<String, ActionInfo> infos, DynamicOps<JsonElement> ops)
     {
         List<Map.Entry<String, JsonArray>> files = new ArrayList<>();
 
@@ -129,9 +133,9 @@ public class DocsGen implements DataProvider
                         {
                             JsonElement json = JsonParser.parseReader(reader);
 
-                            if(json.isJsonObject() && json.getAsJsonObject().get(actionsKey) instanceof JsonArray array)
+                            if(json.isJsonObject())
                             {
-                                files.add(Map.entry(id, array));
+                                extractor.apply(json.getAsJsonObject()).forEach((suffix, array) -> files.add(Map.entry(id + suffix, array)));
                             }
                         }
                     }
@@ -153,6 +157,44 @@ public class DocsGen implements DataProvider
                 {
                     String typeId = ResourceLocation.parse(type.getAsString()).toString();
                     recordUsage(infos.computeIfAbsent(typeId, t -> new ActionInfo()), ops, action.getAsJsonObject(), kind + ":" + file.getKey());
+                }
+            }
+        }
+    }
+
+    protected Map<String, JsonArray> topLevelActions(JsonObject json, String key)
+    {
+        return json.get(key) instanceof JsonArray array ? Map.of("", array) : Map.of();
+    }
+
+    /**
+     * Actions from {@code n3/overrides} of every node in the tree, keyed "#node_id".
+     */
+    protected Map<String, JsonArray> nodeOverrideActions(JsonObject tree)
+    {
+        Map<String, JsonArray> found = new LinkedHashMap<>();
+        if(tree.get("t3/root_node") instanceof JsonObject root)
+        {
+            collectNodeOverrideActions(root, found);
+        }
+        return found;
+    }
+
+    private void collectNodeOverrideActions(JsonObject node, Map<String, JsonArray> found)
+    {
+        if(node.get("n3/overrides") instanceof JsonObject overrides && overrides.get("s6/spell_actions") instanceof JsonArray array)
+        {
+            String nodeId = node.get("n1/node_id") instanceof JsonPrimitive id ? id.getAsString() : "?";
+            found.put("#" + nodeId, array);
+        }
+
+        if(node.get("n8/child_nodes") instanceof JsonArray children)
+        {
+            for(JsonElement child : children)
+            {
+                if(child instanceof JsonObject childNode)
+                {
+                    collectNodeOverrideActions(childNode, found);
                 }
             }
         }

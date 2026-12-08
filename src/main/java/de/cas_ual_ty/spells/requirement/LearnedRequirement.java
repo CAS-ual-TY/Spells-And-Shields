@@ -81,7 +81,7 @@ public class LearnedRequirement extends Requirement
             }
             
             SpellInstance spell = node.getSpellInstance();
-            tooltip.add(formatComponent(spellProgressionHolder, access, Component.translatable(descriptionId, spell.getSpell().value().getTitle(), tree.getTitle())));
+            tooltip.add(formatComponent(spellProgressionHolder, access, Component.translatable(descriptionId, spell.getResolvedSpell().getTitle(), tree.getTitle())));
         }
     }
     

@@ -1,5 +1,6 @@
 package de.cas_ual_ty.spells.capability;
 
+import de.cas_ual_ty.spells.spell.SpellOverrides;
 import de.cas_ual_ty.spells.network.SpellsSyncMessage;
 import de.cas_ual_ty.spells.progression.FullSpellNodeId;
 import de.cas_ual_ty.spells.progression.SpellTree;
@@ -184,7 +185,7 @@ public class SpellHolder implements INBTSerializable<ListTag>
                 Arrays.stream(slots).map(s -> s != null ? s.getNodeId() : null).toArray(FullSpellNodeId[]::new),
                 cooldowns.clone(),
                 // copies: the packet may be encoded on the netty thread
-                Arrays.stream(slots).<List<CtxVar<?>>>map(s -> s != null ? ImmutableList.copyOf(s.getParameters()) : ImmutableList.of()).toList()
+                Arrays.stream(slots).map(s -> s != null ? s.getOverrides().copy() : new SpellOverrides()).toList()
         );
     }
     

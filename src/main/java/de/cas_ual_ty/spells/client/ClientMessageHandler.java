@@ -58,8 +58,8 @@ public class ClientMessageHandler
                     if(msg.spells()[i] != null)
                     {
                         // the client's SpellTree registry only ever holds empty placeholders, so the node's
-                        // overridden parameters are sent along with the slot instead (for tooltips)
-                        SpellInstance.Direct direct = SpellInstance.direct(spellRegistry.getHolderOrThrow(ResourceKey.create(Spells.REGISTRY_KEY, msg.spells()[i])), new LinkedList<>(msg.parameters().get(i)));
+                        // overrides are sent along with the slot instead (for tooltips)
+                        SpellInstance.Direct direct = SpellInstance.direct(spellRegistry.getHolderOrThrow(ResourceKey.create(Spells.REGISTRY_KEY, msg.spells()[i])), msg.overrides().get(i));
                         SpellInstance spellInst = msg.nodeIds()[i] != null ? SpellInstance.treeNode(msg.nodeIds()[i], direct) : direct;
 
                         spellHolder.setSpell(i, spellInst);

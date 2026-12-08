@@ -5,6 +5,8 @@ import de.cas_ual_ty.spells.requirement.Requirement;
 import de.cas_ual_ty.spells.requirement.RequirementType;
 import de.cas_ual_ty.spells.spell.Spell;
 import de.cas_ual_ty.spells.spell.SpellInstance;
+import de.cas_ual_ty.spells.spell.SpellOverrides;
+import net.minecraft.network.codec.ByteBufCodecs;
 import de.cas_ual_ty.spells.spell.icon.SpellIcon;
 import de.cas_ual_ty.spells.spell.variable.CtxVar;
 import de.cas_ual_ty.spells.registers.SpellsCodecs;
@@ -71,27 +73,20 @@ public class SpellTreeSerializer
         encodeRequirements(spellNode.getLearnRequirements(), buf);
         buf.writeResourceLocation(spellNode.getNodeId());
         buf.writeByte(spellNode.getFrame());
-        encodeParameters(spellNode.getSpellInstance().getParameters(), buf);
+        encodeOverrides(spellNode.getSpellInstance().getOverrides(), buf);
     }
     
     /**
-     * Node parameter overrides, synced so tooltip placeholders show the node's values.
+     * Node overrides (title, icon, tooltip, parameters), synced so the client shows the node's version of the spell.
      */
-    public static void encodeParameters(List<CtxVar<?>> parameters, FriendlyByteBuf buf)
+    public static void encodeOverrides(SpellOverrides overrides, RegistryFriendlyByteBuf buf)
     {
-        CompoundTag tag = new CompoundTag();
-        tag.put("p", SpellsCodecs.CTX_VAR.listOf().encodeStart(NbtOps.INSTANCE, parameters).getOrThrow());
-        buf.writeNbt(tag);
+        ByteBufCodecs.fromCodecWithRegistries(SpellsCodecs.SPELL_OVERRIDES_SYNC).encode(buf, overrides);
     }
     
-    public static List<CtxVar<?>> decodeParameters(FriendlyByteBuf buf)
+    public static SpellOverrides decodeOverrides(RegistryFriendlyByteBuf buf)
     {
-        CompoundTag tag = buf.readNbt();
-        if(tag == null || !tag.contains("p"))
-        {
-            return new LinkedList<>();
-        }
-        return new LinkedList<>(SpellsCodecs.CTX_VAR.listOf().parse(NbtOps.INSTANCE, tag.get("p")).getOrThrow());
+        return ByteBufCodecs.fromCodecWithRegistries(SpellsCodecs.SPELL_OVERRIDES_SYNC).decode(buf);
     }
     
     public static SpellTree decodeTree(Registry<Spell> registry, RegistryFriendlyByteBuf buf)
@@ -146,8 +141,8 @@ public class SpellTreeSerializer
         List<Requirement> learnRequirements = decodeRequirements(buf);
         ResourceLocation id = buf.readResourceLocation();
         int frame = buf.readByte();
-        List<CtxVar<?>> parameters = decodeParameters(buf);
+        SpellOverrides overrides = decodeOverrides(buf);
         
-        return new SpellNode(id, SpellInstance.direct(spell, parameters), levelCost, hiddenRequirements, learnRequirements, frame);
+        return new SpellNode(id, SpellInstance.direct(spell, overrides), levelCost, hiddenRequirements, learnRequirements, frame);
     }
 }

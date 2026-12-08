@@ -29,7 +29,7 @@ import java.util.function.Consumer;
 /**
  * A spell a player can run. Either a {@link Direct} reference straight to a {@link Spell} registry entry,
  * or a {@link TreeNode} reference to a {@link de.cas_ual_ty.spells.progression.SpellNode} - which overrides
- * the referenced spell's parameters with whatever that node bakes in. There is no third layer:
+ * the referenced spell with whatever that node bakes in ({@link SpellOverrides}). There is no third layer:
  * a {@link TreeNode} is a pure reference to a node's own values, it does not carry further overrides itself.
  */
 public abstract class SpellInstance
@@ -38,8 +38,22 @@ public abstract class SpellInstance
     {
     }
 
+    /**
+     * The referenced spell as registered, without overrides. Use for identity (registry key, "is this spell X");
+     * use {@link #getResolvedSpell()} for anything that is shown or run.
+     */
     public abstract Holder<Spell> getSpell();
 
+    /**
+     * The spell with this instance's {@link SpellOverrides} applied (title, icon, tooltip, parameters, events, actions).
+     */
+    public abstract Spell getResolvedSpell();
+
+    public abstract SpellOverrides getOverrides();
+
+    /**
+     * Only the overridden parameters, see {@link SpellOverrides#getParameters()}. The full set is in {@link #getResolvedSpell()}.
+     */
     public abstract List<CtxVar<?>> getParameters();
 
     @Nullable
@@ -180,7 +194,7 @@ public abstract class SpellInstance
         // the spell's own event map decides which activation that turns into, so different event ids can be
         // configured to fire the same activation. A preResolved run (see forceRun above) already passes a
         // real activation directly via this same parameter and skips this lookup entirely.
-        String activation = preResolved ? event : getSpell().value().getEventActivation(event);
+        String activation = preResolved ? event : getResolvedSpell().getEventActivation(event);
 
         if(activation != null && !level.isClientSide)
         {
@@ -208,8 +222,8 @@ public abstract class SpellInstance
             ctx.getOrCreateTargetGroup(BuiltinTargetGroups.OWNER.targetGroup).addTargets(Target.of(owner));
         }
 
-        getSpell().value().getParameters().forEach(ctx::initCtxVar);
-        getParameters().forEach(ctx::initCtxVar);
+        // already merged: the spell's parameters with the overrides on top
+        getResolvedSpell().getParameters().forEach(ctx::initCtxVar);
 
         return ctx;
     }
@@ -233,14 +247,14 @@ public abstract class SpellInstance
         return null;
     }
 
-    public static Direct direct(Holder<Spell> spell, List<CtxVar<?>> parameters)
+    public static Direct direct(Holder<Spell> spell, SpellOverrides overrides)
     {
-        return new Direct(spell, parameters);
+        return new Direct(spell, overrides);
     }
 
     public static Direct direct(Holder<Spell> spell)
     {
-        return direct(spell, new LinkedList<>());
+        return direct(spell, new SpellOverrides());
     }
 
     public static TreeNode treeNode(FullSpellNodeId nodeId, Direct resolved)
@@ -249,24 +263,41 @@ public abstract class SpellInstance
     }
 
     /**
-     * References a {@link Spell} registry entry directly. Owns its own parameter overrides.
+     * References a {@link Spell} registry entry directly. Owns its own {@link SpellOverrides}.
      * This is also what every {@link de.cas_ual_ty.spells.progression.SpellNode} stores internally.
      */
     public static final class Direct extends SpellInstance
     {
         private final Holder<Spell> spell;
-        private final List<CtxVar<?>> parameters;
+        private final SpellOverrides overrides;
+        @Nullable
+        private Spell resolved;
 
-        private Direct(Holder<Spell> spell, List<CtxVar<?>> parameters)
+        private Direct(Holder<Spell> spell, SpellOverrides overrides)
         {
             this.spell = spell;
-            this.parameters = parameters;
+            this.overrides = overrides;
         }
 
         public Direct addParameter(CtxVar<?> ctxVar)
         {
-            parameters.add(ctxVar);
+            return editOverrides(o -> o.addParameter(ctxVar));
+        }
+
+        /**
+         * Use this instead of changing {@link #getOverrides()} directly, so the cached resolved spell is rebuilt.
+         */
+        public Direct editOverrides(Consumer<SpellOverrides> editor)
+        {
+            editor.accept(overrides);
+            resolved = null;
             return this;
+        }
+
+        @Override
+        public SpellOverrides getOverrides()
+        {
+            return overrides;
         }
 
         @Override
@@ -276,9 +307,26 @@ public abstract class SpellInstance
         }
 
         @Override
+        public Spell getResolvedSpell()
+        {
+            if(overrides.isEmpty())
+            {
+                return spell.value();
+            }
+
+            // lazy: registry holders are not bound yet while spell trees are being parsed
+            if(resolved == null)
+            {
+                resolved = overrides.apply(spell.value());
+            }
+
+            return resolved;
+        }
+
+        @Override
         public List<CtxVar<?>> getParameters()
         {
-            return parameters;
+            return overrides.getParameters();
         }
 
         @Override
@@ -291,7 +339,7 @@ public abstract class SpellInstance
         @Override
         public Direct copy()
         {
-            return new Direct(spell, new LinkedList<>(parameters));
+            return new Direct(spell, overrides.copy());
         }
 
         @Override
@@ -320,6 +368,18 @@ public abstract class SpellInstance
         public Holder<Spell> getSpell()
         {
             return resolved.getSpell();
+        }
+
+        @Override
+        public Spell getResolvedSpell()
+        {
+            return resolved.getResolvedSpell();
+        }
+
+        @Override
+        public SpellOverrides getOverrides()
+        {
+            return resolved.getOverrides();
         }
 
         @Override

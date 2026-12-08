@@ -4,8 +4,8 @@ import de.cas_ual_ty.spells.SpellsAndShields;
 import de.cas_ual_ty.spells.client.ClientMessageHandler;
 import de.cas_ual_ty.spells.progression.FullSpellNodeId;
 import de.cas_ual_ty.spells.progression.SpellTreeSerializer;
-import de.cas_ual_ty.spells.spell.variable.CtxVar;
-import net.minecraft.network.FriendlyByteBuf;
+import de.cas_ual_ty.spells.spell.SpellOverrides;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
@@ -15,17 +15,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * @param parameters per slot: the instance's own parameter overrides (eg. from its spell tree node), so tooltips show the right values
+ * @param overrides per slot: the instance's {@link SpellOverrides} (eg. from its spell tree node), so the client shows the right title, icon, tooltip and values
  */
-public record SpellsSyncMessage(int entityId, ResourceLocation[] spells, FullSpellNodeId[] nodeIds, int[] cooldowns, List<List<CtxVar<?>>> parameters) implements CustomPacketPayload
+public record SpellsSyncMessage(int entityId, ResourceLocation[] spells, FullSpellNodeId[] nodeIds, int[] cooldowns, List<SpellOverrides> overrides) implements CustomPacketPayload
 {
     public static final Type<SpellsSyncMessage> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SpellsAndShields.MOD_ID, "spells_sync"));
-    public static final StreamCodec<FriendlyByteBuf, SpellsSyncMessage> STREAM_CODEC = StreamCodec.of(
+    public static final StreamCodec<RegistryFriendlyByteBuf, SpellsSyncMessage> STREAM_CODEC = StreamCodec.of(
             (buf, msg) ->
             {
-                if(msg.spells().length != msg.nodeIds().length || msg.spells().length != msg.cooldowns().length || msg.spells().length != msg.parameters().size())
+                if(msg.spells().length != msg.nodeIds().length || msg.spells().length != msg.cooldowns().length || msg.spells().length != msg.overrides().size())
                 {
-                    throw new IllegalStateException("SpellsSyncMessage: spells/nodeIds/cooldowns/parameters length mismatch (" + msg.spells().length + " vs " + msg.nodeIds().length + " vs " + msg.cooldowns().length + " vs " + msg.parameters().size() + ")");
+                    throw new IllegalStateException("SpellsSyncMessage: spells/nodeIds/cooldowns/overrides length mismatch (" + msg.spells().length + " vs " + msg.nodeIds().length + " vs " + msg.cooldowns().length + " vs " + msg.overrides().size() + ")");
                 }
 
                 buf.writeInt(msg.entityId());
@@ -59,9 +59,9 @@ public record SpellsSyncMessage(int entityId, ResourceLocation[] spells, FullSpe
                 {
                     buf.writeVarInt(cooldown);
                 }
-                for(List<CtxVar<?>> parameters : msg.parameters())
+                for(SpellOverrides overrides : msg.overrides())
                 {
-                    SpellTreeSerializer.encodeParameters(parameters, buf);
+                    SpellTreeSerializer.encodeOverrides(overrides, buf);
                 }
             },
             buf ->
@@ -82,12 +82,12 @@ public record SpellsSyncMessage(int entityId, ResourceLocation[] spells, FullSpe
                 {
                     cooldowns[i] = buf.readVarInt();
                 }
-                List<List<CtxVar<?>>> parameters = new ArrayList<>(spells.length);
+                List<SpellOverrides> overrides = new ArrayList<>(spells.length);
                 for(int i = 0; i < spells.length; ++i)
                 {
-                    parameters.add(SpellTreeSerializer.decodeParameters(buf));
+                    overrides.add(SpellTreeSerializer.decodeOverrides(buf));
                 }
-                return new SpellsSyncMessage(entityId, spells, ids, cooldowns, parameters);
+                return new SpellsSyncMessage(entityId, spells, ids, cooldowns, overrides);
             }
     );
 
