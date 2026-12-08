@@ -7,14 +7,19 @@ import de.cas_ual_ty.spells.client.SpellsKeyBindings;
 import de.cas_ual_ty.spells.client.progression.SpellNodeWidget;
 import de.cas_ual_ty.spells.spell.SpellHelper;
 import de.cas_ual_ty.spells.spell.SpellInstance;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec2;
 import org.joml.Matrix4f;
+import org.joml.Vector2i;
+
+import java.util.List;
 
 public class RadialMenu extends Screen
 {
@@ -213,6 +218,24 @@ public class RadialMenu extends Screen
                     RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
                     guiGraphics.drawCenteredString(font, String.valueOf((cooldown + 20 - 1) / 20), Math.round(pos.x) + iconWidth / 2, Math.round(pos.y) + (iconHeight - font.lineHeight) / 2, -1);
                 }
+            }
+        }
+
+        // name of the hovered spell, centered below the wheel (outside of it, so it never covers the ring or the center)
+        if(hovered >= 0 && hovered < holder.getSlots())
+        {
+            SpellInstance spell = holder.getSpell(hovered);
+
+            if(spell != null)
+            {
+                Component title = spell.getResolvedSpell().getTitle().copy().withStyle(ChatFormatting.YELLOW);
+
+                // own positioner instead of the mouse-following default: centered below the wheel
+                // (+4 so the tooltip background/border, which is drawn around this position, stays off the ring)
+                ClientTooltipPositioner belowWheel = (screenWidth, screenHeight, mouseX, mouseY, tooltipWidth, tooltipHeight) ->
+                        new Vector2i(Math.round(center.x) - tooltipWidth / 2, Math.round(center.y + outerDist) + 4 + 4);
+
+                guiGraphics.renderTooltip(font, List.of(title.getVisualOrderText()), belowWheel, pMouseX, pMouseY);
             }
         }
     }
