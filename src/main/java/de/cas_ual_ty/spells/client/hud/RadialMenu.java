@@ -261,6 +261,12 @@ public class RadialMenu extends Screen
     }
 
     @Override
+    public void renderBackground(GuiGraphics guiGraphics, int pMouseX, int pMouseY, float pPartialTick)
+    {
+        // no blur and no darkening: the wheel is an overlay over the running game
+    }
+
+    @Override
     public void onClose()
     {
         wasClosed = true;
