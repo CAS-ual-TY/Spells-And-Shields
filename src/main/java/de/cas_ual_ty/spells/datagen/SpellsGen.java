@@ -79,9 +79,11 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import java.text.DecimalFormat;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static de.cas_ual_ty.spells.datagen.SpellFunctionsGen.*;
 
@@ -286,6 +288,7 @@ public class SpellsGen
     
     public void dummy(ResourceLocation rl, String key, String descKey, SpellIcon icon)
     {
+        markDebug(rl);
         addSpell(rl, new Spell(icon, Component.translatable(key))
                 .addTooltip(Component.translatable(descKey))
                 .addTooltip(Component.literal("In Development").withStyle(ChatFormatting.RED).withStyle(ChatFormatting.ITALIC))
@@ -363,7 +366,26 @@ public class SpellsGen
     public void addSpell(ResourceLocation key, Spell spell, SpellKind kind)
     {
         spell.getTooltip().addAll(0, makeTooltipHeader(spell, kind));
+        if(debugSpells.contains(key))
+        {
+            spell.getTooltip().add(0, Component.literal("DEBUG").withStyle(ChatFormatting.RED));
+        }
         context.register(ResourceKey.create(Spells.REGISTRY_KEY, key), spell);
+    }
+
+    /**
+     * Spells for testing/development only. Their tooltip starts with a red "DEBUG" line. Call before {@link #addSpell}.
+     */
+    protected final Set<ResourceLocation> debugSpells = new HashSet<>();
+
+    public void markDebug(ResourceLocation key)
+    {
+        debugSpells.add(key);
+    }
+
+    public void markDebug(String key)
+    {
+        markDebug(ResourceLocation.fromNamespaceAndPath(modId, key));
     }
 
     /**
@@ -1904,6 +1926,10 @@ public class SpellsGen
 
         // test spells - CustomParticleEmitter demos, throwaway
         ResourceLocation testIconRl = ResourceLocation.fromNamespaceAndPath(modId, "textures/spell/rainbow.png");
+        markDebug("rainbow_test_ar");
+        markDebug("rainbow_test_aa");
+        markDebug("rainbow_test_rr");
+        markDebug("rainbow_test_ra");
 
         addSpell("rainbow_test_ar", new Spell(DefaultSpellIcon.make(testIconRl), Component.literal("Rainbow Test AR"))
                 // tooltip tests: odd values, half icons, translation arguments

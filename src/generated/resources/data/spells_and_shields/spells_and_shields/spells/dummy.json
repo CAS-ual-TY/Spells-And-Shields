@@ -8,6 +8,10 @@
   },
   "s3/tooltip": [
     {
+      "color": "red",
+      "text": "DEBUG"
+    },
+    {
       "translate": "spell.spells_and_shields.dummy.desc"
     },
     {

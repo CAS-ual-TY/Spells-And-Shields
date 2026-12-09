@@ -6,6 +6,10 @@
   },
   "s3/tooltip": [
     {
+      "color": "red",
+      "text": "DEBUG"
+    },
+    {
       "extra": [
         ": ",
         {
