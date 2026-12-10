@@ -1911,6 +1911,7 @@ public class SpellsGen
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL), Map.of(), Map.of("targets", "_targets")))
                 .addAction(SourcedKnockbackAction.make(ACTIVE, "targets", DOUBLE.reference("knockback_strength"), OWNER))
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.BURN_MANA_COST), Map.of(), Map.of(), Map.of()))
+                .addAction(PlayAnimationAction.make(ACTIVE, OWNER, STRING.immediate(PlayerAnimations.STAB_BOTH.toString()), STRING.immediate(PlayerAnimations.STAB_BOTH_1P.toString())))
                 .addAction(CustomParticleEmitterMotionAction.make(ACTIVE, "eye_pos", INT.immediate(30), INT.immediate(20), INT.immediate(0), INT.immediate(0), CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE, List.of("look_dir"), "look_dir * 0.5 + dir * 0.2", "(look_dir * 0.6 + dir * 0.15) * (1.0 - " + FX_AGE + ")", fxColor(new String[] {"C8D6DE", "FFFFFF"}), FX_FADE_OUT, "8 + next_int(6)", List.of(new CustomParticleInitEntry(VEC3, "dir", FX_RANDOM_DIR), new CustomParticleInitEntry(DOUBLE, "shade", "random_double()"))))
                 .addAction(fxBurst(ACTIVE, "targets", new String[] {"C8D6DE", "FFFFFF"}, 8, 0.15, 1.0, 10, 0.0))
                 .addAction(PlaySoundAction.make(ACTIVE, OWNER, SoundEvents.PLAYER_BREATH, ONE_D, ONE_D))

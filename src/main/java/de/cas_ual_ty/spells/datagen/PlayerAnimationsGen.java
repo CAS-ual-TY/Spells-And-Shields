@@ -98,6 +98,7 @@ public class PlayerAnimationsGen implements DataProvider
     {
         return CompletableFuture.allOf(
                 writePairWithOff(output, PlayerAnimations.STAB, PlayerAnimations.STAB_OFF, PlayerAnimations.STAB_1P, PlayerAnimations.STAB_1P_OFF, stab(), reverse(stab()), stab1p(), reverse(stab1p())),
+                writePair(output, PlayerAnimations.STAB_BOTH, PlayerAnimations.STAB_BOTH_1P, stabBoth(), stabBoth1p()),
                 writePairWithOff(output, PlayerAnimations.WHIP, PlayerAnimations.WHIP_OFF, PlayerAnimations.WHIP_1P, PlayerAnimations.WHIP_1P_OFF, whip(), reverse(whip()), whip1p(), reverse(whip1p())),
                 writePairWithOff(output, PlayerAnimations.THROW, PlayerAnimations.THROW_OFF, PlayerAnimations.THROW_1P, PlayerAnimations.THROW_1P_OFF, throwing(), reverse(throwing()), throwing1p(), reverse(throwing1p()))
         );
@@ -153,6 +154,57 @@ public class PlayerAnimationsGen implements DataProvider
                 "0.35", eased(0, -20, 0, EASE_IN_QUAD),
                 "0.5", vec(0, 0, 0)
         )));
+        animation.add("bones", bones);
+
+        return animation;
+    }
+
+    /**
+     * Both arms thrust forward at once (eg. a push), no body twist so it stays symmetric. The left arm is the
+     * mirrored right arm.
+     */
+    protected JsonObject stabBoth()
+    {
+        JsonObject animation = animation(0.5, false);
+
+        JsonObject rightArm = bone(ROTATION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.15", vec(-90, 8, 0),
+                "0.35", eased(-90, 8, 0, EASE_IN_QUAD),
+                "0.5", vec(0, 0, 0)
+        ));
+
+        JsonObject bones = new JsonObject();
+        bones.add(RIGHT_ARM, rightArm);
+        bones.add(LEFT_ARM, mirrorBone(rightArm));
+        animation.add("bones", bones);
+
+        return animation;
+    }
+
+    protected JsonObject stabBoth1p()
+    {
+        JsonObject animation = animation(1.6, false);
+
+        JsonObject rightArm = new JsonObject();
+        rightArm.add(ROTATION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.10", vec(-90, 10, 5),
+                "0.35", eased(-90, 10, 5, LINEAR),
+                "0.6", vec(0, 0, 0)
+        ));
+        rightArm.add(POSITION, track(
+                "0.0", vec(0, 0, 2),
+                "0.10", vec(0, 0, 2),
+                "0.20", vec(0, 0, -7),
+                "0.35", eased(0, 0, -6, LINEAR),
+                "0.6", vec(0, 0, 0)
+        ));
+
+        // a left_arm track also makes the off hand show up in first person
+        JsonObject bones = new JsonObject();
+        bones.add(RIGHT_ARM, rightArm);
+        bones.add(LEFT_ARM, mirrorBone(rightArm));
         animation.add("bones", bones);
 
         return animation;
