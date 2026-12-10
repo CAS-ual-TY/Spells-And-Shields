@@ -1,6 +1,11 @@
 package de.cas_ual_ty.spells.spell.action.fx;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.MapLike;
+import com.mojang.serialization.RecordBuilder;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.client.particle.CustomParticleAttachMode;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
@@ -18,6 +23,8 @@ import net.minecraft.server.level.ServerLevel;
 
 import java.util.LinkedList;
 import java.util.List;
+import java.util.function.BiFunction;
+import java.util.stream.Stream;
 
 /**
  * Shared fields/codec helpers for {@link CustomParticleEmitterMotionAction}/{@link CustomParticleEmitterPositionAction}.
@@ -48,14 +55,54 @@ public abstract class CustomParticleEmitterActionBase extends AffectTypeAction<P
         return CtxVarTypes.INT.get().refCodec().optionalFieldOf(ParamNames.paramInt("delay"), CtxVarTypes.INT.get().immediate(0)).forGetter(CustomParticleEmitterActionBase::getDelay);
     }
 
-    public static <T extends CustomParticleEmitterActionBase> RecordCodecBuilder<T, CustomParticleAttachMode> positionAttachModeCodec()
+    public static <T extends CustomParticleEmitterActionBase> RecordCodecBuilder<T, DynamicCtxVar<String>> positionAttachModeCodec()
     {
-        return CustomParticleAttachMode.CODEC.fieldOf("position_attach_mode").forGetter(CustomParticleEmitterActionBase::getPositionAttachMode);
+        return attachModeCodec("position_attach_mode").forGetter(CustomParticleEmitterActionBase::getPositionAttachMode);
     }
 
-    public static <T extends CustomParticleEmitterActionBase> RecordCodecBuilder<T, CustomParticleAttachMode> rotationAttachModeCodec()
+    public static <T extends CustomParticleEmitterActionBase> RecordCodecBuilder<T, DynamicCtxVar<String>> rotationAttachModeCodec()
     {
-        return CustomParticleAttachMode.CODEC.fieldOf("rotation_attach_mode").forGetter(CustomParticleEmitterActionBase::getRotationAttachMode);
+        return attachModeCodec("rotation_attach_mode").forGetter(CustomParticleEmitterActionBase::getRotationAttachMode);
+    }
+
+    /**
+     * {@code "absolute"} or {@code "relative"} (see {@link CustomParticleAttachMode}) under {@code d/string/<name>}, so
+     * it can come from a variable or formula. Files from before it was dynamic still load: they used the plain key
+     * {@code <name>}, read when the new one is missing. Only the new key is written and listed (the wiki's docs read
+     * {@link MapCodec#keys}).
+     */
+    protected static MapCodec<DynamicCtxVar<String>> attachModeCodec(String name)
+    {
+        String key = ParamNames.paramString(name);
+        MapCodec<DynamicCtxVar<String>> current = CtxVarTypes.STRING.get().refCodec().fieldOf(key);
+        MapCodec<DynamicCtxVar<String>> legacy = CtxVarTypes.STRING.get().refCodec().fieldOf(name);
+
+        return new MapCodec<>()
+        {
+            @Override
+            public <O> Stream<O> keys(DynamicOps<O> ops)
+            {
+                return current.keys(ops);
+            }
+
+            @Override
+            public <O> DataResult<DynamicCtxVar<String>> decode(DynamicOps<O> ops, MapLike<O> input)
+            {
+                return input.get(key) == null && input.get(name) != null ? legacy.decode(ops, input) : current.decode(ops, input);
+            }
+
+            @Override
+            public <O> RecordBuilder<O> encode(DynamicCtxVar<String> input, DynamicOps<O> ops, RecordBuilder<O> prefix)
+            {
+                return current.encode(input, ops, prefix);
+            }
+        };
+    }
+
+    /** A fixed attach mode, as stored in the action. */
+    public static DynamicCtxVar<String> attachMode(CustomParticleAttachMode mode)
+    {
+        return CtxVarTypes.STRING.get().immediate(mode.getSerializedName());
     }
 
     public static <T extends CustomParticleEmitterActionBase> RecordCodecBuilder<T, List<String>> capturedVariablesCodec()
@@ -89,8 +136,8 @@ public abstract class CustomParticleEmitterActionBase extends AffectTypeAction<P
     protected DynamicCtxVar<Integer> totalLifetime;
     protected DynamicCtxVar<Integer> period;
     protected DynamicCtxVar<Integer> delay;
-    protected CustomParticleAttachMode positionAttachMode;
-    protected CustomParticleAttachMode rotationAttachMode;
+    protected DynamicCtxVar<String> positionAttachMode;
+    protected DynamicCtxVar<String> rotationAttachMode;
     protected List<String> capturedVariables;
     protected String color;
     protected String alpha;
@@ -102,7 +149,7 @@ public abstract class CustomParticleEmitterActionBase extends AffectTypeAction<P
         super(type);
     }
 
-    public CustomParticleEmitterActionBase(SpellActionType<?> type, String activation, String multiTargets, DynamicCtxVar<Integer> count, DynamicCtxVar<Integer> totalLifetime, DynamicCtxVar<Integer> period, DynamicCtxVar<Integer> delay, CustomParticleAttachMode positionAttachMode, CustomParticleAttachMode rotationAttachMode, List<String> capturedVariables, String color, String alpha, String particleLifetime, List<CustomParticleInitEntry> initialize)
+    public CustomParticleEmitterActionBase(SpellActionType<?> type, String activation, String multiTargets, DynamicCtxVar<Integer> count, DynamicCtxVar<Integer> totalLifetime, DynamicCtxVar<Integer> period, DynamicCtxVar<Integer> delay, DynamicCtxVar<String> positionAttachMode, DynamicCtxVar<String> rotationAttachMode, List<String> capturedVariables, String color, String alpha, String particleLifetime, List<CustomParticleInitEntry> initialize)
     {
         super(type, activation, multiTargets);
         this.count = count;
@@ -166,14 +213,25 @@ public abstract class CustomParticleEmitterActionBase extends AffectTypeAction<P
         return delay;
     }
 
-    public CustomParticleAttachMode getPositionAttachMode()
+    public DynamicCtxVar<String> getPositionAttachMode()
     {
         return positionAttachMode;
     }
 
-    public CustomParticleAttachMode getRotationAttachMode()
+    public DynamicCtxVar<String> getRotationAttachMode()
     {
         return rotationAttachMode;
+    }
+
+    /**
+     * Resolves both attach modes and sends the emitter built from them. Nothing is sent if either one is missing or
+     * not a valid mode, like any other unresolvable value.
+     */
+    protected void sendEmitter(SpellContext ctx, PositionTarget target, BiFunction<CustomParticleAttachMode, CustomParticleAttachMode, CustomParticleEmitterClientAction> clientAction)
+    {
+        positionAttachMode.getValue(ctx).flatMap(CustomParticleAttachMode::byName).ifPresent(position ->
+                rotationAttachMode.getValue(ctx).flatMap(CustomParticleAttachMode::byName).ifPresent(rotation ->
+                        sendEmitter(target, clientAction.apply(position, rotation))));
     }
 
     public List<String> getCapturedVariables()

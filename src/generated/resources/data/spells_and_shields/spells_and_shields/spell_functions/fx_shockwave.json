@@ -21,6 +21,16 @@
       "var/name": "fx_lifetime"
     },
     {
+      "type": "spells_and_shields:string",
+      "value": "absolute",
+      "var/name": "fx_position_attach_mode"
+    },
+    {
+      "type": "spells_and_shields:string",
+      "value": "absolute",
+      "var/name": "fx_rotation_attach_mode"
+    },
+    {
       "type": "spells_and_shields:double",
       "value": 0.15,
       "var/name": "fx_speed"
@@ -47,6 +57,8 @@
       "d/int/delay": 0,
       "d/int/period": 0,
       "d/int/total_lifetime": "<<fx_lifetime>>",
+      "d/string/position_attach_mode": "<<fx_position_attach_mode>>",
+      "d/string/rotation_attach_mode": "<<fx_rotation_attach_mode>>",
       "initialize": [
         {
           "type": "spells_and_shields:double",
@@ -69,8 +81,6 @@
       "p3/color": "hex_to_vec3(fx_color_from) + (hex_to_vec3(fx_color_to) - hex_to_vec3(fx_color_from)) * shade",
       "p4/alpha": "1.0 - (to_double(age) / to_double(particle_max_age))",
       "p5/particle_lifetime": "fx_lifetime",
-      "position_attach_mode": "absolute",
-      "rotation_attach_mode": "absolute",
       "ts/targets": "_target"
     }
   ]

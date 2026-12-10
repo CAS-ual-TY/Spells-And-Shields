@@ -43,6 +43,11 @@ public class CustomParticleEmitterPositionAction extends CustomParticleEmitterAc
 
     public static CustomParticleEmitterPositionAction make(Object activation, Object multiTargets, DynamicCtxVar<Integer> count, DynamicCtxVar<Integer> totalLifetime, DynamicCtxVar<Integer> period, DynamicCtxVar<Integer> delay, CustomParticleAttachMode positionAttachMode, CustomParticleAttachMode rotationAttachMode, List<String> capturedVariables, String position, String color, String alpha, String particleLifetime, List<CustomParticleInitEntry> initialize)
     {
+        return make(activation, multiTargets, count, totalLifetime, period, delay, attachMode(positionAttachMode), attachMode(rotationAttachMode), capturedVariables, position, color, alpha, particleLifetime, initialize);
+    }
+
+    public static CustomParticleEmitterPositionAction make(Object activation, Object multiTargets, DynamicCtxVar<Integer> count, DynamicCtxVar<Integer> totalLifetime, DynamicCtxVar<Integer> period, DynamicCtxVar<Integer> delay, DynamicCtxVar<String> positionAttachMode, DynamicCtxVar<String> rotationAttachMode, List<String> capturedVariables, String position, String color, String alpha, String particleLifetime, List<CustomParticleInitEntry> initialize)
+    {
         return new CustomParticleEmitterPositionAction(SpellActionTypes.CUSTOM_PARTICLE_EMITTER_POSITION.get(), activation.toString(), multiTargets.toString(), count, totalLifetime, period, delay, positionAttachMode, rotationAttachMode, capturedVariables, position, color, alpha, particleLifetime, initialize);
     }
 
@@ -58,7 +63,7 @@ public class CustomParticleEmitterPositionAction extends CustomParticleEmitterAc
         super(type);
     }
 
-    public CustomParticleEmitterPositionAction(SpellActionType<?> type, String activation, String multiTargets, DynamicCtxVar<Integer> count, DynamicCtxVar<Integer> totalLifetime, DynamicCtxVar<Integer> period, DynamicCtxVar<Integer> delay, CustomParticleAttachMode positionAttachMode, CustomParticleAttachMode rotationAttachMode, List<String> capturedVariables, String position, String color, String alpha, String particleLifetime, List<CustomParticleInitEntry> initialize)
+    public CustomParticleEmitterPositionAction(SpellActionType<?> type, String activation, String multiTargets, DynamicCtxVar<Integer> count, DynamicCtxVar<Integer> totalLifetime, DynamicCtxVar<Integer> period, DynamicCtxVar<Integer> delay, DynamicCtxVar<String> positionAttachMode, DynamicCtxVar<String> rotationAttachMode, List<String> capturedVariables, String position, String color, String alpha, String particleLifetime, List<CustomParticleInitEntry> initialize)
     {
         super(type, activation, multiTargets, count, totalLifetime, period, delay, positionAttachMode, rotationAttachMode, capturedVariables, color, alpha, particleLifetime, initialize);
         this.position = position;
@@ -75,7 +80,7 @@ public class CustomParticleEmitterPositionAction extends CustomParticleEmitterAc
         count.getValue(ctx).ifPresent(countValue -> totalLifetime.getValue(ctx).ifPresent(totalLifetimeValue -> period.getValue(ctx).ifPresent(periodValue -> delay.getValue(ctx).ifPresent(delayValue ->
         {
             List<CtxVar<?>> captured = captureVariables(ctx);
-            sendEmitter(target, new CustomParticleEmitterClientAction(entityId(target), target.getPosition(), positionAttachMode, rotationAttachMode, countValue, totalLifetimeValue, periodValue, delayValue, "", "", position, color, alpha, particleLifetime, captured, initialize));
+            sendEmitter(ctx, target, (positionMode, rotationMode) -> new CustomParticleEmitterClientAction(entityId(target), target.getPosition(), positionMode, rotationMode, countValue, totalLifetimeValue, periodValue, delayValue, "", "", position, color, alpha, particleLifetime, captured, initialize));
         }))));
     }
 }

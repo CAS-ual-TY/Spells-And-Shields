@@ -139,6 +139,8 @@
       "d/int/delay": 0,
       "d/int/period": 0,
       "d/int/total_lifetime": 100,
+      "d/string/position_attach_mode": "relative",
+      "d/string/rotation_attach_mode": "relative",
       "initialize": [
         {
           "type": "spells_and_shields:double",
@@ -149,8 +151,6 @@
       "p1/position": "vec3(cos(to_radians(offset + to_double(age) * 24.0)), sin(to_radians(offset + to_double(age) * 24.0)), 0.0) * 0.35",
       "p2/color": "hex_to_vec3(bolt_color)",
       "p3/alpha": "0.9",
-      "position_attach_mode": "relative",
-      "rotation_attach_mode": "relative",
       "ts/targets": "projectile"
     },
     {

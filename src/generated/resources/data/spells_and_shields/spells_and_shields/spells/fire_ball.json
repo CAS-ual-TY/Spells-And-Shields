@@ -210,6 +210,8 @@
       "d/int/delay": 0,
       "d/int/period": 0,
       "d/int/total_lifetime": 200,
+      "d/string/position_attach_mode": "relative",
+      "d/string/rotation_attach_mode": "relative",
       "initialize": [
         {
           "type": "spells_and_shields:vec3",
@@ -230,8 +232,6 @@
       "p1/position": "dir * (0.25 + 0.08 * sin(to_radians(to_double(age * 30) + phase)))",
       "p2/color": "vec3(1.0, 0.35 + 0.5 * shade, 0.05)",
       "p3/alpha": "0.9",
-      "position_attach_mode": "relative",
-      "rotation_attach_mode": "relative",
       "ts/targets": "projectile"
     },
     {
@@ -241,6 +241,8 @@
       "d/int/delay": 0,
       "d/int/period": 1,
       "d/int/total_lifetime": 200,
+      "d/string/position_attach_mode": "absolute",
+      "d/string/rotation_attach_mode": "absolute",
       "initialize": [
         {
           "type": "spells_and_shields:double",
@@ -263,8 +265,6 @@
       "p3/color": "vec3(1.0 - 0.4 * to_double(age) / to_double(particle_max_age), (0.75 - 0.65 * to_double(age) / to_double(particle_max_age)) * (0.8 + 0.2 * shade), 0.05)",
       "p4/alpha": "1.0 - to_double(age) / to_double(particle_max_age)",
       "p5/particle_lifetime": "10 + next_int(10)",
-      "position_attach_mode": "absolute",
-      "rotation_attach_mode": "absolute",
       "ts/targets": "projectile"
     },
     {

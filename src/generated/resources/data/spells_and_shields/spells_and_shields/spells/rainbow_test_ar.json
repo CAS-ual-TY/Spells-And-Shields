@@ -101,6 +101,8 @@
       "d/int/delay": 0,
       "d/int/period": 1,
       "d/int/total_lifetime": 200,
+      "d/string/position_attach_mode": "absolute",
+      "d/string/rotation_attach_mode": "relative",
       "initialize": [
         {
           "type": "spells_and_shields:int",
@@ -122,8 +124,6 @@
       "p2/motion": "vec3(0.0, 0.0, 0.0)",
       "p3/color": "colour",
       "p4/alpha": "1.0",
-      "position_attach_mode": "absolute",
-      "rotation_attach_mode": "relative",
       "ts/targets": "projectile"
     }
   ]

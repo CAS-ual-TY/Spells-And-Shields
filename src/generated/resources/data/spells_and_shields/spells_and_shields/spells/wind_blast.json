@@ -121,6 +121,8 @@
       "d/int/delay": 0,
       "d/int/period": 0,
       "d/int/total_lifetime": 20,
+      "d/string/position_attach_mode": "absolute",
+      "d/string/rotation_attach_mode": "absolute",
       "initialize": [
         {
           "type": "spells_and_shields:vec3",
@@ -138,8 +140,6 @@
       "p3/color": "hex_to_vec3('C8D6DE') + (hex_to_vec3('FFFFFF') - hex_to_vec3('C8D6DE')) * shade",
       "p4/alpha": "1.0 - (to_double(age) / to_double(particle_max_age))",
       "p5/particle_lifetime": "8 + next_int(6)",
-      "position_attach_mode": "absolute",
-      "rotation_attach_mode": "absolute",
       "ts/targets": "eye_pos"
     },
     {

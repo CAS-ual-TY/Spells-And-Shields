@@ -232,6 +232,24 @@ public class SpellsGen
         return fxCall(SpellFunctions.FX_IMPLODE, activation, target, colors, count, lifetime, new CtxVar<>(DOUBLE, FX_RADIUS, radius), new CtxVar<>(DOUBLE, FX_Y_OFFSET, yOffset));
     }
 
+    /** {@link #fxImplode} with its own attach modes, eg. relative position to follow the target entity while it moves. */
+    public CallFunctionAction fxImplode(Object activation, Object target, String[] colors, int count, double radius, double yOffset, int lifetime, CustomParticleAttachMode positionAttachMode, CustomParticleAttachMode rotationAttachMode)
+    {
+        return fxCall(SpellFunctions.FX_IMPLODE, activation, target, colors, count, lifetime, new CtxVar<>(DOUBLE, FX_RADIUS, radius), new CtxVar<>(DOUBLE, FX_Y_OFFSET, yOffset), fxPositionAttachMode(positionAttachMode), fxRotationAttachMode(rotationAttachMode));
+    }
+
+    /** Overrides an fx function's default position attach mode, see {@link SpellFunctionsGen#FX_POSITION_ATTACH_MODE}. */
+    public static CtxVar<String> fxPositionAttachMode(CustomParticleAttachMode mode)
+    {
+        return new CtxVar<>(STRING, FX_POSITION_ATTACH_MODE, mode.getSerializedName());
+    }
+
+    /** Overrides an fx function's default rotation attach mode, see {@link SpellFunctionsGen#FX_ROTATION_ATTACH_MODE}. */
+    public static CtxVar<String> fxRotationAttachMode(CustomParticleAttachMode mode)
+    {
+        return new CtxVar<>(STRING, FX_ROTATION_ATTACH_MODE, mode.getSerializedName());
+    }
+
     /** Plays a third person + first person animation pair (see {@link PlayerAnimations}) on the target. */
     public PlayAnimationAction playAnimation(Object activation, Object target, ResourceLocation thirdPerson, ResourceLocation firstPerson)
     {
@@ -267,6 +285,12 @@ public class SpellsGen
     public CallFunctionAction fxHelix(Object activation, Object target, String[] colors, int count, double radius, int lifetime)
     {
         return fxCall(SpellFunctions.FX_HELIX, activation, target, colors, count, lifetime, new CtxVar<>(DOUBLE, FX_RADIUS, radius));
+    }
+
+    /** {@link #fxHelix} with its own attach modes, eg. relative position to follow the target entity while it moves. */
+    public CallFunctionAction fxHelix(Object activation, Object target, String[] colors, int count, double radius, int lifetime, CustomParticleAttachMode positionAttachMode, CustomParticleAttachMode rotationAttachMode)
+    {
+        return fxCall(SpellFunctions.FX_HELIX, activation, target, colors, count, lifetime, new CtxVar<>(DOUBLE, FX_RADIUS, radius), fxPositionAttachMode(positionAttachMode), fxRotationAttachMode(rotationAttachMode));
     }
 
     /** Glowing ball circling a projectile for its whole flight. */
@@ -1462,7 +1486,7 @@ public class SpellsGen
                 .addAction(fxHelix("success", "departure", FX_ENDER, 24, 0.6, 20))
                 .addAction(TeleportToAction.make("success", OWNER, "teleport_position"))
                 .addAction(playAnimation("success", OWNER, PlayerAnimations.RAISE, PlayerAnimations.RAISE_1P))
-                .addAction(fxHelix("success", "teleport_position", FX_ENDER, 24, 0.6, 20))
+                .addAction(fxHelix("success", OWNER, FX_ENDER, 24, 0.6, 20, CustomParticleAttachMode.RELATIVE, CustomParticleAttachMode.ABSOLUTE))
                 .addAction(PlaySoundAction.make("success", OWNER, SoundEvents.ENDERMAN_TELEPORT, ONE_D, ONE_D))
                 .addAction(PlaySoundAction.make(ACTIVE, OWNER, SoundEvents.ENDERMAN_SCREAM, ONE_D, ONE_D))
                 
@@ -1491,7 +1515,7 @@ public class SpellsGen
                 .addAction(fxHelix("success", "departure", FX_ENDER, 24, 0.6, 20))
                 .addAction(TeleportToAction.make("success", "player", "teleport_position"))
                 .addAction(playAnimation("success", OWNER, PlayerAnimations.STAB, PlayerAnimations.STAB_1P))
-                .addAction(fxHelix("success", "teleport_position", FX_ENDER, 24, 0.6, 20))
+                .addAction(fxHelix("success", "player", FX_ENDER, 24, 0.6, 20, CustomParticleAttachMode.RELATIVE, CustomParticleAttachMode.ABSOLUTE))
                 .addAction(PlaySoundAction.make("success", "player", SoundEvents.ENDERMAN_TELEPORT, ONE_D, ONE_D))
                 .addAction(PlaySoundAction.make("fail", OWNER, SoundEvents.ENDERMAN_SCREAM, ONE_D, ONE_D))
                 
@@ -1522,7 +1546,7 @@ public class SpellsGen
                 .addAction(fxHelix("teleport", "departure", FX_ENDER, 24, 0.6, 20))
                 .addAction(TeleportToAction.make("teleport", OWNER, "teleport_position"))
                 .addAction(playAnimation("teleport", OWNER, PlayerAnimations.STAB, PlayerAnimations.STAB_1P))
-                .addAction(fxHelix("teleport", "teleport_position", FX_ENDER, 24, 0.6, 20))
+                .addAction(fxHelix("teleport", OWNER, FX_ENDER, 24, 0.6, 20, CustomParticleAttachMode.RELATIVE, CustomParticleAttachMode.ABSOLUTE))
                 .addAction(PlaySoundAction.make("teleport", OWNER, SoundEvents.ENDERMAN_TELEPORT, ONE_D, ONE_D))
                 .addParameter(DOUBLE, "range", 32D)
                 .addEventHook(ACTIVE)
@@ -1613,7 +1637,7 @@ public class SpellsGen
                 .addAction(AddDelayedSpellAction.make("success", OWNER, "shoot", INT.immediate(20), STRING.immediate(""), eventHookMap()))
                 .addAction(PlaySoundAction.make("sound", HOLDER, SoundEvents.GHAST_WARN, ONE_D, ONE_D))
                 .addAction(playAnimation("sound", HOLDER, PlayerAnimations.RAISE, PlayerAnimations.RAISE_1P))
-                .addAction(fxImplode("sound", HOLDER, new String[] {"FF6A00", "FFD23F"}, 24, 1.5, 1.4, 10))
+                .addAction(fxImplode("sound", HOLDER, new String[] {"FF6A00", "FFD23F"}, 24, 1.5, 1.4, 10, CustomParticleAttachMode.RELATIVE, CustomParticleAttachMode.ABSOLUTE))
                 .addAction(GetEntityUUIDAction.make("shoot", HOLDER, "uuid"))
                 .addAction(GetEntityPositionDirectionMotionAction.make("shoot", HOLDER, "", "direction", ""))
                 .addAction(PutVarAction.makeCompoundTag("shoot", TAG.compile(" put_nbt_uuid(new_tag(), 'Owner', uuid) "), "tag"))
@@ -1883,7 +1907,7 @@ public class SpellsGen
                 .addAction(BranchAction.make(ACTIVE, "pull_loop", BOOLEAN.compile(" pool_size > 0 ")))
                 .addAction(PlaySoundAction.make(ACTIVE, OWNER, SoundEvents.ANVIL_LAND, ONE_D, ONE_D))
                 .addAction(playAnimation(ACTIVE, OWNER, PlayerAnimations.PULL, PlayerAnimations.PULL_1P))
-                .addAction(fxImplode(ACTIVE, OWNER, new String[] {"8A8A8A", "E8E8E8"}, 40, 4.0, 1.0, 14))
+                .addAction(fxImplode(ACTIVE, OWNER, new String[] {"8A8A8A", "E8E8E8"}, 40, 4.0, 1.0, 14, CustomParticleAttachMode.RELATIVE, CustomParticleAttachMode.ABSOLUTE))
                 .addParameter(DOUBLE, "range", 8D)
                 .addParameter(DOUBLE, "pull_speed", 2D)
                 .addEventHook(ACTIVE)

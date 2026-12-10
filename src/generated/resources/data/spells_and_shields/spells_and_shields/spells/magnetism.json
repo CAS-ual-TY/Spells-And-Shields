@@ -171,6 +171,16 @@
           "type": "spells_and_shields:double",
           "value": 1.0,
           "var/name": "fx_y_offset"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "relative",
+          "var/name": "fx_position_attach_mode"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "absolute",
+          "var/name": "fx_rotation_attach_mode"
         }
       ],
       "targets": {

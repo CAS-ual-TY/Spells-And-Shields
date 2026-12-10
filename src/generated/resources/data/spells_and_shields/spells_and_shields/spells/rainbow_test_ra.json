@@ -83,6 +83,8 @@
       "d/int/delay": 0,
       "d/int/period": 0,
       "d/int/total_lifetime": 200,
+      "d/string/position_attach_mode": "relative",
+      "d/string/rotation_attach_mode": "absolute",
       "initialize": [
         {
           "type": "spells_and_shields:int",
@@ -103,8 +105,6 @@
       "p1/position": "(c * source_motion) / columns + vec3(-sin(to_radians(source_pitch)) * sin(to_radians(source_yaw)), cos(to_radians(source_pitch)), sin(to_radians(source_pitch)) * cos(to_radians(source_yaw))) * v_distance * (r - 2.5)",
       "p2/color": "colour",
       "p3/alpha": "1.0",
-      "position_attach_mode": "relative",
-      "rotation_attach_mode": "absolute",
       "ts/targets": "projectile"
     }
   ]

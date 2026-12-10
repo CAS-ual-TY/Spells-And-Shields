@@ -154,6 +154,9 @@ public class SpellFunctionsGen
     public static final String FX_RADIUS = "fx_radius";
     public static final String FX_DRIFT = "fx_drift";
     public static final String FX_RISE = "fx_rise";
+    // "absolute" (stays where it was put) or "relative" (follows the target entity), see CustomParticleAttachMode
+    public static final String FX_POSITION_ATTACH_MODE = "fx_position_attach_mode";
+    public static final String FX_ROTATION_ATTACH_MODE = "fx_rotation_attach_mode";
 
     // formula building blocks for particle emitters
     // a particle's age as 0 (spawn) to 1 (death) - requires a particle lifetime
@@ -220,13 +223,13 @@ public class SpellFunctionsGen
         addFunction(SpellFunctions.SET_COOLDOWN_COST, cooldownDurationDefault(), setCooldownCost());
 
         // particle effects, see the fx section below
-        addFxFunction(SpellFunctions.FX_BURST, fxDefaults(FX_SPEED, FX_Y_OFFSET, FX_GRAVITY), fxBurst());
-        addFxFunction(SpellFunctions.FX_SHOCKWAVE, fxDefaults(FX_SPEED), fxShockwave());
-        addFxFunction(SpellFunctions.FX_IMPLODE, fxDefaults(FX_RADIUS, FX_Y_OFFSET), fxImplode());
-        addFxFunction(SpellFunctions.FX_TRAIL, fxDefaults(FX_DRIFT, FX_RISE, FX_GRAVITY), fxTrail());
-        addFxFunction(SpellFunctions.FX_HELIX, fxDefaults(FX_RADIUS), fxHelix());
-        addFxFunction(SpellFunctions.FX_AURA, fxDefaults(FX_RADIUS), fxAura());
-        addFxFunction(SpellFunctions.FX_CORE, fxDefaults(FX_RADIUS), fxCore());
+        addFxFunction(SpellFunctions.FX_BURST, fxDefaults(CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE, FX_SPEED, FX_Y_OFFSET, FX_GRAVITY), fxBurst());
+        addFxFunction(SpellFunctions.FX_SHOCKWAVE, fxDefaults(CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE, FX_SPEED), fxShockwave());
+        addFxFunction(SpellFunctions.FX_IMPLODE, fxDefaults(CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE, FX_RADIUS, FX_Y_OFFSET), fxImplode());
+        addFxFunction(SpellFunctions.FX_TRAIL, fxDefaults(CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE, FX_DRIFT, FX_RISE, FX_GRAVITY), fxTrail());
+        addFxFunction(SpellFunctions.FX_HELIX, fxDefaults(CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE, FX_RADIUS), fxHelix());
+        addFxFunction(SpellFunctions.FX_AURA, fxDefaults(CustomParticleAttachMode.RELATIVE, CustomParticleAttachMode.ABSOLUTE, FX_RADIUS), fxAura());
+        addFxFunction(SpellFunctions.FX_CORE, fxDefaults(CustomParticleAttachMode.RELATIVE, CustomParticleAttachMode.RELATIVE, FX_RADIUS), fxCore());
 
         // utilities, see the utility section below
         addFunction(SpellFunctions.FIND_TELEPORT_POSITION, findTeleportPositionDefaults(), findTeleportPosition());
@@ -506,7 +509,7 @@ public class SpellFunctionsGen
                 INT.reference(FX_LIFETIME),
                 INT.immediate(0),
                 INT.immediate(0),
-                CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE,
+                STRING.reference(FX_POSITION_ATTACH_MODE), STRING.reference(FX_ROTATION_ATTACH_MODE),
                 List.of(FX_COLOR_FROM, FX_COLOR_TO, FX_SPEED, FX_Y_OFFSET, FX_GRAVITY, FX_LIFETIME),
                 "vec3(0.0, fx_y_offset, 0.0) + dir * 0.15",
                 "dir * (fx_speed * (1.0 - " + FX_AGE + ")) + vec3(0.0, -fx_gravity * to_double(age), 0.0)",
@@ -528,7 +531,7 @@ public class SpellFunctionsGen
                 INT.reference(FX_LIFETIME),
                 INT.immediate(0),
                 INT.immediate(0),
-                CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE,
+                STRING.reference(FX_POSITION_ATTACH_MODE), STRING.reference(FX_ROTATION_ATTACH_MODE),
                 List.of(FX_COLOR_FROM, FX_COLOR_TO, FX_COUNT, FX_SPEED, FX_LIFETIME),
                 "vec3(cos(to_radians(angle)), 0.0, sin(to_radians(angle))) * 0.4 + vec3(0.0, height, 0.0)",
                 "vec3(cos(to_radians(angle)), 0.0, sin(to_radians(angle))) * (fx_speed * (1.0 - 0.7 * " + FX_AGE + "))",
@@ -551,7 +554,7 @@ public class SpellFunctionsGen
                 INT.reference(FX_LIFETIME),
                 INT.immediate(0),
                 INT.immediate(0),
-                CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE,
+                STRING.reference(FX_POSITION_ATTACH_MODE), STRING.reference(FX_ROTATION_ATTACH_MODE),
                 List.of(FX_COLOR_FROM, FX_COLOR_TO, FX_RADIUS, FX_Y_OFFSET, FX_LIFETIME),
                 "vec3(0.0, fx_y_offset, 0.0) + dir * fx_radius",
                 "dir * (-fx_radius / to_double(fx_lifetime))",
@@ -573,7 +576,7 @@ public class SpellFunctionsGen
                 INT.reference(FX_LIFETIME),
                 INT.immediate(1),
                 INT.immediate(0),
-                CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE,
+                STRING.reference(FX_POSITION_ATTACH_MODE), STRING.reference(FX_ROTATION_ATTACH_MODE),
                 List.of(FX_COLOR_FROM, FX_COLOR_TO, FX_COUNT, FX_DRIFT, FX_RISE, FX_GRAVITY),
                 // spread along the stretch travelled since the last tick, so the stream stays seamless at any speed
                 "source_motion * (-t) + dir * 0.1",
@@ -600,7 +603,7 @@ public class SpellFunctionsGen
                 INT.reference(FX_LIFETIME),
                 INT.immediate(0),
                 INT.immediate(0),
-                CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE,
+                STRING.reference(FX_POSITION_ATTACH_MODE), STRING.reference(FX_ROTATION_ATTACH_MODE),
                 List.of(FX_COLOR_FROM, FX_COLOR_TO, FX_COUNT, FX_RADIUS, FX_LIFETIME),
                 "vec3(cos(" + angle + ") * " + radius + ", height + to_double(age) * 0.1, sin(" + angle + ") * " + radius + ")",
                 FX_COLOR,
@@ -622,8 +625,8 @@ public class SpellFunctionsGen
                 INT.reference(FX_LIFETIME),
                 INT.immediate(0),
                 INT.immediate(0),
-                // follows the entity, but not its rotation
-                CustomParticleAttachMode.RELATIVE, CustomParticleAttachMode.ABSOLUTE,
+                // by default follows the entity, but not its rotation
+                STRING.reference(FX_POSITION_ATTACH_MODE), STRING.reference(FX_ROTATION_ATTACH_MODE),
                 List.of(FX_COLOR_FROM, FX_COLOR_TO, FX_RADIUS, FX_LIFETIME),
                 "vec3(cos(to_radians(angle)) * fx_radius, height, sin(to_radians(angle)) * fx_radius)",
                 "vec3(0.0, 0.05, 0.0)",
@@ -646,7 +649,7 @@ public class SpellFunctionsGen
                 INT.reference(FX_LIFETIME),
                 INT.immediate(0),
                 INT.immediate(0),
-                CustomParticleAttachMode.RELATIVE, CustomParticleAttachMode.RELATIVE,
+                STRING.reference(FX_POSITION_ATTACH_MODE), STRING.reference(FX_ROTATION_ATTACH_MODE),
                 List.of(FX_COLOR_FROM, FX_COLOR_TO, FX_RADIUS),
                 "dir * (fx_radius * (1.0 + 0.3 * sin(to_radians(to_double(age * 30) + phase))))",
                 FX_COLOR,
@@ -661,15 +664,18 @@ public class SpellFunctionsGen
     }
 
     /**
-     * Defaults for the given fx parameters - every fx function only declares the ones it actually reads.
+     * Defaults for the given fx parameters - every fx function only declares the ones it actually reads. The attach
+     * modes are each function's own default, a caller can override them (eg. to make an implosion follow the caster).
      */
-    protected List<CtxVar<?>> fxDefaults(String... names)
+    protected List<CtxVar<?>> fxDefaults(CustomParticleAttachMode positionAttachMode, CustomParticleAttachMode rotationAttachMode, String... names)
     {
         List<CtxVar<?>> parameters = new LinkedList<>();
         parameters.add(new CtxVar<>(STRING, FX_COLOR_FROM, "FFFFFF"));
         parameters.add(new CtxVar<>(STRING, FX_COLOR_TO, "FFFFFF"));
         parameters.add(new CtxVar<>(INT, FX_COUNT, 16));
         parameters.add(new CtxVar<>(INT, FX_LIFETIME, 20));
+        parameters.add(new CtxVar<>(STRING, FX_POSITION_ATTACH_MODE, positionAttachMode.getSerializedName()));
+        parameters.add(new CtxVar<>(STRING, FX_ROTATION_ATTACH_MODE, rotationAttachMode.getSerializedName()));
 
         for(String name : names)
         {

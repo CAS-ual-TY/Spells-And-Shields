@@ -21,6 +21,16 @@
       "var/name": "fx_lifetime"
     },
     {
+      "type": "spells_and_shields:string",
+      "value": "relative",
+      "var/name": "fx_position_attach_mode"
+    },
+    {
+      "type": "spells_and_shields:string",
+      "value": "relative",
+      "var/name": "fx_rotation_attach_mode"
+    },
+    {
       "type": "spells_and_shields:double",
       "value": 0.5,
       "var/name": "fx_radius"
@@ -45,6 +55,8 @@
       "d/int/delay": 0,
       "d/int/period": 0,
       "d/int/total_lifetime": "<<fx_lifetime>>",
+      "d/string/position_attach_mode": "<<fx_position_attach_mode>>",
+      "d/string/rotation_attach_mode": "<<fx_rotation_attach_mode>>",
       "initialize": [
         {
           "type": "spells_and_shields:vec3",
@@ -65,8 +77,6 @@
       "p1/position": "dir * (fx_radius * (1.0 + 0.3 * sin(to_radians(to_double(age * 30) + phase))))",
       "p2/color": "hex_to_vec3(fx_color_from) + (hex_to_vec3(fx_color_to) - hex_to_vec3(fx_color_from)) * shade",
       "p3/alpha": "0.9",
-      "position_attach_mode": "relative",
-      "rotation_attach_mode": "relative",
       "ts/targets": "_target"
     }
   ]

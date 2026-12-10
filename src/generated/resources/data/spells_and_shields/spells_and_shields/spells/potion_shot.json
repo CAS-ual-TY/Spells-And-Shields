@@ -149,11 +149,11 @@
       "d/int/delay": 0,
       "d/int/period": 0,
       "d/int/total_lifetime": 100,
+      "d/string/position_attach_mode": "relative",
+      "d/string/rotation_attach_mode": "relative",
       "p1/position": "vec3(sin(to_radians(to_double(age * 25 + index * 45))), cos(to_radians(to_double(age * 25 + index * 45))), 0.0) * 0.15",
       "p2/color": "potion_color",
       "p3/alpha": "0.9",
-      "position_attach_mode": "relative",
-      "rotation_attach_mode": "relative",
       "ts/targets": "projectile"
     },
     {
@@ -166,6 +166,8 @@
       "d/int/delay": 0,
       "d/int/period": 1,
       "d/int/total_lifetime": 100,
+      "d/string/position_attach_mode": "absolute",
+      "d/string/rotation_attach_mode": "absolute",
       "initialize": [
         {
           "type": "spells_and_shields:double",
@@ -188,8 +190,6 @@
       "p3/color": "potion_color * (0.75 + 0.25 * shade)",
       "p4/alpha": "1.0 - to_double(age) / to_double(particle_max_age)",
       "p5/particle_lifetime": "12 + next_int(6)",
-      "position_attach_mode": "absolute",
-      "rotation_attach_mode": "absolute",
       "ts/targets": "projectile"
     },
     {
@@ -234,6 +234,8 @@
       "d/int/delay": 0,
       "d/int/period": 0,
       "d/int/total_lifetime": 20,
+      "d/string/position_attach_mode": "absolute",
+      "d/string/rotation_attach_mode": "absolute",
       "initialize": [
         {
           "type": "spells_and_shields:vec3",
@@ -251,8 +253,6 @@
       "p3/color": "potion_color * (0.75 + 0.25 * shade)",
       "p4/alpha": "1.0 - to_double(age) / to_double(particle_max_age)",
       "p5/particle_lifetime": "15",
-      "position_attach_mode": "absolute",
-      "rotation_attach_mode": "absolute",
       "ts/targets": "entity_hit"
     },
     {
