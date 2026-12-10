@@ -370,6 +370,10 @@ public class SpellsGen
         {
             spell.getTooltip().add(0, Component.literal("DEBUG").withStyle(ChatFormatting.RED));
         }
+        if(tutorialSpells.containsKey(key))
+        {
+            spell.getTooltip().add(0, Component.literal("TUTORIAL " + tutorialSpells.get(key)).withStyle(ChatFormatting.AQUA));
+        }
         context.register(ResourceKey.create(Spells.REGISTRY_KEY, key), spell);
     }
 
@@ -386,6 +390,14 @@ public class SpellsGen
     public void markDebug(String key)
     {
         markDebug(ResourceLocation.fromNamespaceAndPath(modId, key));
+    }
+
+    // spells of the wiki tutorials -> their lesson number, shown as first tooltip line (the wiki strips that line again from the JSON it shows)
+    protected final Map<ResourceLocation, Integer> tutorialSpells = new HashMap<>();
+
+    public void markTutorial(String key, int lesson)
+    {
+        tutorialSpells.put(ResourceLocation.fromNamespaceAndPath(modId, key), lesson);
     }
 
     /**
@@ -2110,8 +2122,181 @@ public class SpellsGen
                 ))
                 .addEventHook(ACTIVE)
         );
+
+        tutorialSpells();
     }
-    
+
+    /**
+     * The spells of the wiki's tutorials (Pack Makers > Tutorials), one per lesson, in the debug "Tutorial" tree.
+     * The wiki shows their generated JSON, so keep them simple and readable: plain values where the lesson
+     * hasn't introduced formulas yet, and no helpers the lesson doesn't explain.
+     * Marked with markTutorial: a "TUTORIAL <lesson>" first tooltip line, which the wiki removes from the JSON it shows.
+     */
+    public void tutorialSpells()
+    {
+        markTutorial(TUTORIAL_SWIFT_STEP, 1);
+        markTutorial(TUTORIAL_TUNABLE_STEP, 2);
+        markTutorial(TUTORIAL_MANA_STRIKE, 3);
+        markTutorial(TUTORIAL_MAGIC_BOLT, 4);
+        markTutorial(TUTORIAL_FROST_AURA, 5);
+        markTutorial(TUTORIAL_LONG_SHOT, 6);
+        markTutorial(TUTORIAL_FUNCTION_STRIKE, 7);
+        markTutorial(TUTORIAL_POLISHED_BOLT, 8);
+
+        // lesson 1: a spell built (almost) only from function calls
+        addSpell(TUTORIAL_SWIFT_STEP, new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(TEMPORARY_ICON_RL), DefaultSpellIcon.make(ResourceLocation.withDefaultNamespace("textures/mob_effect/speed.png")))), Component.literal("Swift Step"))
+                .addParameter(DOUBLE, MANA_COST, 4D)
+                .addTooltip(Component.literal("Gives you Speed II for 10 seconds."))
+                .addEventHook(ACTIVE)
+                .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_COST), Map.of(), Map.of(), Map.of()))
+                .addAction(ApplyMobEffectAction.make(ACTIVE, OWNER, STRING.immediate("minecraft:speed"), INT.immediate(200), INT.immediate(1), BOOLEAN.immediate(false), BOOLEAN.immediate(true), BOOLEAN.immediate(true)))
+                .addAction(PlaySoundAction.make(ACTIVE, OWNER, SoundEvents.BREEZE_JUMP, ONE_D, ONE_D))
+                .addAction(fxAura(ACTIVE, OWNER, new String[] {"E0F7FF", "7FD8FF"}, 20, 0.6, 24)), SpellKind.ACTIVE);
+
+        // lesson 2: the same spell with parameters, so spell tree nodes can make stronger versions (see SpellTrees.tutorialTree)
+        addSpell(TUTORIAL_TUNABLE_STEP, new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(TEMPORARY_ICON_RL), DefaultSpellIcon.make(ResourceLocation.withDefaultNamespace("textures/mob_effect/speed.png")))), Component.literal("Swift Step"))
+                .addParameter(DOUBLE, MANA_COST, 4D)
+                .addParameter(INT, PARAM_DURATION, 200)
+                .addParameter(INT, "amplifier", 0)
+                .addTooltip(Component.literal("Gives you Speed."))
+                .addEventHook(ACTIVE)
+                .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_COST), Map.of(), Map.of(), Map.of()))
+                .addAction(ApplyMobEffectAction.make(ACTIVE, OWNER, STRING.immediate("minecraft:speed"), INT.reference(PARAM_DURATION), INT.reference("amplifier"), BOOLEAN.immediate(false), BOOLEAN.immediate(true), BOOLEAN.immediate(true)))
+                .addAction(PlaySoundAction.make(ACTIVE, OWNER, SoundEvents.BREEZE_JUMP, ONE_D, ONE_D))
+                .addAction(fxAura(ACTIVE, OWNER, new String[] {"E0F7FF", "7FD8FF"}, 20, 0.6, 24)), SpellKind.TEMPORARY);
+
+        // lesson 3: target what the caster looks at; check the cost first, pay only once a valid target is found
+        addSpell(TUTORIAL_MANA_STRIKE, new Spell(DefaultSpellIcon.make(ResourceLocation.withDefaultNamespace("textures/mob_effect/instant_damage.png")), Component.literal("Mana Strike"))
+                .addParameter(DOUBLE, MANA_COST, 5D)
+                .addParameter(DOUBLE, "range", 16D)
+                .addParameter(DOUBLE, "damage", 6D)
+                .addTooltip(Component.literal("Deals {damage} damage to the mob you look at, up to {range} blocks away."))
+                .addEventHook(ACTIVE)
+                .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_MANA_COST), Map.of(), Map.of(), Map.of()))
+                .addAction(LookAtTargetAction.make(ACTIVE, OWNER, DOUBLE.reference("range"), 0.5F, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, "", "on_entity_hit", ""))
+                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
+                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.REQUIRE_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
+                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.BURN_MANA_COST), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of()))
+                .addAction(SourcedDamageAction.make("on_entity_hit", ENTITY_HIT, DOUBLE.reference("damage"), OWNER))
+                .addAction(PlaySoundAction.make("on_entity_hit", ENTITY_HIT, STRING.immediate("minecraft:entity.illusioner.cast_spell"), ONE_D, ONE_D))
+                .addAction(fxBurst("on_entity_hit", ENTITY_HIT, new String[] {"2E6BFF", "A9C8FF"}, 18, 0.15, 1.0, 16, 0.0)), SpellKind.ACTIVE);
+
+        // lesson 4: a projectile; its hit is a later run of the spell, with the projectile's own target groups
+        addSpell(TUTORIAL_MAGIC_BOLT, new Spell(DefaultSpellIcon.make(ResourceLocation.withDefaultNamespace("textures/item/amethyst_shard.png")), Component.literal("Magic Bolt"))
+                .addParameter(DOUBLE, MANA_COST, 4D)
+                .addParameter(DOUBLE, "speed", 1.5D)
+                .addParameter(DOUBLE, "damage", 5D)
+                .addTooltip(Component.literal("Shoots a bolt that deals {damage} damage on hit."))
+                .addEventHook(ACTIVE)
+                .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_COST), Map.of(), Map.of(), Map.of()))
+                .addAction(ShootAction.make(ACTIVE, OWNER, DOUBLE.reference("speed"), ZERO_D, INT.immediate(100), "", "on_entity_hit", "", "projectile", null, List.of(), "impact"))
+                .addAction(PlaySoundAction.make(ACTIVE, OWNER, STRING.immediate("minecraft:entity.shulker.shoot"), ONE_D, ONE_D))
+                .addAction(fxTrail(ACTIVE, PROJECTILE, new String[] {"9A5CE6", "E0C2FF"}, 2, 100, 0.02, 0.0, 0.0))
+                .addAction(fxCore(ACTIVE, PROJECTILE, new String[] {"B57BFF", "F3E6FF"}, 12, 0.2, 100))
+                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
+                .addAction(SourcedDamageAction.make("on_entity_hit", ENTITY_HIT, DOUBLE.reference("damage"), PROJECTILE))
+                .addAction(PlaySoundAction.make("impact", HIT_POSITION, STRING.immediate("minecraft:entity.shulker_bullet.hit"), ONE_D, ONE_D))
+                .addAction(fxBurst("impact", HIT_POSITION, new String[] {"9A5CE6", "E0C2FF"}, 16, 0.12, 0.0, 14, 0.0)), SpellKind.ACTIVE);
+
+        // lesson 5: a toggle; "apply" runs again and again as a delayed spell on the player until toggled off
+        addSpell(TUTORIAL_FROST_AURA, new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(TOGGLE_ICON_RL), DefaultSpellIcon.make(ResourceLocation.withDefaultNamespace("textures/mob_effect/slowness.png")))), Component.literal("Frost Aura"))
+                .addParameter(DOUBLE, MANA_COST, 2D)
+                .addParameter(INT, PARAM_MANA_INTERVAL, 100)
+                .addParameter(DOUBLE, "radius", 5D)
+                .addTooltip(Component.literal("While on, mobs within {radius} blocks are slowed."))
+                .addEventHook(ACTIVE)
+                .addEventHook(ON_UNEQUIP)
+                .addAction(CopyTargetsAction.make(ACTIVE, "player", OWNER))
+                .addAction(CopyTargetsAction.make(ON_UNEQUIP, "player", OWNER))
+                .addAction(CopyTargetsAction.make("apply", "player", HOLDER))
+                .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.TOGGLE), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL, "apply", "_apply", "remove", "_remove"), Map.of(), Map.of("player", OWNER_INTERNAL), List.<CtxVar<?>>of(new CtxVar<>(STRING, "_key", "tutorial_frost_aura"), new CtxVar<>(BOOLEAN, "_can_apply", true))))
+                .addAction(CallFunctionAction.make(ON_UNEQUIP, getFunction(SpellFunctions.TOGGLE), Map.of(ON_UNEQUIP.toString(), ACTIVE_INTERNAL, "apply", "_apply", "remove", "_remove"), Map.of(), Map.of("player", OWNER_INTERNAL), List.<CtxVar<?>>of(new CtxVar<>(STRING, "_key", "tutorial_frost_aura"), new CtxVar<>(BOOLEAN, "_can_apply", false))))
+                .addAction(PlaySoundAction.make("remove", "player", STRING.immediate("minecraft:block.powder_snow.break"), ONE_D, ONE_D))
+                .addAction(CallFunctionAction.make("apply", getFunction(SpellFunctions.RENEW), Map.of("apply", ACTIVE_INTERNAL, ACTIVE.toString(), "_cast", "started", "_started"), Map.of(PARAM_MANA_INTERVAL, "_mana_interval"), Map.of("player", OWNER_INTERNAL), List.<CtxVar<?>>of(new CtxVar<>(INT, "_interval", 20), new CtxVar<>(BOOLEAN, "_burn_mana", true))))
+                .addAction(PlaySoundAction.make("started", "player", STRING.immediate("minecraft:entity.player.hurt_freeze"), ONE_D, ONE_D))
+                .addAction(RangedEntityTargetsAction.make("apply", "nearby", "player", DOUBLE.reference("radius")))
+                .addAction(CallFunctionAction.make("apply", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("apply", ACTIVE_INTERNAL), Map.of(), Map.of("nearby", "_targets")))
+                .addAction(ApplyMobEffectAction.make("apply", "nearby", STRING.immediate("minecraft:slowness"), INT.immediate(30), INT.immediate(1), BOOLEAN.immediate(false), BOOLEAN.immediate(true), BOOLEAN.immediate(true)))
+                .addAction(fxShockwave("apply", "player", new String[] {"BFEFFF", "FFFFFF"}, 24, 0.25, 12)), SpellKind.TOGGLE);
+
+        // lesson 6: formulas; damage computed from the distance, and a condition for a bonus effect
+        addSpell(TUTORIAL_LONG_SHOT, new Spell(DefaultSpellIcon.make(ResourceLocation.withDefaultNamespace("textures/item/spyglass.png")), Component.literal("Long Shot"))
+                .addParameter(DOUBLE, MANA_COST, 5D)
+                .addParameter(DOUBLE, "range", 32D)
+                .addParameter(DOUBLE, "base_damage", 2D)
+                .addParameter(DOUBLE, "damage_per_block", 0.5D)
+                .addParameter(DOUBLE, "max_damage", 12D)
+                .addTooltip(Component.literal("Deals {base_damage} damage to the mob you look at, +{damage_per_block} per block of distance, up to {max_damage}."))
+                .addEventHook(ACTIVE)
+                .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_MANA_COST), Map.of(), Map.of(), Map.of()))
+                .addAction(LookAtTargetAction.make(ACTIVE, OWNER, DOUBLE.reference("range"), 0.5F, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, "", "on_entity_hit", ""))
+                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
+                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.REQUIRE_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
+                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.BURN_MANA_COST), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of()))
+                .addAction(GetPositionAction.make("on_entity_hit", OWNER, "own_pos"))
+                .addAction(GetPositionAction.make("on_entity_hit", ENTITY_HIT, "target_pos"))
+                .addAction(PutVarAction.makeDouble("on_entity_hit", DOUBLE.compile(" min(max_damage, base_damage + length(target_pos - own_pos) * damage_per_block) "), "damage"))
+                .addAction(SourcedDamageAction.make("on_entity_hit", ENTITY_HIT, DOUBLE.reference("damage"), OWNER))
+                .addAction(PlaySoundAction.make("on_entity_hit", ENTITY_HIT, STRING.immediate("minecraft:entity.illusioner.cast_spell"), ONE_D, ONE_D))
+                .addAction(BooleanActivationAction.make("on_entity_hit", "max_damage_reached", BOOLEAN.compile(" damage >= max_damage "), TRUE, FALSE))
+                .addAction(PlaySoundAction.make("max_damage_reached", OWNER, STRING.immediate("minecraft:entity.experience_orb.pickup"), ONE_D, ONE_D))
+                .addAction(fxBurst("max_damage_reached", ENTITY_HIT, new String[] {"FFD23F", "FFF3B0"}, 24, 0.2, 1.0, 16, 0.0)), SpellKind.ACTIVE);
+
+        // lesson 7: lesson 3's spell, with the targeting and paying moved into a function (SpellFunctionsGen#tutorialFunctions)
+        addSpell(TUTORIAL_FUNCTION_STRIKE, new Spell(DefaultSpellIcon.make(ResourceLocation.withDefaultNamespace("textures/mob_effect/instant_damage.png")), Component.literal("Mana Strike"))
+                .addParameter(DOUBLE, MANA_COST, 5D)
+                .addParameter(DOUBLE, "range", 16D)
+                .addParameter(DOUBLE, "damage", 6D)
+                .addTooltip(Component.literal("Deals {damage} damage to the mob you look at, up to {range} blocks away."))
+                .addEventHook(ACTIVE)
+                .addAction(CallFunctionAction.make(ACTIVE, getFunction(TUTORIAL_STRIKE_TARGET), Map.of(), Map.of(), Map.of()))
+                .addAction(SourcedDamageAction.make(ACTIVE, "target", DOUBLE.reference("damage"), OWNER))
+                .addAction(PlaySoundAction.make(ACTIVE, "target", STRING.immediate("minecraft:entity.illusioner.cast_spell"), ONE_D, ONE_D))
+                .addAction(fxBurst(ACTIVE, "target", new String[] {"2E6BFF", "A9C8FF"}, 18, 0.15, 1.0, 16, 0.0)), SpellKind.ACTIVE);
+
+        // lesson 8: lesson 4's bolt with a casting animation and an own particle emitter instead of fx_core
+        addSpell(TUTORIAL_POLISHED_BOLT, new Spell(DefaultSpellIcon.make(ResourceLocation.withDefaultNamespace("textures/item/echo_shard.png")), Component.literal("Magic Bolt"))
+                .addParameter(DOUBLE, MANA_COST, 4D)
+                .addParameter(DOUBLE, "speed", 1.5D)
+                .addParameter(DOUBLE, "damage", 5D)
+                .addParameter(STRING, "bolt_color", "9A5CE6")
+                .addTooltip(Component.literal("Shoots a bolt that deals {damage} damage on hit."))
+                .addEventHook(ACTIVE)
+                .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_COST), Map.of(), Map.of(), Map.of()))
+                .addAction(PlayAnimationAction.make(ACTIVE, OWNER, STRING.immediate(PlayerAnimations.THROW.toString()), STRING.immediate(PlayerAnimations.THROW_1P.toString())))
+                .addAction(ShootAction.make(ACTIVE, OWNER, DOUBLE.reference("speed"), ZERO_D, INT.immediate(100), "", "on_entity_hit", "", "projectile", null, List.of(), "impact"))
+                .addAction(PlaySoundAction.make(ACTIVE, OWNER, STRING.immediate("minecraft:entity.shulker.shoot"), ONE_D, ONE_D))
+                .addAction(fxTrail(ACTIVE, PROJECTILE, new String[] {"9A5CE6", "E0C2FF"}, 2, 100, 0.02, 0.0, 0.0))
+                // a spinning ring around the bolt: rotation "relative" makes vec3(x, y, 0) a ring facing the flight direction
+                .addAction(CustomParticleEmitterPositionAction.make(
+                        ACTIVE, PROJECTILE,
+                        INT.immediate(12),
+                        INT.immediate(100),
+                        INT.immediate(0),
+                        INT.immediate(0),
+                        CustomParticleAttachMode.RELATIVE, CustomParticleAttachMode.RELATIVE,
+                        List.of("bolt_color"),
+                        "vec3(cos(to_radians(offset + to_double(age) * 24.0)), sin(to_radians(offset + to_double(age) * 24.0)), 0.0) * 0.35",
+                        "hex_to_vec3(bolt_color)",
+                        "0.9",
+                        "",
+                        List.of(new CustomParticleInitEntry(DOUBLE, "offset", "to_double(index) * 30.0"))
+                ))
+                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
+                .addAction(SourcedDamageAction.make("on_entity_hit", ENTITY_HIT, DOUBLE.reference("damage"), PROJECTILE))
+                .addAction(PlaySoundAction.make("impact", HIT_POSITION, STRING.immediate("minecraft:entity.shulker_bullet.hit"), ONE_D, ONE_D))
+                .addAction(fxBurst("impact", HIT_POSITION, new String[] {"9A5CE6", "E0C2FF"}, 16, 0.12, 0.0, 14, 0.0)), SpellKind.ACTIVE);
+    }
+
+    public static final String TUTORIAL_SWIFT_STEP = "tutorial_swift_step";
+    public static final String TUTORIAL_TUNABLE_STEP = "tutorial_tunable_step";
+    public static final String TUTORIAL_MANA_STRIKE = "tutorial_mana_strike";
+    public static final String TUTORIAL_MAGIC_BOLT = "tutorial_magic_bolt";
+    public static final String TUTORIAL_FROST_AURA = "tutorial_frost_aura";
+    public static final String TUTORIAL_LONG_SHOT = "tutorial_long_shot";
+    public static final String TUTORIAL_FUNCTION_STRIKE = "tutorial_function_strike";
+    public static final String TUTORIAL_POLISHED_BOLT = "tutorial_polished_bolt";
+
     public String getName()
     {
         return "Spells & Shields Spells Files";

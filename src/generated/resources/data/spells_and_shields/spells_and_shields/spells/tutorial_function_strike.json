@@ -1,0 +1,115 @@
+{
+  "s1/title": "Mana Strike",
+  "s2/icon": {
+    "type": "spells_and_shields:default",
+    "texture": "minecraft:textures/mob_effect/instant_damage.png"
+  },
+  "s3/tooltip": [
+    {
+      "color": "aqua",
+      "text": "TUTORIAL 7"
+    },
+    {
+      "extra": [
+        ": ",
+        {
+          "color": "yellow",
+          "text": "{keybind}"
+        }
+      ],
+      "translate": "controls.keybinds.title"
+    },
+    "{bar:mana:mana_cost}{bar_half:mana_half:mana_cost}",
+    "Deals {damage} damage to the mob you look at, up to {range} blocks away."
+  ],
+  "s4/spell_parameters": [
+    {
+      "type": "spells_and_shields:double",
+      "value": 5.0,
+      "var/name": "mana_cost"
+    },
+    {
+      "type": "spells_and_shields:double",
+      "value": 16.0,
+      "var/name": "range"
+    },
+    {
+      "type": "spells_and_shields:double",
+      "value": 6.0,
+      "var/name": "damage"
+    }
+  ],
+  "s5/spell_events": {
+    "active": "active"
+  },
+  "s6/spell_actions": [
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "active",
+      "function": "spells_and_shields:tutorial_strike_target"
+    },
+    {
+      "type": "spells_and_shields:sourced_damage",
+      "activation": "active",
+      "d/double/damage": "<<damage>>",
+      "t/source": "owner",
+      "ts/targets": "target"
+    },
+    {
+      "type": "spells_and_shields:play_sound",
+      "activation": "active",
+      "d/double/pitch": 1.0,
+      "d/double/volume": 1.0,
+      "d/string/sound_event": "minecraft:entity.illusioner.cast_spell",
+      "ts/targets": "target"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "active",
+      "activations": {
+        "active": "_active"
+      },
+      "function": "spells_and_shields:fx_burst",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "2E6BFF",
+          "var/name": "fx_color_from"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "A9C8FF",
+          "var/name": "fx_color_to"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 18,
+          "var/name": "fx_count"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 16,
+          "var/name": "fx_lifetime"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.15,
+          "var/name": "fx_speed"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 1.0,
+          "var/name": "fx_y_offset"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.0,
+          "var/name": "fx_gravity"
+        }
+      ],
+      "targets": {
+        "target": "_target"
+      }
+    }
+  ]
+}

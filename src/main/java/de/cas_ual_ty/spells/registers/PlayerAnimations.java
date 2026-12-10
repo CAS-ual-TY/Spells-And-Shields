@@ -17,6 +17,9 @@ public class PlayerAnimations
     public static final ResourceLocation STAB_OFF = rl("stab_off");
     public static final ResourceLocation STAB_1P = rl("stab_1p");
     public static final ResourceLocation STAB_1P_OFF = rl("stab_1p_off");
+    // both hands at once, eg. a push
+    public static final ResourceLocation STAB_BOTH = rl("stab_both");
+    public static final ResourceLocation STAB_BOTH_1P = rl("stab_both_1p");
     
     public static final ResourceLocation WHIP = rl("whip");
     public static final ResourceLocation WHIP_OFF = rl("whip_off");

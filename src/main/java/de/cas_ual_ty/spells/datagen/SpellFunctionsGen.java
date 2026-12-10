@@ -3,6 +3,7 @@ package de.cas_ual_ty.spells.datagen;
 import de.cas_ual_ty.spells.client.particle.CustomParticleAttachMode;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellFunctions;
+import de.cas_ual_ty.spells.SpellsAndShields;
 import de.cas_ual_ty.spells.spell.SpellFunction;
 import de.cas_ual_ty.spells.spell.action.SpellAction;
 import de.cas_ual_ty.spells.spell.action.animation.PlayAnimationAction;
@@ -19,6 +20,8 @@ import de.cas_ual_ty.spells.spell.action.item.OverrideItemAction;
 import de.cas_ual_ty.spells.spell.action.level.GetBlockAction;
 import de.cas_ual_ty.spells.spell.action.level.OffsetBlockAction;
 import de.cas_ual_ty.spells.spell.action.target.ClearTargetsAction;
+import de.cas_ual_ty.spells.spell.action.target.CopyTargetsAction;
+import de.cas_ual_ty.spells.spell.action.target.LookAtTargetAction;
 import de.cas_ual_ty.spells.spell.action.target.FilterPlayerTargetsAction;
 import de.cas_ual_ty.spells.spell.action.target.GetTargetGroupSizeAction;
 import de.cas_ual_ty.spells.spell.action.target.PickTargetAction;
@@ -42,6 +45,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.LinkedList;
@@ -235,6 +239,36 @@ public class SpellFunctionsGen
         addFunction(SpellFunctions.FILTER_PVP_TARGETS, filterPvpTargets());
         addFunction(SpellFunctions.CONSUME_ITEM_WITH_REMAINDER, List.<CtxVar<?>>of(new CtxVar<>(STRING, "_remainder", "minecraft:air")), consumeItemWithRemainder());
         addFunction(SpellFunctions.POTION_COLOR, potionColorDefaults(), potionColor());
+
+        tutorialFunctions();
+    }
+
+    public static final ResourceLocation TUTORIAL_STRIKE_TARGET = ResourceLocation.fromNamespaceAndPath(SpellsAndShields.MOD_ID, "tutorial_strike_target");
+
+    /**
+     * The functions of the wiki's tutorials (Pack Makers > Tutorials). The wiki shows their generated JSON, so keep them
+     * readable: raw actions only, no nested function calls.
+     */
+    public void tutorialFunctions()
+    {
+        // lesson 7: the targeting and paying part of the lesson 3 spell, as a reusable function.
+        // In: _active, _owner, _mana_cost, _range. Out: _target (the entity looked at); _active is off if there is none or the owner can't pay.
+        List<SpellAction> actions = new LinkedList<>();
+        actions.add(HasManaAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, DOUBLE.reference(MANA_COST_INTERNAL)));
+        actions.add(LookAtTargetAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, DOUBLE.reference("_range"), 0.5F, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, "", "_hit", ""));
+        actions.add(CopyTargetsAction.make("_hit", "_target", "entity_hit"));
+        actions.add(BooleanActivationAction.make(ACTIVE_INTERNAL, "_no_pvp", BOOLEAN.compile(" !c_pvp "), TRUE, FALSE));
+        actions.add(FilterPlayerTargetsAction.make("_no_pvp", "", "_target", TRUE));
+        actions.add(GetTargetGroupSizeAction.make(ACTIVE_INTERNAL, "_target", "_target_count"));
+        actions.add(BooleanActivationAction.make(ACTIVE_INTERNAL, "_fail", BOOLEAN.compile(" _target_count <= 0 "), TRUE, FALSE));
+        actions.add(DeactivateAction.make("_fail", ACTIVE_INTERNAL));
+        actions.add(BurnManaAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, DOUBLE.reference(MANA_COST_INTERNAL)));
+        context.register(ResourceKey.create(SpellFunctions.REGISTRY_KEY, TUTORIAL_STRIKE_TARGET), new SpellFunction(
+                List.<CtxVar<?>>of(new CtxVar<>(DOUBLE, "_range", 16D)),
+                actions,
+                DEFAULT_ACTIVATIONS,
+                Map.of(MANA_COST, MANA_COST_INTERNAL, "range", "_range"),
+                Map.of(OWNER.toString(), OWNER_INTERNAL, "target", "_target")));
     }
 
     // ----- mana only -----

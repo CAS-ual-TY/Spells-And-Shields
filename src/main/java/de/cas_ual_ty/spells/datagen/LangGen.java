@@ -159,6 +159,7 @@ public class LangGen extends LanguageProvider
         add(SpellTrees.KEY_MOVEMENT, "Movement");
         add(SpellTrees.KEY_END, "End");
         add(SpellTrees.KEY_RAINBOW_TEST, "Rainbow Test");
+        add(SpellTrees.KEY_TUTORIAL, "Tutorial");
         
         add(SpellsGen.KEY_HAND_ITEM_REQUIREMENT_TITLE, "Item Requirement (In Your Hand):");
         add(SpellsGen.KEY_HAND_ITEM_COST_TITLE, "Item Costs (Hand):");

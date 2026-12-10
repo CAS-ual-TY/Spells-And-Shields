@@ -1,0 +1,86 @@
+{
+  "f1/parameters": [
+    {
+      "type": "spells_and_shields:double",
+      "value": 16.0,
+      "var/name": "_range"
+    }
+  ],
+  "f2/map_activations": {
+    "active": "_active"
+  },
+  "f3/map_variables": {
+    "mana_cost": "_mana_cost",
+    "range": "_range"
+  },
+  "f4/map_targets": {
+    "owner": "_owner",
+    "target": "_target"
+  },
+  "f5/actions": [
+    {
+      "type": "spells_and_shields:has_mana",
+      "activation": "_active",
+      "d/double/amount": "<<_mana_cost>>",
+      "t/target": "_owner"
+    },
+    {
+      "type": "spells_and_shields:look_at_target",
+      "a/block_hit_activation": "",
+      "a/entity_hit_activation": "_hit",
+      "a/miss_activation": "",
+      "activation": "_active",
+      "block_clip_context": "collider",
+      "d/double/range": "<<_range>>",
+      "double/bb_inflation": 0.5,
+      "fluid_clip_context": "none",
+      "t/source": "_owner"
+    },
+    {
+      "type": "spells_and_shields:copy_targets",
+      "activation": "_hit",
+      "td/destination": "_target",
+      "ts/source": "entity_hit"
+    },
+    {
+      "type": "spells_and_shields:boolean_activation",
+      "a/to_activate": "_no_pvp",
+      "activation": "_active",
+      "d/boolean/activate_if_true": true,
+      "d/boolean/deactivate_if_false": false,
+      "d/boolean/input": "<< !c_pvp >>"
+    },
+    {
+      "type": "spells_and_shields:filter_player_targets",
+      "activation": "_no_pvp",
+      "d/boolean/move": true,
+      "td/destination": "",
+      "ts/source": "_target"
+    },
+    {
+      "type": "spells_and_shields:get_target_group_size",
+      "activation": "_active",
+      "td/source": "_target",
+      "var/result": "_target_count"
+    },
+    {
+      "type": "spells_and_shields:boolean_activation",
+      "a/to_activate": "_fail",
+      "activation": "_active",
+      "d/boolean/activate_if_true": true,
+      "d/boolean/deactivate_if_false": false,
+      "d/boolean/input": "<< _target_count <= 0 >>"
+    },
+    {
+      "type": "spells_and_shields:deactivate",
+      "a/to_deactivate": "_active",
+      "activation": "_fail"
+    },
+    {
+      "type": "spells_and_shields:burn_mana",
+      "activation": "_active",
+      "d/double/amount": "<<_mana_cost>>",
+      "ts/targets": "_owner"
+    }
+  ]
+}

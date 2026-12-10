@@ -5,6 +5,7 @@ import de.cas_ual_ty.spells.progression.FullSpellNodeId;
 import de.cas_ual_ty.spells.progression.SpellTree;
 import de.cas_ual_ty.spells.requirement.*;
 import de.cas_ual_ty.spells.spell.Spell;
+import de.cas_ual_ty.spells.spell.variable.CtxVar;
 import de.cas_ual_ty.spells.spell.icon.DefaultSpellIcon;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -44,6 +45,7 @@ public class SpellTrees
     public static final String KEY_MOVEMENT = "spell_tree." + SpellsAndShields.MOD_ID + ".movement";
     public static final String KEY_END = "spell_tree." + SpellsAndShields.MOD_ID + ".end";
     public static final String KEY_RAINBOW_TEST = "spell_tree." + SpellsAndShields.MOD_ID + ".rainbow_test";
+    public static final String KEY_TUTORIAL = "spell_tree." + SpellsAndShields.MOD_ID + ".tutorial";
 
     public static void register(IEventBus modEventBus)
     {
@@ -70,6 +72,47 @@ public class SpellTrees
                 .add(spellGetter.apply(ResourceLocation.fromNamespaceAndPath(MOD_ID, "rainbow_test_rr"))).levelCost(0)
                 .add(spellGetter.apply(ResourceLocation.fromNamespaceAndPath(MOD_ID, "rainbow_test_ra"))).levelCost(0)
                 .leaf()
+                .leaf()
+                .finish();
+    }
+
+    /**
+     * The spells of the wiki tutorials, one root node per lesson. Debug only, like the rainbow test tree.
+     */
+    public static SpellTree tutorialTree(Function<ResourceLocation, Holder<Spell>> spellGetter)
+    {
+        return SpellTree.builder(Component.translatable(KEY_TUTORIAL))
+                .icon(DefaultSpellIcon.make(ResourceLocation.withDefaultNamespace("textures/mob_effect/speed.png")))
+                .treeHiddenRequirements(config(), debug())
+                // lesson 1
+                .add(spellGetter.apply(ResourceLocation.fromNamespaceAndPath(MOD_ID, "tutorial_swift_step"))).levelCost(0)
+                .leaf()
+                // lesson 2: the base spell, and a stronger version of it as child node, made with overrides
+                .add(spellGetter.apply(ResourceLocation.fromNamespaceAndPath(MOD_ID, "tutorial_tunable_step"))).levelCost(0)
+                .add(ResourceLocation.fromNamespaceAndPath(MOD_ID, "tutorial_tunable_step_2"), spellGetter.apply(ResourceLocation.fromNamespaceAndPath(MOD_ID, "tutorial_tunable_step"))).levelCost(0)
+                .overrides(o -> o.setTitle(Component.literal("Swift Step II")))
+                .manaCost(6)
+                .addParameter(new CtxVar<>(CtxVarTypes.INT.get(), "duration", 300))
+                .addParameter(new CtxVar<>(CtxVarTypes.INT.get(), "amplifier", 1))
+                .leaf()
+                .leaf()
+                // lesson 3
+                .add(spellGetter.apply(ResourceLocation.fromNamespaceAndPath(MOD_ID, "tutorial_mana_strike"))).levelCost(0)
+                .leaf()
+                // lesson 4
+                .add(spellGetter.apply(ResourceLocation.fromNamespaceAndPath(MOD_ID, "tutorial_magic_bolt"))).levelCost(0)
+                .leaf()
+                // lesson 5
+                .add(spellGetter.apply(ResourceLocation.fromNamespaceAndPath(MOD_ID, "tutorial_frost_aura"))).levelCost(0)
+                .leaf()
+                // lesson 6
+                .add(spellGetter.apply(ResourceLocation.fromNamespaceAndPath(MOD_ID, "tutorial_long_shot"))).levelCost(0)
+                .leaf()
+                // lesson 7
+                .add(spellGetter.apply(ResourceLocation.fromNamespaceAndPath(MOD_ID, "tutorial_function_strike"))).levelCost(0)
+                .leaf()
+                // lesson 8
+                .add(spellGetter.apply(ResourceLocation.fromNamespaceAndPath(MOD_ID, "tutorial_polished_bolt"))).levelCost(0)
                 .leaf()
                 .finish();
     }

@@ -311,6 +311,7 @@
   "spell_tree.spells_and_shields.nether": "Nether",
   "spell_tree.spells_and_shields.ocean": "Ocean",
   "spell_tree.spells_and_shields.rainbow_test": "Rainbow Test",
+  "spell_tree.spells_and_shields.tutorial": "Tutorial",
   "spells.cast.direct.success": "%s cast spell '%s'",
   "spells.cast.success": "%s cast spell '%s' from spell tree '%s'",
   "spells.node.failed": "Spell tree '%s' does not have a spell node '%s'",

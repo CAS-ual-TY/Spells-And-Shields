@@ -1,0 +1,157 @@
+{
+  "s1/title": "Mana Strike",
+  "s2/icon": {
+    "type": "spells_and_shields:default",
+    "texture": "minecraft:textures/mob_effect/instant_damage.png"
+  },
+  "s3/tooltip": [
+    {
+      "color": "aqua",
+      "text": "TUTORIAL 3"
+    },
+    {
+      "extra": [
+        ": ",
+        {
+          "color": "yellow",
+          "text": "{keybind}"
+        }
+      ],
+      "translate": "controls.keybinds.title"
+    },
+    "{bar:mana:mana_cost}{bar_half:mana_half:mana_cost}",
+    "Deals {damage} damage to the mob you look at, up to {range} blocks away."
+  ],
+  "s4/spell_parameters": [
+    {
+      "type": "spells_and_shields:double",
+      "value": 5.0,
+      "var/name": "mana_cost"
+    },
+    {
+      "type": "spells_and_shields:double",
+      "value": 16.0,
+      "var/name": "range"
+    },
+    {
+      "type": "spells_and_shields:double",
+      "value": 6.0,
+      "var/name": "damage"
+    }
+  ],
+  "s5/spell_events": {
+    "active": "active"
+  },
+  "s6/spell_actions": [
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "active",
+      "function": "spells_and_shields:has_mana_cost"
+    },
+    {
+      "type": "spells_and_shields:look_at_target",
+      "a/block_hit_activation": "",
+      "a/entity_hit_activation": "on_entity_hit",
+      "a/miss_activation": "",
+      "activation": "active",
+      "block_clip_context": "collider",
+      "d/double/range": "<<range>>",
+      "double/bb_inflation": 0.5,
+      "fluid_clip_context": "none",
+      "t/source": "owner"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "on_entity_hit",
+      "activations": {
+        "on_entity_hit": "_active"
+      },
+      "function": "spells_and_shields:filter_pvp_targets",
+      "targets": {
+        "entity_hit": "_targets"
+      }
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "on_entity_hit",
+      "activations": {
+        "on_entity_hit": "_active"
+      },
+      "function": "spells_and_shields:require_targets",
+      "targets": {
+        "entity_hit": "_targets"
+      }
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "on_entity_hit",
+      "activations": {
+        "on_entity_hit": "_active"
+      },
+      "function": "spells_and_shields:burn_mana_cost"
+    },
+    {
+      "type": "spells_and_shields:sourced_damage",
+      "activation": "on_entity_hit",
+      "d/double/damage": "<<damage>>",
+      "t/source": "owner",
+      "ts/targets": "entity_hit"
+    },
+    {
+      "type": "spells_and_shields:play_sound",
+      "activation": "on_entity_hit",
+      "d/double/pitch": 1.0,
+      "d/double/volume": 1.0,
+      "d/string/sound_event": "minecraft:entity.illusioner.cast_spell",
+      "ts/targets": "entity_hit"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "on_entity_hit",
+      "activations": {
+        "on_entity_hit": "_active"
+      },
+      "function": "spells_and_shields:fx_burst",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "2E6BFF",
+          "var/name": "fx_color_from"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "A9C8FF",
+          "var/name": "fx_color_to"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 18,
+          "var/name": "fx_count"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 16,
+          "var/name": "fx_lifetime"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.15,
+          "var/name": "fx_speed"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 1.0,
+          "var/name": "fx_y_offset"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.0,
+          "var/name": "fx_gravity"
+        }
+      ],
+      "targets": {
+        "entity_hit": "_target"
+      }
+    }
+  ]
+}

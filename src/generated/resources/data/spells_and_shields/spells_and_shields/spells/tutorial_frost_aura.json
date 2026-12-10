@@ -1,0 +1,242 @@
+{
+  "s1/title": "Frost Aura",
+  "s2/icon": {
+    "type": "spells_and_shields:layered",
+    "icons_list": [
+      {
+        "type": "spells_and_shields:default",
+        "texture": "spells_and_shields:textures/spell/toggle.png"
+      },
+      {
+        "type": "spells_and_shields:default",
+        "texture": "minecraft:textures/mob_effect/slowness.png"
+      }
+    ]
+  },
+  "s3/tooltip": [
+    {
+      "color": "aqua",
+      "text": "TUTORIAL 5"
+    },
+    {
+      "extra": [
+        ": ",
+        {
+          "color": "yellow",
+          "text": "{keybind}"
+        }
+      ],
+      "translate": "controls.keybinds.title"
+    },
+    {
+      "translate": "spells_and_shields.tooltip.mana_per",
+      "with": [
+        "{bar:mana:mana_cost}{bar_half:mana_half:mana_cost}",
+        "{icon:clock} {sec:mana_interval}s"
+      ]
+    },
+    "While on, mobs within {radius} blocks are slowed."
+  ],
+  "s4/spell_parameters": [
+    {
+      "type": "spells_and_shields:double",
+      "value": 2.0,
+      "var/name": "mana_cost"
+    },
+    {
+      "type": "spells_and_shields:int",
+      "value": 100,
+      "var/name": "mana_interval"
+    },
+    {
+      "type": "spells_and_shields:double",
+      "value": 5.0,
+      "var/name": "radius"
+    }
+  ],
+  "s5/spell_events": {
+    "active": "active",
+    "on_unequip": "on_unequip"
+  },
+  "s6/spell_actions": [
+    {
+      "type": "spells_and_shields:copy_targets",
+      "activation": "active",
+      "td/destination": "player",
+      "ts/source": "owner"
+    },
+    {
+      "type": "spells_and_shields:copy_targets",
+      "activation": "on_unequip",
+      "td/destination": "player",
+      "ts/source": "owner"
+    },
+    {
+      "type": "spells_and_shields:copy_targets",
+      "activation": "apply",
+      "td/destination": "player",
+      "ts/source": "holder"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "active",
+      "activations": {
+        "active": "_active",
+        "apply": "_apply",
+        "remove": "_remove"
+      },
+      "function": "spells_and_shields:toggle",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "tutorial_frost_aura",
+          "var/name": "_key"
+        },
+        {
+          "type": "spells_and_shields:boolean",
+          "value": true,
+          "var/name": "_can_apply"
+        }
+      ],
+      "targets": {
+        "player": "_owner"
+      }
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "on_unequip",
+      "activations": {
+        "apply": "_apply",
+        "on_unequip": "_active",
+        "remove": "_remove"
+      },
+      "function": "spells_and_shields:toggle",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "tutorial_frost_aura",
+          "var/name": "_key"
+        },
+        {
+          "type": "spells_and_shields:boolean",
+          "value": false,
+          "var/name": "_can_apply"
+        }
+      ],
+      "targets": {
+        "player": "_owner"
+      }
+    },
+    {
+      "type": "spells_and_shields:play_sound",
+      "activation": "remove",
+      "d/double/pitch": 1.0,
+      "d/double/volume": 1.0,
+      "d/string/sound_event": "minecraft:block.powder_snow.break",
+      "ts/targets": "player"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "apply",
+      "activations": {
+        "active": "_cast",
+        "apply": "_active",
+        "started": "_started"
+      },
+      "function": "spells_and_shields:renew",
+      "parameters": [
+        {
+          "type": "spells_and_shields:int",
+          "value": 20,
+          "var/name": "_interval"
+        },
+        {
+          "type": "spells_and_shields:boolean",
+          "value": true,
+          "var/name": "_burn_mana"
+        }
+      ],
+      "targets": {
+        "player": "_owner"
+      },
+      "variables": {
+        "mana_interval": "_mana_interval"
+      }
+    },
+    {
+      "type": "spells_and_shields:play_sound",
+      "activation": "started",
+      "d/double/pitch": 1.0,
+      "d/double/volume": 1.0,
+      "d/string/sound_event": "minecraft:entity.player.hurt_freeze",
+      "ts/targets": "player"
+    },
+    {
+      "type": "spells_and_shields:ranged_entity_targets",
+      "activation": "apply",
+      "d/double/range": "<<radius>>",
+      "td/destination": "nearby",
+      "ts/source": "player"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "apply",
+      "activations": {
+        "apply": "_active"
+      },
+      "function": "spells_and_shields:filter_pvp_targets",
+      "targets": {
+        "nearby": "_targets"
+      }
+    },
+    {
+      "type": "spells_and_shields:apply_mob_effect",
+      "activation": "apply",
+      "d/boolean/ambient": false,
+      "d/boolean/showIcon": true,
+      "d/boolean/visible": true,
+      "d/int/amplifier": 1,
+      "d/int/duration": 30,
+      "d/string/mob_effect": "minecraft:slowness",
+      "ts/targets": "nearby"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "apply",
+      "activations": {
+        "apply": "_active"
+      },
+      "function": "spells_and_shields:fx_shockwave",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "BFEFFF",
+          "var/name": "fx_color_from"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "FFFFFF",
+          "var/name": "fx_color_to"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 24,
+          "var/name": "fx_count"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 12,
+          "var/name": "fx_lifetime"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.25,
+          "var/name": "fx_speed"
+        }
+      ],
+      "targets": {
+        "player": "_target"
+      }
+    }
+  ]
+}

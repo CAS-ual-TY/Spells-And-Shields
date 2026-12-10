@@ -1,0 +1,94 @@
+{
+  "t1/title": {
+    "translate": "spell_tree.spells_and_shields.tutorial"
+  },
+  "t2/icon": {
+    "type": "spells_and_shields:default",
+    "texture": "minecraft:textures/mob_effect/speed.png"
+  },
+  "t3/root_nodes": [
+    {
+      "n1/node_id": "spells_and_shields:tutorial_swift_step",
+      "n2/spell_id": "spells_and_shields:tutorial_swift_step",
+      "n4/level_cost": 0,
+      "n8/child_nodes": []
+    },
+    {
+      "n1/node_id": "spells_and_shields:tutorial_tunable_step",
+      "n2/spell_id": "spells_and_shields:tutorial_tunable_step",
+      "n4/level_cost": 0,
+      "n8/child_nodes": [
+        {
+          "n1/node_id": "spells_and_shields:tutorial_tunable_step_2",
+          "n2/spell_id": "spells_and_shields:tutorial_tunable_step",
+          "n3/overrides": {
+            "s1/title": "Swift Step II",
+            "s4/spell_parameters": [
+              {
+                "type": "spells_and_shields:double",
+                "value": 6.0,
+                "var/name": "mana_cost"
+              },
+              {
+                "type": "spells_and_shields:int",
+                "value": 300,
+                "var/name": "duration"
+              },
+              {
+                "type": "spells_and_shields:int",
+                "value": 1,
+                "var/name": "amplifier"
+              }
+            ]
+          },
+          "n4/level_cost": 0,
+          "n8/child_nodes": []
+        }
+      ]
+    },
+    {
+      "n1/node_id": "spells_and_shields:tutorial_mana_strike",
+      "n2/spell_id": "spells_and_shields:tutorial_mana_strike",
+      "n4/level_cost": 0,
+      "n8/child_nodes": []
+    },
+    {
+      "n1/node_id": "spells_and_shields:tutorial_magic_bolt",
+      "n2/spell_id": "spells_and_shields:tutorial_magic_bolt",
+      "n4/level_cost": 0,
+      "n8/child_nodes": []
+    },
+    {
+      "n1/node_id": "spells_and_shields:tutorial_frost_aura",
+      "n2/spell_id": "spells_and_shields:tutorial_frost_aura",
+      "n4/level_cost": 0,
+      "n8/child_nodes": []
+    },
+    {
+      "n1/node_id": "spells_and_shields:tutorial_long_shot",
+      "n2/spell_id": "spells_and_shields:tutorial_long_shot",
+      "n4/level_cost": 0,
+      "n8/child_nodes": []
+    },
+    {
+      "n1/node_id": "spells_and_shields:tutorial_function_strike",
+      "n2/spell_id": "spells_and_shields:tutorial_function_strike",
+      "n4/level_cost": 0,
+      "n8/child_nodes": []
+    },
+    {
+      "n1/node_id": "spells_and_shields:tutorial_polished_bolt",
+      "n2/spell_id": "spells_and_shields:tutorial_polished_bolt",
+      "n4/level_cost": 0,
+      "n8/child_nodes": []
+    }
+  ],
+  "t4/hidden_requirements": [
+    {
+      "type": "spells_and_shields:config"
+    },
+    {
+      "type": "spells_and_shields:debug"
+    }
+  ]
+}

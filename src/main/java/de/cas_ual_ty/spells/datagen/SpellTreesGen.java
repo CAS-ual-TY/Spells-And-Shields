@@ -43,6 +43,7 @@ public class SpellTreesGen
         addSpellTree("movement", SpellTrees.airTree(this::spellRef));
         addSpellTree("end", SpellTrees.enderTree(this::spellRef));
         addSpellTree("rainbow_test", SpellTrees.rainbowTestTree(this::spellRef));
+        addSpellTree("tutorial", SpellTrees.tutorialTree(this::spellRef));
     }
 
     protected Holder<Spell> spellRef(ResourceLocation spell)
