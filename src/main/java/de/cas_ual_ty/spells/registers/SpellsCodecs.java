@@ -1,10 +1,7 @@
 package de.cas_ual_ty.spells.registers;
 
 import com.google.common.collect.ImmutableList;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import com.mojang.serialization.*;
-import com.mojang.serialization.codecs.PrimitiveCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.progression.SpellNode;
 import de.cas_ual_ty.spells.progression.SpellTree;
@@ -26,7 +23,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.resources.RegistryFixedCodec;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 
@@ -142,54 +138,7 @@ public class SpellsCodecs
                 Codec.lazyInitialized(() -> SPELL_ACTION).listOf().fieldOf("f5/actions").forGetter(SpellFunction::getActions)
         ).apply(instance, (parameters, defaultActivations, defaultVariables, defaultTargets, actions) -> new SpellFunction(parameters, actions, defaultActivations, defaultVariables, defaultTargets))));
 
-        STRING_MAP = new PrimitiveCodec<>()
-        {
-            @Override
-            public <T> DataResult<Map<String, String>> read(DynamicOps<T> ops, T input0)
-            {
-                if(ops == JsonOps.INSTANCE || ops == JsonOps.COMPRESSED || ops instanceof RegistryOps)
-                {
-                    JsonElement input = (JsonElement) input0;
-                    if(input.isJsonObject())
-                    {
-                        JsonObject jsonMap = input.getAsJsonObject();
-                        Map<String, String> map = new HashMap<>();
-                        for(String key : jsonMap.keySet())
-                        {
-                            JsonElement value = jsonMap.get(key);
-                            if(value.isJsonPrimitive() && value.getAsJsonPrimitive().isString())
-                            {
-                                map.put(key, value.getAsString());
-                            }
-                            else
-                            {
-                                return DataResult.error(() -> "Value with key " + key + " is not a string");
-                            }
-                        }
-                        
-                        return DataResult.success(map);
-                    }
-                    else
-                    {
-                        DataResult.error(() -> "Not a json object");
-                    }
-                }
-                
-                return DataResult.error(() -> "Codec only works on JsonOps");
-            }
-            
-            @Override
-            public <T> T write(DynamicOps<T> ops, Map<String, String> value)
-            {
-                if(ops == JsonOps.INSTANCE || ops == JsonOps.COMPRESSED || ops instanceof RegistryOps)
-                {
-                    JsonObject jsonMap = new JsonObject();
-                    value.forEach(jsonMap::addProperty);
-                    return (T) jsonMap;
-                }
-                
-                return ops.empty();
-            }
-        };
+        // a JSON object of strings, eg. {"active": "_active"}; works with any DynamicOps (json, nbt, network). LinkedHashMap: editable, keeps the file's order
+        STRING_MAP = Codec.unboundedMap(Codec.STRING, Codec.STRING).<Map<String, String>>xmap(LinkedHashMap::new, m -> m);
     }
 }
