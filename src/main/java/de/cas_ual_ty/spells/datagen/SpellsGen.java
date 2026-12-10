@@ -232,6 +232,31 @@ public class SpellsGen
         return fxCall(SpellFunctions.FX_IMPLODE, activation, target, colors, count, lifetime, new CtxVar<>(DOUBLE, FX_RADIUS, radius), new CtxVar<>(DOUBLE, FX_Y_OFFSET, yOffset));
     }
 
+    /** Plays a third person + first person animation pair (see {@link PlayerAnimations}) on the target. */
+    public PlayAnimationAction playAnimation(Object activation, Object target, ResourceLocation thirdPerson, ResourceLocation firstPerson)
+    {
+        return PlayAnimationAction.make(activation, target, STRING.immediate(thirdPerson.toString()), STRING.immediate(firstPerson.toString()));
+    }
+
+    /**
+     * For spells cast in quick succession: casts within a short time alternate between the main and the off hand.
+     * {@code key} names the alternation, spells sharing one alternate with each other.
+     */
+    public CallFunctionAction alternateHandAnimation(Object activation, Object target, String key, ResourceLocation main, ResourceLocation off, ResourceLocation main1p, ResourceLocation off1p)
+    {
+        return CallFunctionAction.make(activation, getFunction(SpellFunctions.ALTERNATE_HAND_ANIMATION), Map.of(activation.toString(), ACTIVE_INTERNAL), Map.of(), Map.of(target.toString(), OWNER_INTERNAL), List.<CtxVar<?>>of(new CtxVar<>(STRING, "_animation", main.toString()), new CtxVar<>(STRING, "_animation_1p", main1p.toString()), new CtxVar<>(STRING, "_animation_off", off.toString()), new CtxVar<>(STRING, "_animation_1p_off", off1p.toString()), new CtxVar<>(STRING, "_animation_key", key)));
+    }
+
+    public CallFunctionAction alternateStab(Object activation, Object target)
+    {
+        return alternateHandAnimation(activation, target, "_animation_stab", PlayerAnimations.STAB, PlayerAnimations.STAB_OFF, PlayerAnimations.STAB_1P, PlayerAnimations.STAB_1P_OFF);
+    }
+
+    public CallFunctionAction alternateThrow(Object activation, Object target)
+    {
+        return alternateHandAnimation(activation, target, "_animation_throw", PlayerAnimations.THROW, PlayerAnimations.THROW_OFF, PlayerAnimations.THROW_1P, PlayerAnimations.THROW_1P_OFF);
+    }
+
     /** Continuous stream behind a projectile, {@code perTick} particles per tick; {@code rise} > 0 floats up, < 0 sinks. {@code gravity} > 0 makes them sag increasingly (droplets). */
     public CallFunctionAction fxTrail(Object activation, Object projectile, String[] colors, int perTick, int lifetime, double drift, double rise, double gravity)
     {
@@ -542,6 +567,7 @@ public class SpellsGen
                 .addAction(ApplyMobEffectAction.make(ACTIVE, OWNER, STRING.reference("mob_effect"), INT.compile(" duration + 1 "), INT.reference("amplifier"), BOOLEAN.reference("ambient"), BOOLEAN.reference("visible"), BOOLEAN.reference("show_icon")))
                 .addAction(PlaySoundAction.make(ACTIVE, OWNER, SoundEvents.GENERIC_DRINK, ONE_D, ONE_D))
                 .addAction(PlaySoundAction.make(ACTIVE, OWNER, SoundEvents.SPLASH_POTION_BREAK, ONE_D, ONE_D))
+                .addAction(playAnimation(ACTIVE, OWNER, PlayerAnimations.RAISE, PlayerAnimations.RAISE_1P))
                 .addAction(fxAura(ACTIVE, OWNER, fxColorOf(mobEffect.value().getColor()), 20, 0.6, 24))
                 .addAction(fxBurst(ACTIVE, OWNER, fxColorOf(mobEffect.value().getColor()), 12, 0.12, 1.0, 14, 0.0))
                 .addParameter(STRING, "mob_effect", BuiltInRegistries.MOB_EFFECT.getKey(mobEffect.value()).toString())
@@ -613,6 +639,8 @@ public class SpellsGen
                 .addAction(ApplyMobEffectAction.make("apply", "player", STRING.reference("mob_effect"), INT.compile(" duration + 1 "), INT.reference("amplifier"), BOOLEAN.reference("ambient"), BOOLEAN.reference("visible"), BOOLEAN.reference("show_icon")))
                 .addAction(PlaySoundAction.make("sound", "player", SoundEvents.GENERIC_DRINK, ONE_D, ONE_D))
                 .addAction(fxAura("sound", "player", fxColorOf(mobEffect.value().getColor()), 20, 0.6, 24))
+                // "sound" only fires when turned on, not on every renew
+                .addAction(playAnimation("sound", "player", PlayerAnimations.RAISE, PlayerAnimations.RAISE_1P))
                 .addParameter(STRING, "mob_effect", BuiltInRegistries.MOB_EFFECT.getKey(mobEffect.value()).toString())
                 .addParameter(INT, "duration", duration)
                 .addParameter(INT, PARAM_MANA_INTERVAL, DEFAULT_MANA_INTERVAL)
@@ -760,7 +788,8 @@ public class SpellsGen
                 // removed first so a modifier left over can't make adding it fail
                 .addAction(RemoveAttributeModifierAction.make("started", "player", STRING.reference("attribute"), STRING.reference("attribute_mod")))
                 .addAction(AddAttributeModifierAction.make("started", "player", STRING.reference("attribute"), STRING.reference("attribute_mod"), DOUBLE.reference("value"), STRING.reference("operation")))
-                .addAction(PlaySoundAction.make("started", "player", SoundEvents.GENERIC_DRINK, ONE_D, ONE_D));
+                .addAction(PlaySoundAction.make("started", "player", SoundEvents.GENERIC_DRINK, ONE_D, ONE_D))
+                .addAction(playAnimation("started", "player", PlayerAnimations.RAISE, PlayerAnimations.RAISE_1P));
     }
 
     public void addPermanentWalkerSpell(ResourceLocation rl, String key, String descKey, String icon, FluidType from, BlockState to, boolean tick)
@@ -795,6 +824,8 @@ public class SpellsGen
                 .addAction(ActivateAction.make(ACTIVE, "apply"))
                 .addAction(CallFunctionAction.make("apply", getFunction(SpellFunctions.RENEW), Map.of("apply", ACTIVE_INTERNAL, ACTIVE.toString(), "_cast", "sound", "_started", "remove", "_expired"), Map.of("uuid", "_loop_uuid", "refresh_rate", "_interval", "duration", "_duration"), Map.of("player", OWNER_INTERNAL)))
                 .addAction(PlaySoundAction.make("remove", "player", SoundEvents.SPLASH_POTION_BREAK, ONE_D, ONE_D))
+                // here and not in the core, permanent walkers start the loop on equip
+                .addAction(playAnimation("sound", "player", PlayerAnimations.RAISE, PlayerAnimations.RAISE_1P))
                 .addParameter(INT, "duration", duration);
 
         addWalkerSpellCore(spell, from, to, tick);
@@ -815,7 +846,9 @@ public class SpellsGen
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.TOGGLE), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL, "apply", "_apply", "remove", "_remove"), Map.of(), Map.of("player", OWNER_INTERNAL), List.<CtxVar<?>>of(new CtxVar<>(STRING, "_key", toggleKey), new CtxVar<>(BOOLEAN, "_can_apply", true))))
                 .addAction(CallFunctionAction.make(ON_UNEQUIP, getFunction(SpellFunctions.TOGGLE), Map.of(ON_UNEQUIP.toString(), ACTIVE_INTERNAL, "apply", "_apply", "remove", "_remove"), Map.of(), Map.of("player", OWNER_INTERNAL), List.<CtxVar<?>>of(new CtxVar<>(STRING, "_key", toggleKey), new CtxVar<>(BOOLEAN, "_can_apply", false))))
                 .addAction(PlaySoundAction.make("remove", "player", SoundEvents.SPLASH_POTION_BREAK, ONE_D, ONE_D))
-                .addAction(CallFunctionAction.make("apply", getFunction(SpellFunctions.RENEW), Map.of("apply", ACTIVE_INTERNAL, ACTIVE.toString(), "_cast", "sound", "_started"), Map.of("refresh_rate", "_interval", PARAM_MANA_INTERVAL, "_mana_interval"), Map.of("player", OWNER_INTERNAL), List.<CtxVar<?>>of(new CtxVar<>(BOOLEAN, "_burn_mana", true))));
+                .addAction(CallFunctionAction.make("apply", getFunction(SpellFunctions.RENEW), Map.of("apply", ACTIVE_INTERNAL, ACTIVE.toString(), "_cast", "sound", "_started"), Map.of("refresh_rate", "_interval", PARAM_MANA_INTERVAL, "_mana_interval"), Map.of("player", OWNER_INTERNAL), List.<CtxVar<?>>of(new CtxVar<>(BOOLEAN, "_burn_mana", true))))
+                // here and not in the core, permanent walkers start the loop on equip
+                .addAction(playAnimation("sound", "player", PlayerAnimations.RAISE, PlayerAnimations.RAISE_1P));
 
         addWalkerSpellCore(spell, from, to, tick);
 
@@ -910,6 +943,7 @@ public class SpellsGen
                 .addAction(fxShockwave(ACTIVE, OWNER, new String[] {"C8D6DE", "FFFFFF"}, 20, 0.25, 12))
                 .addAction(fxBurst(ACTIVE, OWNER, new String[] {"C8D6DE", "FFFFFF"}, 12, 0.15, 0.2, 14, 0.0))
                 .addAction(PlaySoundAction.make(ACTIVE, OWNER, SoundEvents.ENDER_DRAGON_FLAP, ONE_D, ONE_D))
+                .addAction(playAnimation(ACTIVE, OWNER, PlayerAnimations.RAISE, PlayerAnimations.RAISE_1P))
                 .addEventHook(ACTIVE)
                 .addTooltip(Component.translatable(Spells.KEY_LEAP_DESC))
         );
@@ -936,6 +970,7 @@ public class SpellsGen
                 .addAction(ConsumeItemAction.make("consume", "item", INT.compile(" get_nbt_int(amounts, item_id) ")))
                 .addAction(SpawnParticlesAction.make("spawn", OWNER, ParticleTypes.EXPLOSION, INT.immediate(3), DOUBLE.immediate(0.4)))
                 .addAction(PlaySoundAction.make("spawn", OWNER, SoundEvents.CHICKEN_EGG, ONE_D, ONE_D))
+                .addAction(playAnimation("spawn", OWNER, PlayerAnimations.THROW, PlayerAnimations.THROW_1P))
                 .addParameter(TAG, "animals", animalsTag)
                 .addParameter(TAG, "amounts", amountsTag)
                 .addEventHook(ACTIVE)
@@ -956,7 +991,7 @@ public class SpellsGen
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_AND_ITEM_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(ActivateAction.make(ACTIVE, "shoot"))
                 .addAction(ShootAction.make("shoot", OWNER, DOUBLE.reference("speed"), ZERO_D, INT.immediate(200), "", "on_entity_hit", "", "projectile", null, List.of(), "fx"))
-                .addAction(CallFunctionAction.make("shoot", getFunction(SpellFunctions.ALTERNATE_HAND_ANIMATION), Map.of("shoot", ACTIVE_INTERNAL), Map.of(), Map.of(OWNER.toString(), OWNER_INTERNAL), List.<CtxVar<?>>of(new CtxVar<>(STRING, "_animation", PlayerAnimations.STAB.toString()), new CtxVar<>(STRING, "_animation_1p", PlayerAnimations.STAB_1P.toString()), new CtxVar<>(STRING, "_animation_off", PlayerAnimations.STAB_OFF.toString()), new CtxVar<>(STRING, "_animation_1p_off", PlayerAnimations.STAB_1P_OFF.toString()), new CtxVar<>(STRING, "_animation_key", "_animation_stab"))))
+                .addAction(alternateStab("shoot", OWNER))
 
                 .addAction(PlaySoundAction.make("shoot", OWNER, SoundEvents.BLAZE_SHOOT, ONE_D, ONE_D))
                 .addAction(ParticleEmitterAction.make("shoot", "projectile", INT.immediate(200), INT.immediate(2), INT.immediate(3), DOUBLE.immediate(0.2D), TRUE, ZERO_VEC3, ParticleTypes.LARGE_SMOKE))
@@ -1042,6 +1077,7 @@ public class SpellsGen
                 .addAction(LookAtTargetAction.make(ACTIVE, OWNER, DOUBLE.reference("range"), 0.5F, ClipContext.Block.COLLIDER, ClipContext.Fluid.SOURCE_ONLY, "looked_at_block", "looked_at_entity", "looked_at_nothing"))
                 .addAction(HomeAction.make("looked_at_entity", OWNER, ENTITY_HIT, DOUBLE.immediate(3D), INT.immediate(200), "", "on_entity_hit", "", "", null, List.of(), "fx"))
                 .addAction(PlaySoundAction.make("looked_at_entity", OWNER, SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE, ONE_D, ONE_D))
+                .addAction(playAnimation("looked_at_entity", OWNER, PlayerAnimations.STAB, PlayerAnimations.STAB_1P))
                 .addAction(ReplenishManaAction.make("on_entity_hit", ENTITY_HIT, DOUBLE.reference(MANA_COST)))
                 .addAction(PlaySoundAction.make("fx", HIT_POSITION, SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE, ONE_D, ONE_D))
                 .addAction(SpawnParticlesAction.make("fx", HIT_POSITION, ParticleTypes.BUBBLE, INT.immediate(3), DOUBLE.immediate(0.2)))
@@ -1082,6 +1118,8 @@ public class SpellsGen
                 .addAction(fxTrail("spectral", "arrow", new String[] {"FFE45C", "FFF8C8"}, 2, 60, 0.01, 0.0, 0.0))
                 .addAction(ActivateAction.make("shoot", "consume"))
                 .addAction(ActivateAction.make("spectral", "consume"))
+                // "consume" is on after any of the arrow shots
+                .addAction(playAnimation("consume", OWNER, PlayerAnimations.STAB, PlayerAnimations.STAB_1P))
                 .addAction(BooleanActivationAction.make("consume", "consume", BOOLEAN.compile(" c_item_costs "), FALSE, TRUE))
                 .addAction(ConsumeItemAction.make("consume", "item", ONE))
                 .addEventHook(ACTIVE)
@@ -1111,6 +1149,7 @@ public class SpellsGen
                 .addAction(fxShockwave(ACTIVE, OWNER, new String[] {"2E7DFF", "9AD8FF"}, 24, 0.3, 14))
                 .addAction(fxBurst(ACTIVE, OWNER, new String[] {"2E7DFF", "9AD8FF"}, 20, 0.2, 0.5, 16, 0.02))
                 .addAction(PlaySoundAction.make(ACTIVE, OWNER, SoundEvents.ENDER_DRAGON_FLAP, ONE_D, ONE_D))
+                .addAction(playAnimation(ACTIVE, OWNER, PlayerAnimations.RAISE, PlayerAnimations.RAISE_1P))
                 .addEventHook(ACTIVE)
                 .addTooltip(Component.translatable(Spells.KEY_WATER_LEAP_DESC))
         );
@@ -1260,6 +1299,7 @@ public class SpellsGen
                 .addAction(fxShockwave(ACTIVE, OWNER, new String[] {"C8D6DE", "FFFFFF"}, 24, 0.3, 12))
                 .addAction(fxBurst(ACTIVE, OWNER, new String[] {"C8D6DE", "FFFFFF"}, 10, 0.1, 0.1, 12, -0.01))
                 .addAction(PlaySoundAction.make(ACTIVE, OWNER, SoundEvents.ENDER_DRAGON_FLAP, ONE_D, ONE_D))
+                .addAction(playAnimation(ACTIVE, OWNER, PlayerAnimations.RAISE, PlayerAnimations.RAISE_1P))
                 .addEventHook(ACTIVE)
                 .addTooltip(Component.translatable(Spells.KEY_JUMP_DESC))
         );
@@ -1285,6 +1325,7 @@ public class SpellsGen
                 .addAction(GetEntityEyePositionAction.make("shoot", OWNER, "position"))
                 .addAction(SpawnEntityAction.make("shoot", "fire_charge", SpellsUtil.objectToString(EntityType.FIREBALL, BuiltInRegistries.ENTITY_TYPE), "position", VEC3.reference("direction"), VEC3.compile(" direction * 0.2 "), TAG.reference("tag")))
                 .addAction(PlaySoundAction.make("shoot", OWNER, SoundEvents.BLAZE_SHOOT, ONE_D, ONE_D))
+                .addAction(alternateThrow("shoot", OWNER))
                 .addEventHook(ACTIVE)
                 .addTooltip(Component.translatable(Spells.KEY_FIRE_CHARGE_DESC))
                 .addTooltip(Component.empty())
@@ -1298,6 +1339,7 @@ public class SpellsGen
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL), Map.of(), Map.of("targets", "_targets")))
                 .addAction(SourcedKnockbackAction.make(ACTIVE, "targets", DOUBLE.reference("knockback_strength"), OWNER))
                 .addAction(PlaySoundAction.make(ACTIVE, OWNER, SoundEvents.PLAYER_BREATH, ONE_D, ONE_D))
+                .addAction(playAnimation(ACTIVE, OWNER, PlayerAnimations.SPREAD, PlayerAnimations.SPREAD_1P))
                 .addAction(fxShockwave(ACTIVE, OWNER, new String[] {"C8D6DE", "FFFFFF"}, 36, 0.5, 14))
                 .addAction(fxBurst(ACTIVE, "targets", new String[] {"C8D6DE", "FFFFFF"}, 8, 0.15, 1.0, 10, 0.0))
                 .addParameter(DOUBLE, "range", 6D)
@@ -1314,6 +1356,7 @@ public class SpellsGen
                 .addAction(BooleanActivationAction.make("on_block_hit", "burn_mana", BOOLEAN.reference("is_air"), TRUE, FALSE))
                 .addAction(CallFunctionAction.make("burn_mana", getFunction(SpellFunctions.BURN_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(fxBurst("burn_mana", BLOCK_HIT, new String[] {"6B4F2A", "B09060"}, 12, 0.12, 0.5, 14, 0.02))
+                .addAction(playAnimation("burn_mana", OWNER, PlayerAnimations.WHIP, PlayerAnimations.WHIP_1P))
                 .addParameter(DOUBLE, "range", 4D)
                 .addEventHook(ACTIVE)
                 .addTooltip(Component.translatable(Spells.KEY_INSTANT_MINE_DESC))
@@ -1334,6 +1377,7 @@ public class SpellsGen
                 .addAction(BooleanActivationAction.make("shoot", "consume", BOOLEAN.compile(" c_item_costs "), TRUE, FALSE))
                 .addAction(ConsumeItemAction.make("consume", "item", ONE))
                 .addAction(PlaySoundAction.make("shoot", OWNER, SoundEvents.LLAMA_SPIT, ONE_D, ONE_D))
+                .addAction(alternateThrow("shoot", OWNER))
                 .addAction(fxCore("shoot", "projectile", new String[] {"8A8A8A", "E8E8E8"}, 8, 0.12, 100))
                 .addAction(fxTrail("shoot", "projectile", new String[] {"8A8A8A", "E8E8E8"}, 2, 100, 0.01, -0.01, 0.0))
                 .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
@@ -1355,6 +1399,8 @@ public class SpellsGen
                 .addAction(ActivateAction.make("success", "shoot"))
                 .addAction(CopyTargetsAction.make("success", "player", OWNER))
                 .addAction(CallFunctionAction.make("success", getFunction(SpellFunctions.PAY_COSTS), Map.of("success", ACTIVE_INTERNAL), Map.of(), Map.of(), itemCostOverride(Items.BLAZE_POWDER)))
+                // played once, the hold lasts about as long as all repetitions
+                .addAction(playAnimation("success", "player", PlayerAnimations.STAB_BOTH_HOLD, PlayerAnimations.STAB_BOTH_HOLD_1P))
                 .addAction(CopyTargetsAction.make("on_timeout", "player", HOLDER))
                 .addAction(ActivateAction.make("on_timeout", "shoot"))
                 .addAction(LabelAction.make("shoot", "loop"))
@@ -1397,6 +1443,7 @@ public class SpellsGen
                 .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.PAY_COSTS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(), itemCostOverride(Items.AMETHYST_SHARD)))
                 .addAction(ApplyMobEffectAction.make("on_entity_hit", ENTITY_HIT, STRING.immediate(BuiltInRegisters.SILENCE_EFFECT.getId().toString()), INT.reference("silence_seconds"), ZERO, FALSE, TRUE, TRUE))
                 .addAction(PlaySoundAction.make("on_entity_hit", OWNER, SoundEvents.AMETHYST_CLUSTER_HIT, ONE_D, ONE_D))
+                .addAction(playAnimation("on_entity_hit", OWNER, PlayerAnimations.STAB, PlayerAnimations.STAB_1P))
                 .addAction(PlaySoundAction.make("on_entity_hit", ENTITY_HIT, SoundEvents.AMETHYST_CLUSTER_BREAK, ONE_D, ONE_D))
                 .addAction(fxBurst("on_entity_hit", ENTITY_HIT, new String[] {"8D5BD6", "E3C1FF"}, 18, 0.15, 1.2, 16, 0.0))
                 .addEventHook(ACTIVE)
@@ -1414,6 +1461,7 @@ public class SpellsGen
                 .addAction(OffsetBlockAction.make("success", OWNER, "departure", ZERO_VEC3))
                 .addAction(fxHelix("success", "departure", FX_ENDER, 24, 0.6, 20))
                 .addAction(TeleportToAction.make("success", OWNER, "teleport_position"))
+                .addAction(playAnimation("success", OWNER, PlayerAnimations.RAISE, PlayerAnimations.RAISE_1P))
                 .addAction(fxHelix("success", "teleport_position", FX_ENDER, 24, 0.6, 20))
                 .addAction(PlaySoundAction.make("success", OWNER, SoundEvents.ENDERMAN_TELEPORT, ONE_D, ONE_D))
                 .addAction(PlaySoundAction.make(ACTIVE, OWNER, SoundEvents.ENDERMAN_SCREAM, ONE_D, ONE_D))
@@ -1442,6 +1490,7 @@ public class SpellsGen
                 .addAction(OffsetBlockAction.make("success", "player", "departure", ZERO_VEC3))
                 .addAction(fxHelix("success", "departure", FX_ENDER, 24, 0.6, 20))
                 .addAction(TeleportToAction.make("success", "player", "teleport_position"))
+                .addAction(playAnimation("success", OWNER, PlayerAnimations.STAB, PlayerAnimations.STAB_1P))
                 .addAction(fxHelix("success", "teleport_position", FX_ENDER, 24, 0.6, 20))
                 .addAction(PlaySoundAction.make("success", "player", SoundEvents.ENDERMAN_TELEPORT, ONE_D, ONE_D))
                 .addAction(PlaySoundAction.make("fail", OWNER, SoundEvents.ENDERMAN_SCREAM, ONE_D, ONE_D))
@@ -1472,6 +1521,7 @@ public class SpellsGen
                 .addAction(OffsetBlockAction.make("teleport", OWNER, "departure", ZERO_VEC3))
                 .addAction(fxHelix("teleport", "departure", FX_ENDER, 24, 0.6, 20))
                 .addAction(TeleportToAction.make("teleport", OWNER, "teleport_position"))
+                .addAction(playAnimation("teleport", OWNER, PlayerAnimations.STAB, PlayerAnimations.STAB_1P))
                 .addAction(fxHelix("teleport", "teleport_position", FX_ENDER, 24, 0.6, 20))
                 .addAction(PlaySoundAction.make("teleport", OWNER, SoundEvents.ENDERMAN_TELEPORT, ONE_D, ONE_D))
                 .addParameter(DOUBLE, "range", 32D)
@@ -1497,6 +1547,7 @@ public class SpellsGen
                 .addAction(CallFunctionAction.make("on_hit", getFunction(SpellFunctions.PAY_COSTS), Map.of("on_hit", ACTIVE_INTERNAL), Map.of(), Map.of(), itemCostOverride(Items.COPPER_INGOT)))
                 .addAction(SpawnEntityAction.make("on_hit", "", SpellsUtil.objectToString(EntityType.LIGHTNING_BOLT, BuiltInRegistries.ENTITY_TYPE), "position", ZERO_VEC3, ZERO_VEC3, null))
                 .addAction(fxShockwave("on_hit", "position", new String[] {"9FD8FF", "FFFFFF"}, 32, 0.4, 12))
+                .addAction(playAnimation("on_hit", OWNER, PlayerAnimations.STAB, PlayerAnimations.STAB_1P))
                 .addAction(fxBurst("on_hit", "position", new String[] {"9FD8FF", "FFFFFF"}, 24, 0.35, 0.5, 12, 0.0))
                 .addParameter(DOUBLE, "range", 200D)
                 .addEventHook(ACTIVE)
@@ -1509,6 +1560,7 @@ public class SpellsGen
         addSpell(Spells.DRAIN_FLAME, new Spell(modId, "drain_flame", Spells.KEY_DRAIN_FLAME)
                 .addAction(LookAtTargetAction.make(ACTIVE, OWNER, DOUBLE.reference("range"), 0F, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, "on_block_hit", "", ""))
                 .addAction(CubeBlockTargetsAction.make("on_block_hit", BLOCK_HIT, "blocks", VEC3.compile(" vec3(-radius, -radius, -radius) "), VEC3.compile(" vec3(radius, radius, radius) ")))
+                .addAction(playAnimation("on_block_hit", OWNER, PlayerAnimations.PULL, PlayerAnimations.PULL_1P))
                 .addAction(LabelAction.make("on_block_hit", "loop"))
                 .addAction(ClearTargetsAction.make("on_block_hit", "block_to_check"))
                 .addAction(PickTargetAction.make("on_block_hit", "block_to_check", "blocks", true, true))
@@ -1544,6 +1596,7 @@ public class SpellsGen
                 .addAction(fxShockwave("success", OWNER, new String[] {"3DBA2E", "B8F060"}, 32, 0.3, 16))
                 .addAction(fxAura("success", OWNER, new String[] {"3DBA2E", "B8F060"}, 16, 0.6, 20))
                 .addAction(PlaySoundAction.make("success", OWNER, SoundEvents.BONE_MEAL_USE, ONE_D, ONE_D))
+                .addAction(playAnimation("success", OWNER, PlayerAnimations.SLAM, PlayerAnimations.SLAM_1P))
                 .addParameter(INT, "range", 3)
                 .addEventHook(ACTIVE)
                 .addTooltip(Component.translatable(Spells.KEY_GROWTH_DESC))
@@ -1559,6 +1612,7 @@ public class SpellsGen
                 .addAction(AddDelayedSpellAction.make("success", OWNER, "sound", INT.immediate(10), STRING.immediate(""), eventHookMap()))
                 .addAction(AddDelayedSpellAction.make("success", OWNER, "shoot", INT.immediate(20), STRING.immediate(""), eventHookMap()))
                 .addAction(PlaySoundAction.make("sound", HOLDER, SoundEvents.GHAST_WARN, ONE_D, ONE_D))
+                .addAction(playAnimation("sound", HOLDER, PlayerAnimations.RAISE, PlayerAnimations.RAISE_1P))
                 .addAction(fxImplode("sound", HOLDER, new String[] {"FF6A00", "FFD23F"}, 24, 1.5, 1.4, 10))
                 .addAction(GetEntityUUIDAction.make("shoot", HOLDER, "uuid"))
                 .addAction(GetEntityPositionDirectionMotionAction.make("shoot", HOLDER, "", "direction", ""))
@@ -1566,6 +1620,7 @@ public class SpellsGen
                 .addAction(GetEntityEyePositionAction.make("shoot", HOLDER, "position"))
                 .addAction(SpawnEntityAction.make("shoot", "fire_charge", SpellsUtil.objectToString(EntityType.FIREBALL, BuiltInRegistries.ENTITY_TYPE), "position", VEC3.reference("direction"), VEC3.compile(" direction * 0.2 "), TAG.reference("tag")))
                 .addAction(PlaySoundAction.make("shoot", HOLDER, SoundEvents.GHAST_SHOOT, ONE_D, ONE_D))
+                .addAction(playAnimation("shoot", HOLDER, PlayerAnimations.STAB_BOTH, PlayerAnimations.STAB_BOTH_1P))
                 .addAction(fxBurst("shoot", "position", new String[] {"FF6A00", "FFD23F"}, 16, 0.2, 0.0, 12, 0.0))
                 .addAction(fxTrail("shoot", "fire_charge", new String[] {"FF6A00", "FFD23F"}, 3, 100, 0.03, 0.02, 0.0))
                 .addEventHook(ACTIVE)
@@ -1585,6 +1640,7 @@ public class SpellsGen
                 
                 .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.PAY_COSTS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(), itemCostOverride(Items.DRAGON_HEAD)))
                 .addAction(RangedEntityTargetsAction.make("on_entity_hit", "targets", ENTITY_HIT, DOUBLE.reference("enderman_range")))
+                .addAction(playAnimation("on_entity_hit", OWNER, PlayerAnimations.STAB, PlayerAnimations.STAB_1P))
                 .addAction(LabelAction.make("on_entity_hit", "loop"))
                 .addAction(ClearTargetsAction.make("on_entity_hit", "to_check"))
                 .addAction(PickTargetAction.make("on_entity_hit", "to_check", "targets", true, false))
@@ -1668,6 +1724,7 @@ public class SpellsGen
                         .addAction(BranchAction.make(ACTIVE, "outer_loop", BOOLEAN.compile(" fang <= fangs ")))
                         .addAction(BooleanActivationAction.make(ACTIVE, ACTIVE, BOOLEAN.compile(" fangs_spawned > 0 "), FALSE, TRUE))
                         .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.BURN_MANA_COST), Map.of(), Map.of(), Map.of()))
+                        .addAction(playAnimation(ACTIVE, OWNER, PlayerAnimations.SLAM, PlayerAnimations.SLAM_1P))
 
                         .addParameter(DOUBLE, "range", 20D)
                         .addEventHook(ACTIVE)
@@ -1794,13 +1851,17 @@ public class SpellsGen
 
         addSpell(Spells.TREMOR, new Spell(modId, "tremor", Spells.KEY_TREMOR).addParameter(DOUBLE, MANA_COST, 5D)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_COST), Map.of(), Map.of(), Map.of()))
-                .addAction(RangedEntityTargetsAction.make(ACTIVE, "targets", OWNER, DOUBLE.reference("range")))
-                .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL), Map.of(), Map.of("targets", "_targets")))
-                .addAction(SourcedKnockbackAction.make(ACTIVE, "targets", DOUBLE.reference("knockback_strength"), OWNER))
-                .addAction(fxShockwave(ACTIVE, OWNER, new String[] {"6B4F2A", "B09060"}, 48, 0.6, 16))
-                .addAction(fxShockwave(ACTIVE, OWNER, new String[] {"6E6E6E", "B4B4B4"}, 32, 0.45, 16))
-                .addAction(fxBurst(ACTIVE, OWNER, new String[] {"6B4F2A", "B09060"}, 20, 0.25, 0.2, 18, 0.04))
-                .addAction(PlaySoundAction.make(ACTIVE, OWNER, SoundEvents.GENERIC_EXPLODE.value(), ONE_D, ONE_D))
+                .addAction(playAnimation(ACTIVE, OWNER, PlayerAnimations.SLAM, PlayerAnimations.SLAM_1P))
+                // the impact waits for the arms to hit the ground in the slam animation
+                .addAction(AddDelayedSpellAction.make(ACTIVE, OWNER, "impact", INT.reference("impact_delay"), STRING.immediate(""), eventHookMap()))
+                .addAction(RangedEntityTargetsAction.make("impact", "targets", HOLDER, DOUBLE.reference("range")))
+                .addAction(CallFunctionAction.make("impact", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("impact", ACTIVE_INTERNAL), Map.of(), Map.of("targets", "_targets")))
+                .addAction(SourcedKnockbackAction.make("impact", "targets", DOUBLE.reference("knockback_strength"), HOLDER))
+                .addAction(fxShockwave("impact", HOLDER, new String[] {"6B4F2A", "B09060"}, 48, 0.6, 16))
+                .addAction(fxShockwave("impact", HOLDER, new String[] {"6E6E6E", "B4B4B4"}, 32, 0.45, 16))
+                .addAction(fxBurst("impact", HOLDER, new String[] {"6B4F2A", "B09060"}, 20, 0.25, 0.2, 18, 0.04))
+                .addAction(PlaySoundAction.make("impact", HOLDER, SoundEvents.GENERIC_EXPLODE.value(), ONE_D, ONE_D))
+                .addParameter(INT, "impact_delay", 6)
                 .addParameter(DOUBLE, "range", 6D)
                 .addParameter(DOUBLE, "knockback_strength", 3D)
                 .addEventHook(ACTIVE)
@@ -1821,6 +1882,7 @@ public class SpellsGen
                 .addAction(GetTargetGroupSizeAction.make(ACTIVE, "pool", "pool_size"))
                 .addAction(BranchAction.make(ACTIVE, "pull_loop", BOOLEAN.compile(" pool_size > 0 ")))
                 .addAction(PlaySoundAction.make(ACTIVE, OWNER, SoundEvents.ANVIL_LAND, ONE_D, ONE_D))
+                .addAction(playAnimation(ACTIVE, OWNER, PlayerAnimations.PULL, PlayerAnimations.PULL_1P))
                 .addAction(fxImplode(ACTIVE, OWNER, new String[] {"8A8A8A", "E8E8E8"}, 40, 4.0, 1.0, 14))
                 .addParameter(DOUBLE, "range", 8D)
                 .addParameter(DOUBLE, "pull_speed", 2D)
@@ -1851,6 +1913,7 @@ public class SpellsGen
                 .addAction(LookAtTargetAction.make(ACTIVE, OWNER, DOUBLE.reference("look_range"), 0F, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, "on_block_hit", "", ""))
                 .addAction(CallFunctionAction.make("on_block_hit", getFunction(SpellFunctions.BURN_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(fxBurst("on_block_hit", BLOCK_HIT, new String[] {"6B4F2A", "B09060"}, 24, 0.2, 0.5, 16, 0.03))
+                .addAction(playAnimation("on_block_hit", OWNER, PlayerAnimations.WHIP, PlayerAnimations.WHIP_1P))
                 .addAction(CubeBlockTargetsAction.make("on_block_hit", BLOCK_HIT, "pool", VEC3.immediate(new Vec3(-1, -1, -1)), VEC3.immediate(new Vec3(1, 1, 1))))
                 .addAction(LabelAction.make("on_block_hit", "mine_loop"))
                 .addAction(ClearTargetsAction.make("on_block_hit", "current_block"))
@@ -1879,6 +1942,7 @@ public class SpellsGen
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(ShootAction.make(ACTIVE, OWNER, DOUBLE.immediate(2.5D), ZERO_D, INT.immediate(80), "", "on_entity_hit", "", "projectile"))
                 .addAction(PlaySoundAction.make(ACTIVE, OWNER, SoundEvents.ARROW_SHOOT, ONE_D, ONE_D))
+                .addAction(alternateStab(ACTIVE, OWNER))
                 .addAction(fxCore(ACTIVE, "projectile", new String[] {"BFF4FF", "FFFFFF"}, 8, 0.12, 80))
                 .addAction(fxTrail(ACTIVE, "projectile", new String[] {"BFF4FF", "FFFFFF"}, 3, 80, 0.015, -0.005, 0.0))
                 .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
@@ -1895,6 +1959,7 @@ public class SpellsGen
         addSpell(Spells.TIDAL_WAVE, new Spell(modId, "tidal_wave", Spells.KEY_TIDAL_WAVE).addParameter(DOUBLE, MANA_COST, 5D)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(PlaySoundAction.make(ACTIVE, OWNER, SoundEvents.BUCKET_FILL, ONE_D, ONE_D))
+                .addAction(playAnimation(ACTIVE, OWNER, PlayerAnimations.SPREAD, PlayerAnimations.SPREAD_1P))
                 .addAction(fxShockwave(ACTIVE, OWNER, new String[] {"2E7DFF", "9AD8FF"}, 32, 0.4, 14))
                 .addAction(RangedEntityTargetsAction.make(ACTIVE, "targets", OWNER, DOUBLE.reference("range")))
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL), Map.of(), Map.of("targets", "_targets")))

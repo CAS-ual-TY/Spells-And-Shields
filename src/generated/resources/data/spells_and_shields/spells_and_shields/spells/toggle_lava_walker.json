@@ -180,6 +180,13 @@
       }
     },
     {
+      "type": "spells_and_shields:play_animation",
+      "activation": "sound",
+      "d/string/first_person_animation": "spells_and_shields:raise_1p",
+      "d/string/third_person_animation": "spells_and_shields:raise",
+      "ts/targets": "player"
+    },
+    {
       "type": "spells_and_shields:offset_block",
       "activation": "apply",
       "d/vec3/offset": [

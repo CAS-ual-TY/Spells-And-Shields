@@ -128,6 +128,13 @@
       "ts/targets": "owner"
     },
     {
+      "type": "spells_and_shields:play_animation",
+      "activation": "active",
+      "d/string/first_person_animation": "spells_and_shields:pull_1p",
+      "d/string/third_person_animation": "spells_and_shields:pull",
+      "ts/targets": "owner"
+    },
+    {
       "type": "spells_and_shields:call_function",
       "activation": "active",
       "activations": {

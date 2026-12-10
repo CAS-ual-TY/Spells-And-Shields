@@ -144,6 +144,13 @@
       "targets": {
         "block_hit": "_target"
       }
+    },
+    {
+      "type": "spells_and_shields:play_animation",
+      "activation": "burn_mana",
+      "d/string/first_person_animation": "spells_and_shields:whip_1p",
+      "d/string/third_person_animation": "spells_and_shields:whip",
+      "ts/targets": "owner"
     }
   ]
 }

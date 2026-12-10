@@ -237,6 +237,13 @@
       "ts/targets": "player"
     },
     {
+      "type": "spells_and_shields:play_animation",
+      "activation": "success",
+      "d/string/first_person_animation": "spells_and_shields:stab_1p",
+      "d/string/third_person_animation": "spells_and_shields:stab",
+      "ts/targets": "owner"
+    },
+    {
       "type": "spells_and_shields:call_function",
       "activation": "success",
       "activations": {

@@ -136,6 +136,13 @@
       ]
     },
     {
+      "type": "spells_and_shields:play_animation",
+      "activation": "success",
+      "d/string/first_person_animation": "spells_and_shields:stab_both_hold_1p",
+      "d/string/third_person_animation": "spells_and_shields:stab_both_hold",
+      "ts/targets": "player"
+    },
+    {
       "type": "spells_and_shields:copy_targets",
       "activation": "on_timeout",
       "td/destination": "player",

@@ -74,6 +74,44 @@
       "activations": {
         "active": "_active"
       },
+      "function": "spells_and_shields:alternate_hand_animation",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "spells_and_shields:stab",
+          "var/name": "_animation"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "spells_and_shields:stab_1p",
+          "var/name": "_animation_1p"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "spells_and_shields:stab_off",
+          "var/name": "_animation_off"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "spells_and_shields:stab_1p_off",
+          "var/name": "_animation_1p_off"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "_animation_stab",
+          "var/name": "_animation_key"
+        }
+      ],
+      "targets": {
+        "owner": "_owner"
+      }
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "active",
+      "activations": {
+        "active": "_active"
+      },
       "function": "spells_and_shields:fx_core",
       "parameters": [
         {

@@ -99,6 +99,11 @@ public class PlayerAnimationsGen implements DataProvider
         return CompletableFuture.allOf(
                 writePairWithOff(output, PlayerAnimations.STAB, PlayerAnimations.STAB_OFF, PlayerAnimations.STAB_1P, PlayerAnimations.STAB_1P_OFF, stab(), reverse(stab()), stab1p(), reverse(stab1p())),
                 writePair(output, PlayerAnimations.STAB_BOTH, PlayerAnimations.STAB_BOTH_1P, stabBoth(), stabBoth1p()),
+                writePair(output, PlayerAnimations.STAB_BOTH_HOLD, PlayerAnimations.STAB_BOTH_HOLD_1P, stabBothHold(), stabBothHold1p()),
+                writePair(output, PlayerAnimations.RAISE, PlayerAnimations.RAISE_1P, raise(), raise1p()),
+                writePair(output, PlayerAnimations.SLAM, PlayerAnimations.SLAM_1P, slam(), slam1p()),
+                writePair(output, PlayerAnimations.PULL, PlayerAnimations.PULL_1P, pull(), pull1p()),
+                writePair(output, PlayerAnimations.SPREAD, PlayerAnimations.SPREAD_1P, spread(), spread1p()),
                 writePairWithOff(output, PlayerAnimations.WHIP, PlayerAnimations.WHIP_OFF, PlayerAnimations.WHIP_1P, PlayerAnimations.WHIP_1P_OFF, whip(), reverse(whip()), whip1p(), reverse(whip1p())),
                 writePairWithOff(output, PlayerAnimations.THROW, PlayerAnimations.THROW_OFF, PlayerAnimations.THROW_1P, PlayerAnimations.THROW_1P_OFF, throwing(), reverse(throwing()), throwing1p(), reverse(throwing1p()))
         );
@@ -234,6 +239,225 @@ public class PlayerAnimationsGen implements DataProvider
         animation.add("bones", bones);
 
         return animation;
+    }
+
+    /**
+     * Like {@link #stabBoth()}, but the arms stay forward for about a second (eg. Flamethrower's stream of shots).
+     */
+    protected JsonObject stabBothHold()
+    {
+        JsonObject animation = animation(1.15, false);
+        animation.add("bones", bothArms(bone(ROTATION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.15", vec(-90, 8, 0),
+                "1.0", eased(-90, 8, 0, EASE_IN_QUAD),
+                "1.15", vec(0, 0, 0)
+        ))));
+        return animation;
+    }
+
+    protected JsonObject stabBothHold1p()
+    {
+        JsonObject animation = animation(1.3, false);
+
+        JsonObject rightArm = new JsonObject();
+        rightArm.add(ROTATION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.10", vec(-90, 10, 5),
+                "1.0", eased(-90, 10, 5, LINEAR),
+                "1.25", vec(0, 0, 0)
+        ));
+        rightArm.add(POSITION, track(
+                "0.0", vec(0, 0, 2),
+                "0.10", vec(0, 0, 2),
+                "0.20", vec(0, 0, -7),
+                "1.0", eased(0, 0, -6, LINEAR),
+                "1.25", vec(0, 0, 0)
+        ));
+
+        animation.add("bones", bothArms(rightArm));
+        return animation;
+    }
+
+    /**
+     * Both arms swing up overhead (slightly spread), hold a moment and come back down - a self buff or a leap.
+     */
+    protected JsonObject raise()
+    {
+        JsonObject animation = animation(0.65, false);
+        animation.add("bones", bothArms(bone(ROTATION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.2", vec(-170, 0, 15),
+                "0.4", eased(-170, 0, 15, EASE_IN_OUT_SINE),
+                "0.65", vec(0, 0, 0)
+        ))));
+        return animation;
+    }
+
+    protected JsonObject raise1p()
+    {
+        JsonObject animation = animation(0.8, false);
+
+        JsonObject rightArm = new JsonObject();
+        rightArm.add(ROTATION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.15", vec(-150, 0, 10),
+                "0.4", eased(-150, 0, 10, EASE_IN_OUT_SINE),
+                "0.7", vec(0, 0, 0)
+        ));
+        rightArm.add(POSITION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.15", vec(0, 4, -2),
+                "0.4", eased(0, 4, -2, EASE_IN_OUT_SINE),
+                "0.7", vec(0, 0, 0)
+        ));
+
+        animation.add("bones", bothArms(rightArm));
+        return animation;
+    }
+
+    /**
+     * Both arms wind up overhead, then get driven down in front with an accelerating ease while the body leans
+     * into it - hitting the ground.
+     */
+    protected JsonObject slam()
+    {
+        JsonObject animation = animation(0.7, false);
+
+        JsonObject bones = bothArms(bone(ROTATION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.2", eased(-170, 0, 10, EASE_IN_CUBIC),
+                "0.3", vec(-30, 0, 5),
+                "0.45", eased(-30, 0, 5, EASE_IN_OUT_SINE),
+                "0.7", vec(0, 0, 0)
+        )));
+        bones.add(BODY, bone(ROTATION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.2", eased(-5, 0, 0, EASE_IN_CUBIC),
+                "0.3", vec(15, 0, 0),
+                "0.45", eased(15, 0, 0, EASE_IN_OUT_SINE),
+                "0.7", vec(0, 0, 0)
+        )));
+        animation.add("bones", bones);
+        return animation;
+    }
+
+    protected JsonObject slam1p()
+    {
+        JsonObject animation = animation(0.85, false);
+
+        JsonObject rightArm = new JsonObject();
+        rightArm.add(ROTATION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.18", eased(-125, 0, 0, EASE_IN_CUBIC),
+                "0.28", vec(-80, 0, 0),
+                "0.45", eased(-80, 0, 0, EASE_IN_OUT_SINE),
+                "0.75", vec(0, 0, 0)
+        ));
+        // no yaw/roll: in first person they pushed one arm out of view. The wind-up stays low enough to stay on screen
+        rightArm.add(POSITION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.18", eased(0, 2, 0, EASE_IN_CUBIC),
+                "0.28", vec(0, -1, -6),
+                "0.45", eased(0, -1, -6, EASE_IN_OUT_SINE),
+                "0.75", vec(0, 0, 0)
+        ));
+
+        animation.add("bones", bothArms(rightArm));
+        return animation;
+    }
+
+    /**
+     * Both arms reach forward, hold, then get yanked back down past the hips - pulling things in.
+     */
+    protected JsonObject pull()
+    {
+        JsonObject animation = animation(0.7, false);
+        animation.add("bones", bothArms(bone(ROTATION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.15", vec(-95, 10, 0),
+                "0.3", eased(-95, 10, 0, EASE_IN_CUBIC),
+                "0.42", vec(20, 5, 0),
+                "0.5", eased(20, 5, 0, EASE_IN_OUT_SINE),
+                "0.7", vec(0, 0, 0)
+        ))));
+        return animation;
+    }
+
+    protected JsonObject pull1p()
+    {
+        JsonObject animation = animation(0.85, false);
+
+        JsonObject rightArm = new JsonObject();
+        rightArm.add(ROTATION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.12", vec(-90, 10, 5),
+                "0.3", eased(-90, 10, 5, EASE_IN_CUBIC),
+                "0.42", vec(-50, 10, 5),
+                "0.5", eased(-50, 10, 5, EASE_IN_OUT_SINE),
+                "0.75", vec(0, 0, 0)
+        ));
+        rightArm.add(POSITION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.12", vec(0, 0, -7),
+                "0.3", eased(0, 0, -7, EASE_IN_CUBIC),
+                "0.42", vec(0, -2, 4),
+                "0.5", eased(0, -2, 4, EASE_IN_OUT_SINE),
+                "0.75", vec(0, 0, 0)
+        ));
+
+        animation.add("bones", bothArms(rightArm));
+        return animation;
+    }
+
+    /**
+     * Both arms flung out to the sides at shoulder height - a blast going off all around.
+     */
+    protected JsonObject spread()
+    {
+        JsonObject animation = animation(0.6, false);
+        animation.add("bones", bothArms(bone(ROTATION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_CUBIC),
+                "0.12", vec(-20, 0, 85),
+                "0.35", eased(-20, 0, 85, EASE_IN_OUT_SINE),
+                "0.6", vec(0, 0, 0)
+        ))));
+        return animation;
+    }
+
+    protected JsonObject spread1p()
+    {
+        JsonObject animation = animation(0.75, false);
+
+        JsonObject rightArm = new JsonObject();
+        rightArm.add(ROTATION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_CUBIC),
+                "0.12", vec(-85, 30, 0),
+                "0.35", eased(-85, 30, 0, EASE_IN_OUT_SINE),
+                "0.65", vec(0, 0, 0)
+        ));
+        // in first person, negative yaw swung the arms inwards (tested), so yaw is positive here; the X offset is flipped along with it
+        rightArm.add(POSITION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_CUBIC),
+                "0.12", vec(-3, 0, -4),
+                "0.35", eased(-3, 0, -4, EASE_IN_OUT_SINE),
+                "0.65", vec(0, 0, 0)
+        ));
+
+        animation.add("bones", bothArms(rightArm));
+        return animation;
+    }
+
+    /**
+     * Bones of a symmetric two-handed animation: the given right arm plus its mirror as the left arm. In first
+     * person the left_arm track is also what makes the off hand show up at all.
+     */
+    protected static JsonObject bothArms(JsonObject rightArm)
+    {
+        JsonObject bones = new JsonObject();
+        bones.add(RIGHT_ARM, rightArm);
+        bones.add(LEFT_ARM, mirrorBone(rightArm));
+        return bones;
     }
 
     /**

@@ -130,6 +130,13 @@
       "ts/targets": "holder"
     },
     {
+      "type": "spells_and_shields:play_animation",
+      "activation": "sound",
+      "d/string/first_person_animation": "spells_and_shields:raise_1p",
+      "d/string/third_person_animation": "spells_and_shields:raise",
+      "ts/targets": "holder"
+    },
+    {
       "type": "spells_and_shields:call_function",
       "activation": "sound",
       "activations": {
@@ -214,6 +221,13 @@
       "d/double/pitch": 1.0,
       "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:entity.ghast.shoot",
+      "ts/targets": "holder"
+    },
+    {
+      "type": "spells_and_shields:play_animation",
+      "activation": "shoot",
+      "d/string/first_person_animation": "spells_and_shields:stab_both_1p",
+      "d/string/third_person_animation": "spells_and_shields:stab_both",
       "ts/targets": "holder"
     },
     {

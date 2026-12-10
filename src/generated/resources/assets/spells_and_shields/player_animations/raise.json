@@ -1,0 +1,193 @@
+{
+  "animations": {
+    "raise": {
+      "animation_length": 0.65,
+      "bones": {
+        "left_arm": {
+          "rotation": {
+            "0.0": {
+              "easing": "easeOutQuad",
+              "vector": [
+                0.0,
+                -0.0,
+                -0.0
+              ]
+            },
+            "0.2": [
+              -170.0,
+              -0.0,
+              -15.0
+            ],
+            "0.4": {
+              "easing": "easeInOutSine",
+              "vector": [
+                -170.0,
+                -0.0,
+                -15.0
+              ]
+            },
+            "0.65": [
+              0.0,
+              -0.0,
+              -0.0
+            ]
+          }
+        },
+        "right_arm": {
+          "rotation": {
+            "0.0": {
+              "easing": "easeOutQuad",
+              "vector": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "0.2": [
+              -170.0,
+              0.0,
+              15.0
+            ],
+            "0.4": {
+              "easing": "easeInOutSine",
+              "vector": [
+                -170.0,
+                0.0,
+                15.0
+              ]
+            },
+            "0.65": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "loop": false
+    },
+    "raise_1p": {
+      "animation_length": 0.8,
+      "bones": {
+        "left_arm": {
+          "position": {
+            "0.0": {
+              "easing": "easeOutQuad",
+              "vector": [
+                -0.0,
+                -0.0,
+                0.0
+              ]
+            },
+            "0.15": [
+              -0.0,
+              -4.0,
+              -2.0
+            ],
+            "0.4": {
+              "easing": "easeInOutSine",
+              "vector": [
+                -0.0,
+                -4.0,
+                -2.0
+              ]
+            },
+            "0.7": [
+              -0.0,
+              -0.0,
+              0.0
+            ]
+          },
+          "rotation": {
+            "0.0": {
+              "easing": "easeOutQuad",
+              "vector": [
+                0.0,
+                -0.0,
+                -0.0
+              ]
+            },
+            "0.15": [
+              -150.0,
+              -0.0,
+              -10.0
+            ],
+            "0.4": {
+              "easing": "easeInOutSine",
+              "vector": [
+                -150.0,
+                -0.0,
+                -10.0
+              ]
+            },
+            "0.7": [
+              0.0,
+              -0.0,
+              -0.0
+            ]
+          }
+        },
+        "right_arm": {
+          "position": {
+            "0.0": {
+              "easing": "easeOutQuad",
+              "vector": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "0.15": [
+              0.0,
+              4.0,
+              -2.0
+            ],
+            "0.4": {
+              "easing": "easeInOutSine",
+              "vector": [
+                0.0,
+                4.0,
+                -2.0
+              ]
+            },
+            "0.7": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "rotation": {
+            "0.0": {
+              "easing": "easeOutQuad",
+              "vector": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "0.15": [
+              -150.0,
+              0.0,
+              10.0
+            ],
+            "0.4": {
+              "easing": "easeInOutSine",
+              "vector": [
+                -150.0,
+                0.0,
+                10.0
+              ]
+            },
+            "0.7": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "loop": false
+    }
+  },
+  "format_version": "1.8.0"
+}

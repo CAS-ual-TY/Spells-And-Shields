@@ -20,7 +20,26 @@ public class PlayerAnimations
     // both hands at once, eg. a push
     public static final ResourceLocation STAB_BOTH = rl("stab_both");
     public static final ResourceLocation STAB_BOTH_1P = rl("stab_both_1p");
-    
+    // both hands thrust forward and held there for a while, eg. a channeled stream
+    public static final ResourceLocation STAB_BOTH_HOLD = rl("stab_both_hold");
+    public static final ResourceLocation STAB_BOTH_HOLD_1P = rl("stab_both_hold_1p");
+
+    // both arms up overhead, eg. a self buff or a leap
+    public static final ResourceLocation RAISE = rl("raise");
+    public static final ResourceLocation RAISE_1P = rl("raise_1p");
+
+    // both arms up, then driven down, eg. hitting the ground
+    public static final ResourceLocation SLAM = rl("slam");
+    public static final ResourceLocation SLAM_1P = rl("slam_1p");
+
+    // both arms reach forward, then yank back, eg. pulling things in
+    public static final ResourceLocation PULL = rl("pull");
+    public static final ResourceLocation PULL_1P = rl("pull_1p");
+
+    // both arms flung out to the sides, eg. a blast all around
+    public static final ResourceLocation SPREAD = rl("spread");
+    public static final ResourceLocation SPREAD_1P = rl("spread_1p");
+
     public static final ResourceLocation WHIP = rl("whip");
     public static final ResourceLocation WHIP_OFF = rl("whip_off");
     public static final ResourceLocation WHIP_1P = rl("whip_1p");
