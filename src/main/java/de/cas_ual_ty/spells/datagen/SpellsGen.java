@@ -1967,7 +1967,29 @@ public class SpellsGen
                 .addAction(ShootAction.make(ACTIVE, OWNER, DOUBLE.immediate(2.5D), ZERO_D, INT.immediate(80), "", "on_entity_hit", "", "projectile"))
                 .addAction(PlaySoundAction.make(ACTIVE, OWNER, SoundEvents.ARROW_SHOOT, ONE_D, ONE_D))
                 .addAction(alternateStab(ACTIVE, OWNER))
-                .addAction(fxCore(ACTIVE, "projectile", new String[] {"BFF4FF", "FFFFFF"}, 8, 0.12, 80))
+                // the spike itself: a slowly spinning cone around the flight path, tip at +Z (forward). Relative position and
+                // rotation keep it on the projectile and turned along its flight direction
+                .addAction(CustomParticleEmitterPositionAction.make(
+                        ACTIVE, "projectile",
+                        INT.immediate(28),
+                        INT.immediate(80),
+                        INT.immediate(0),
+                        INT.immediate(0),
+                        CustomParticleAttachMode.RELATIVE, CustomParticleAttachMode.RELATIVE,
+                        List.of(),
+                        "vec3(cos(to_radians(angle + to_double(age) * 15.0)) * radius, sin(to_radians(angle + to_double(age) * 15.0)) * radius, z)",
+                        fxColor(new String[] {"BFF4FF", "FFFFFF"}),
+                        "0.9",
+                        "",
+                        List.of(
+                                // 0 at the tip, 1 at the wide end
+                                new CustomParticleInitEntry(DOUBLE, "t", "to_double(index) / 27.0"),
+                                new CustomParticleInitEntry(DOUBLE, "z", "0.5 - t * 0.9"),
+                                new CustomParticleInitEntry(DOUBLE, "radius", "t * 0.14"),
+                                new CustomParticleInitEntry(DOUBLE, "angle", "random_double() * 360.0"),
+                                new CustomParticleInitEntry(DOUBLE, "shade", "random_double()")
+                        )
+                ))
                 .addAction(fxTrail(ACTIVE, "projectile", new String[] {"BFF4FF", "FFFFFF"}, 3, 80, 0.015, -0.005, 0.0))
                 .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
                 .addAction(ApplyMobEffectAction.make("on_entity_hit", ENTITY_HIT, SpellsUtil.objectToString(MobEffects.MOVEMENT_SLOWDOWN.value(), BuiltInRegistries.MOB_EFFECT), INT.reference("slow_duration"), INT.reference("slow_amplifier"), FALSE, TRUE, TRUE))

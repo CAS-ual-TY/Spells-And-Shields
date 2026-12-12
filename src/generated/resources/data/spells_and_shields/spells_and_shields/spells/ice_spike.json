@@ -107,42 +107,45 @@
       }
     },
     {
-      "type": "spells_and_shields:call_function",
+      "type": "spells_and_shields:custom_particle_emitter_position",
       "activation": "active",
-      "activations": {
-        "active": "_active"
-      },
-      "function": "spells_and_shields:fx_core",
-      "parameters": [
+      "d/int/count": 28,
+      "d/int/delay": 0,
+      "d/int/period": 0,
+      "d/int/total_lifetime": 80,
+      "d/string/position_attach_mode": "relative",
+      "d/string/rotation_attach_mode": "relative",
+      "initialize": [
         {
-          "type": "spells_and_shields:string",
-          "value": "BFF4FF",
-          "var/name": "fx_color_from"
-        },
-        {
-          "type": "spells_and_shields:string",
-          "value": "FFFFFF",
-          "var/name": "fx_color_to"
-        },
-        {
-          "type": "spells_and_shields:int",
-          "value": 8,
-          "var/name": "fx_count"
-        },
-        {
-          "type": "spells_and_shields:int",
-          "value": 80,
-          "var/name": "fx_lifetime"
+          "type": "spells_and_shields:double",
+          "name": "t",
+          "value": "to_double(index) / 27.0"
         },
         {
           "type": "spells_and_shields:double",
-          "value": 0.12,
-          "var/name": "fx_radius"
+          "name": "z",
+          "value": "0.5 - t * 0.9"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "name": "radius",
+          "value": "t * 0.14"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "name": "angle",
+          "value": "random_double() * 360.0"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "name": "shade",
+          "value": "random_double()"
         }
       ],
-      "targets": {
-        "projectile": "_target"
-      }
+      "p1/position": "vec3(cos(to_radians(angle + to_double(age) * 15.0)) * radius, sin(to_radians(angle + to_double(age) * 15.0)) * radius, z)",
+      "p2/color": "hex_to_vec3('BFF4FF') + (hex_to_vec3('FFFFFF') - hex_to_vec3('BFF4FF')) * shade",
+      "p3/alpha": "0.9",
+      "ts/targets": "projectile"
     },
     {
       "type": "spells_and_shields:call_function",
