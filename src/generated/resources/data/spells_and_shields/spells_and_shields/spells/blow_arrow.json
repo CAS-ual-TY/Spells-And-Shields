@@ -19,6 +19,18 @@
     },
     "{bar:mana:mana_cost}{bar_half:mana_half:mana_cost}",
     {
+      "color": "gray",
+      "extra": [
+        {
+          "translate": "spells_and_shields.tooltip.cooldown",
+          "with": [
+            "{icon:clock} {sec:cooldown}s"
+          ]
+        }
+      ],
+      "text": "{nonzero:cooldown}"
+    },
+    {
       "translate": "spell.spells_and_shields.blow_arrow.desc"
     },
     "",
@@ -59,6 +71,11 @@
       "type": "spells_and_shields:double",
       "value": 5.0,
       "var/name": "mana_cost"
+    },
+    {
+      "type": "spells_and_shields:int",
+      "value": 0,
+      "var/name": "cooldown"
     }
   ],
   "s5/spell_events": {
@@ -69,6 +86,11 @@
       "type": "spells_and_shields:call_function",
       "activation": "active",
       "function": "spells_and_shields:has_mana_cost"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "active",
+      "function": "spells_and_shields:has_cooldown_cost"
     },
     {
       "type": "spells_and_shields:put_tag",
@@ -171,6 +193,11 @@
       "type": "spells_and_shields:call_function",
       "activation": "shoot",
       "function": "spells_and_shields:burn_mana_cost"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "shoot",
+      "function": "spells_and_shields:set_cooldown_cost"
     },
     {
       "type": "spells_and_shields:spawn_entity",
@@ -302,6 +329,11 @@
       "type": "spells_and_shields:call_function",
       "activation": "spectral",
       "function": "spells_and_shields:burn_mana_cost"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "spectral",
+      "function": "spells_and_shields:set_cooldown_cost"
     },
     {
       "type": "spells_and_shields:spawn_entity",

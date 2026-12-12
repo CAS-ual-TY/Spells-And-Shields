@@ -30,6 +30,7 @@
     "active": "_active"
   },
   "f3/map_variables": {
+    "cooldown": "duration",
     "mana_cost": "_mana_cost"
   },
   "f4/map_targets": {

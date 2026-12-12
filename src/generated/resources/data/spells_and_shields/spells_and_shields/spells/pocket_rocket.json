@@ -22,6 +22,18 @@
     },
     "{bar:mana:mana_cost}{bar_half:mana_half:mana_cost}",
     {
+      "color": "gray",
+      "extra": [
+        {
+          "translate": "spells_and_shields.tooltip.cooldown",
+          "with": [
+            "{icon:clock} {sec:cooldown}s"
+          ]
+        }
+      ],
+      "text": "{nonzero:cooldown}"
+    },
+    {
       "translate": "spell.spells_and_shields.pocket_rocket.desc"
     },
     {
@@ -49,6 +61,11 @@
       "type": "spells_and_shields:int",
       "value": 30,
       "var/name": "time_delay_ticks"
+    },
+    {
+      "type": "spells_and_shields:int",
+      "value": 0,
+      "var/name": "cooldown"
     }
   ],
   "s5/spell_events": {
@@ -76,6 +93,11 @@
           "var/name": "must_be_in_hand"
         }
       ]
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "active",
+      "function": "spells_and_shields:has_cooldown_cost"
     },
     {
       "type": "spells_and_shields:activate",
@@ -106,6 +128,14 @@
           "var/name": "must_be_in_hand"
         }
       ]
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "success",
+      "activations": {
+        "success": "_active"
+      },
+      "function": "spells_and_shields:set_cooldown_cost"
     },
     {
       "type": "spells_and_shields:label",

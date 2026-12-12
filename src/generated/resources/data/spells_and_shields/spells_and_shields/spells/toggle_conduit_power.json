@@ -39,6 +39,18 @@
       ]
     },
     {
+      "color": "gray",
+      "extra": [
+        {
+          "translate": "spells_and_shields.tooltip.cooldown",
+          "with": [
+            "{icon:clock} {sec:cooldown}s"
+          ]
+        }
+      ],
+      "text": "{nonzero:cooldown}"
+    },
+    {
       "translate": "spell.spells_and_shields.toggle_conduit_power.desc",
       "with": [
         {
@@ -88,6 +100,11 @@
       "type": "spells_and_shields:boolean",
       "value": true,
       "var/name": "show_icon"
+    },
+    {
+      "type": "spells_and_shields:int",
+      "value": 0,
+      "var/name": "cooldown"
     }
   ],
   "s5/spell_events": {
@@ -137,6 +154,19 @@
       "targets": {
         "player": "_owner"
       }
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "active",
+      "activations": {
+        "apply": "_active"
+      },
+      "function": "spells_and_shields:has_cooldown_cost"
+    },
+    {
+      "type": "spells_and_shields:activate",
+      "a/to_activate": "ran_out",
+      "activation": "apply"
     },
     {
       "type": "spells_and_shields:call_function",
@@ -306,6 +336,38 @@
       "d/string/first_person_animation": "spells_and_shields:raise_1p",
       "d/string/third_person_animation": "spells_and_shields:raise",
       "ts/targets": "player"
+    },
+    {
+      "type": "spells_and_shields:deactivate",
+      "a/to_deactivate": "ran_out",
+      "activation": "apply"
+    },
+    {
+      "type": "spells_and_shields:deactivate",
+      "a/to_deactivate": "ran_out",
+      "activation": "active"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "ran_out",
+      "activations": {
+        "ran_out": "_active"
+      },
+      "function": "spells_and_shields:set_cooldown_cost",
+      "targets": {
+        "player": "_owner"
+      }
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "active",
+      "activations": {
+        "remove": "_active"
+      },
+      "function": "spells_and_shields:set_cooldown_cost",
+      "targets": {
+        "player": "_owner"
+      }
     }
   ]
 }

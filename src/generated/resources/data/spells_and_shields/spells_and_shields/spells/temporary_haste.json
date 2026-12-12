@@ -40,6 +40,18 @@
       ]
     },
     {
+      "color": "gray",
+      "extra": [
+        {
+          "translate": "spells_and_shields.tooltip.cooldown",
+          "with": [
+            "{icon:clock} {sec:cooldown}s"
+          ]
+        }
+      ],
+      "text": "{nonzero:cooldown}"
+    },
+    {
       "translate": "spell.spells_and_shields.temporary_haste.desc",
       "with": [
         {
@@ -99,6 +111,11 @@
       "type": "spells_and_shields:boolean",
       "value": true,
       "var/name": "show_icon"
+    },
+    {
+      "type": "spells_and_shields:int",
+      "value": 0,
+      "var/name": "cooldown"
     }
   ],
   "s5/spell_events": {
@@ -108,7 +125,7 @@
     {
       "type": "spells_and_shields:call_function",
       "activation": "active",
-      "function": "spells_and_shields:check_mana_cost"
+      "function": "spells_and_shields:check_mana_and_cooldown_cost"
     },
     {
       "type": "spells_and_shields:apply_mob_effect",

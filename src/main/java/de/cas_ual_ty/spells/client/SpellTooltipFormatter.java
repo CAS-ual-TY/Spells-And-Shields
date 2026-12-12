@@ -20,6 +20,7 @@ import java.util.regex.Pattern;
  * <ul>
  *     <li>{@code {name}}: the value of the spell parameter {@code name}</li>
  *     <li>{@code {sec:name}}: the parameter's value converted from ticks to seconds</li>
+ *     <li>{@code {nonzero:name}}: nothing, but hides the whole line if the parameter is 0 or false</li>
  *     <li>{@code {icon:clock}}: a single icon from the {@code spells_and_shields:icons} font</li>
  *     <li>{@code {bar:mana:name}}: one icon per 2 units of the parameter's value, 10 per line</li>
  *     <li>{@code {bar_half:mana_half:name}}: one icon if the value is odd, nothing otherwise; meant to follow a {@code bar}</li>
@@ -179,6 +180,26 @@ public class SpellTooltipFormatter
                 tokens.add(new Token(icon, ICON_STYLE));
             }
             return icon != null;
+        }
+
+        if(prefix.equals("nonzero"))
+        {
+            // shows nothing, but hides the whole line if the parameter is 0 or false, eg. "{nonzero:cooldown}Cooldown: ..."
+            Object value = values.apply(arg);
+
+            if(value instanceof Number number)
+            {
+                tokens.add(number.doubleValue() == 0D ? HIDE : new Token("", style));
+                return true;
+            }
+
+            if(value instanceof Boolean bool)
+            {
+                tokens.add(bool ? new Token("", style) : HIDE);
+                return true;
+            }
+
+            return false;
         }
 
         if(prefix.equals("sec"))

@@ -9,6 +9,9 @@
   "f2/map_activations": {
     "active": "_active"
   },
+  "f3/map_variables": {
+    "cooldown": "duration"
+  },
   "f4/map_targets": {
     "owner": "_owner"
   },

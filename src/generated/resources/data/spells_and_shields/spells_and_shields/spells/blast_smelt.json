@@ -19,6 +19,18 @@
     },
     "{bar:mana:mana_cost}{bar_half:mana_half:mana_cost}",
     {
+      "color": "gray",
+      "extra": [
+        {
+          "translate": "spells_and_shields.tooltip.cooldown",
+          "with": [
+            "{icon:clock} {sec:cooldown}s"
+          ]
+        }
+      ],
+      "text": "{nonzero:cooldown}"
+    },
+    {
       "translate": "spell.spells_and_shields.blast_smelt.desc"
     },
     "",
@@ -93,6 +105,11 @@
         "minecraft:redstone_ore": "minecraft:redstone"
       },
       "var/name": "recipes"
+    },
+    {
+      "type": "spells_and_shields:int",
+      "value": 0,
+      "var/name": "cooldown"
     }
   ],
   "s5/spell_events": {
@@ -103,6 +120,11 @@
       "type": "spells_and_shields:call_function",
       "activation": "active",
       "function": "spells_and_shields:has_mana_cost"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "active",
+      "function": "spells_and_shields:has_cooldown_cost"
     },
     {
       "type": "spells_and_shields:call_function",
@@ -125,6 +147,11 @@
       "type": "spells_and_shields:call_function",
       "activation": "smelt",
       "function": "spells_and_shields:burn_mana_cost"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "smelt",
+      "function": "spells_and_shields:set_cooldown_cost"
     },
     {
       "type": "spells_and_shields:boolean_activation",

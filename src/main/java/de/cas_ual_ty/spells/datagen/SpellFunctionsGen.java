@@ -115,6 +115,10 @@ public class SpellFunctionsGen
     public static final Map<String, String> DEFAULT_TARGETS = Map.of(OWNER.toString(), OWNER_INTERNAL);
     // only attached to functions that actually use mana - see addFunction(key, parameters, defaultVariables, actions)
     public static final Map<String, String> DEFAULT_VARIABLES_MANA = Map.of(MANA_COST, MANA_COST_INTERNAL);
+    /** the spell parameter holding the cooldown (ticks) of built-in spells, mapped onto the cooldown functions' {@link #DURATION} */
+    public static final String COOLDOWN = "cooldown";
+    public static final Map<String, String> DEFAULT_VARIABLES_COOLDOWN = Map.of(COOLDOWN, "duration");
+    public static final Map<String, String> DEFAULT_VARIABLES_MANA_AND_COOLDOWN = Map.of(MANA_COST, MANA_COST_INTERNAL, COOLDOWN, "duration");
     // toggle/permanent compute the uuid of the renew loop, renew (called by the spell afterwards) schedules the loop under it
     public static final String LOOP_UUID = "_loop_uuid";
     public static final Map<String, String> LOOP_UUID_MAP = Map.of(LOOP_UUID, LOOP_UUID);
@@ -206,11 +210,11 @@ public class SpellFunctionsGen
     {
         addFunction(SpellFunctions.CHECK_MANA_COST, DEFAULT_VARIABLES_MANA, checkManaCost());
         addFunction(SpellFunctions.CHECK_ITEM_COST, itemCostDefault(), checkItemCost());
-        addFunction(SpellFunctions.CHECK_COOLDOWN_COST, cooldownDurationDefault(), checkCooldownCost());
+        addFunction(SpellFunctions.CHECK_COOLDOWN_COST, cooldownDurationDefault(), DEFAULT_VARIABLES_COOLDOWN, checkCooldownCost());
         addFunction(SpellFunctions.CHECK_MANA_AND_ITEM_COST, itemCostDefault(), DEFAULT_VARIABLES_MANA, checkManaAndItemCost());
-        addFunction(SpellFunctions.CHECK_MANA_AND_COOLDOWN_COST, cooldownDurationDefault(), DEFAULT_VARIABLES_MANA, checkManaAndCooldownCost());
-        addFunction(SpellFunctions.CHECK_ITEM_AND_COOLDOWN_COST, combine(itemCostDefault(), cooldownDurationDefault()), checkItemAndCooldownCost());
-        addFunction(SpellFunctions.CHECK_MANA_AND_ITEM_AND_COOLDOWN_COST, combine(itemCostDefault(), cooldownDurationDefault()), DEFAULT_VARIABLES_MANA, checkManaAndItemAndCooldownCost());
+        addFunction(SpellFunctions.CHECK_MANA_AND_COOLDOWN_COST, cooldownDurationDefault(), DEFAULT_VARIABLES_MANA_AND_COOLDOWN, checkManaAndCooldownCost());
+        addFunction(SpellFunctions.CHECK_ITEM_AND_COOLDOWN_COST, combine(itemCostDefault(), cooldownDurationDefault()), DEFAULT_VARIABLES_COOLDOWN, checkItemAndCooldownCost());
+        addFunction(SpellFunctions.CHECK_MANA_AND_ITEM_AND_COOLDOWN_COST, combine(itemCostDefault(), cooldownDurationDefault()), DEFAULT_VARIABLES_MANA_AND_COOLDOWN, checkManaAndItemAndCooldownCost());
 
         // single-step check-only / consume-only functions, for spells that check a cost up front but only
         // actually spend it later on a different activation
@@ -221,7 +225,7 @@ public class SpellFunctionsGen
         addFunction(SpellFunctions.HAS_COSTS, itemCostDefault(), DEFAULT_VARIABLES_MANA, hasCosts());
         addFunction(SpellFunctions.PAY_COSTS, itemCostDefault(), DEFAULT_VARIABLES_MANA, payCosts());
         addFunction(SpellFunctions.HAS_COOLDOWN_COST, hasCooldownCost());
-        addFunction(SpellFunctions.SET_COOLDOWN_COST, cooldownDurationDefault(), setCooldownCost());
+        addFunction(SpellFunctions.SET_COOLDOWN_COST, cooldownDurationDefault(), DEFAULT_VARIABLES_COOLDOWN, setCooldownCost());
 
         // particle effects, see the fx section below
         addFxFunction(SpellFunctions.FX_BURST, fxDefaults(SpellFunctions.FX_BURST, FX_SPEED, FX_Y_OFFSET, FX_GRAVITY), fxBurst());

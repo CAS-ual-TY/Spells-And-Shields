@@ -35,10 +35,15 @@
     },
     {
       "color": "gray",
-      "translate": "spells_and_shields.tooltip.cooldown",
-      "with": [
-        "{icon:clock} {sec:cooldown}s"
-      ]
+      "extra": [
+        {
+          "translate": "spells_and_shields.tooltip.cooldown",
+          "with": [
+            "{icon:clock} {sec:cooldown}s"
+          ]
+        }
+      ],
+      "text": "{nonzero:cooldown}"
     },
     {
       "translate": "spell.spells_and_shields.toggle_flight.desc"
