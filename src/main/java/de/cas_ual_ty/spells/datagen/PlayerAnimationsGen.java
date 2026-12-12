@@ -104,6 +104,8 @@ public class PlayerAnimationsGen implements DataProvider
                 writePair(output, PlayerAnimations.SLAM, PlayerAnimations.SLAM_1P, slam(), slam1p()),
                 writePair(output, PlayerAnimations.PULL, PlayerAnimations.PULL_1P, pull(), pull1p()),
                 writePair(output, PlayerAnimations.SPREAD, PlayerAnimations.SPREAD_1P, spread(), spread1p()),
+                writePair(output, PlayerAnimations.CAST_RAISE, PlayerAnimations.CAST_RAISE_1P, castRaise(), castRaise1p()),
+                writePair(output, PlayerAnimations.CAST_LOWER, PlayerAnimations.CAST_LOWER_1P, castLower(), castLower1p()),
                 writePairWithOff(output, PlayerAnimations.WHIP, PlayerAnimations.WHIP_OFF, PlayerAnimations.WHIP_1P, PlayerAnimations.WHIP_1P_OFF, whip(), reverse(whip()), whip1p(), reverse(whip1p())),
                 writePairWithOff(output, PlayerAnimations.THROW, PlayerAnimations.THROW_OFF, PlayerAnimations.THROW_1P, PlayerAnimations.THROW_1P_OFF, throwing(), reverse(throwing()), throwing1p(), reverse(throwing1p()))
         );
@@ -571,6 +573,77 @@ public class PlayerAnimationsGen implements DataProvider
         bones.add(RIGHT_ARM, rightArm);
         animation.add("bones", bones);
 
+        return animation;
+    }
+
+    // casting: the raised pose shared by cast_raise (held) and cast_lower (start)
+    protected static final double[] CAST_POSE = {-170, 0, 15};
+    protected static final double[] CAST_POSE_1P = {-150, 0, 10};
+    protected static final double[] CAST_POSE_1P_POSITION = {0, 4, -2};
+    // how long cast_raise holds the pose at most: any cast is expected to replace it before that
+    protected static final double CAST_HOLD = 30.0;
+
+    /**
+     * Both hands go up and stay up for the whole cast. One-shot, but holds the pose for {@link #CAST_HOLD} seconds:
+     * it is meant to be replaced - by the spell's own animation when the cast finishes, or by {@link #castLower()}.
+     */
+    protected JsonObject castRaise()
+    {
+        JsonObject animation = animation(CAST_HOLD, false);
+        animation.add("bones", bothArms(bone(ROTATION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.25", vec(CAST_POSE[0], CAST_POSE[1], CAST_POSE[2]),
+                String.valueOf(CAST_HOLD), vec(CAST_POSE[0], CAST_POSE[1], CAST_POSE[2])
+        ))));
+        return animation;
+    }
+
+    protected JsonObject castRaise1p()
+    {
+        JsonObject animation = animation(CAST_HOLD, false);
+
+        JsonObject rightArm = new JsonObject();
+        rightArm.add(ROTATION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.2", vec(CAST_POSE_1P[0], CAST_POSE_1P[1], CAST_POSE_1P[2]),
+                String.valueOf(CAST_HOLD), vec(CAST_POSE_1P[0], CAST_POSE_1P[1], CAST_POSE_1P[2])
+        ));
+        rightArm.add(POSITION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.2", vec(CAST_POSE_1P_POSITION[0], CAST_POSE_1P_POSITION[1], CAST_POSE_1P_POSITION[2]),
+                String.valueOf(CAST_HOLD), vec(CAST_POSE_1P_POSITION[0], CAST_POSE_1P_POSITION[1], CAST_POSE_1P_POSITION[2])
+        ));
+
+        animation.add("bones", bothArms(rightArm));
+        return animation;
+    }
+
+    /** From the {@link #castRaise()} pose back down, for an interrupted cast. */
+    protected JsonObject castLower()
+    {
+        JsonObject animation = animation(0.35, false);
+        animation.add("bones", bothArms(bone(ROTATION, track(
+                "0.0", eased(CAST_POSE[0], CAST_POSE[1], CAST_POSE[2], EASE_IN_QUAD),
+                "0.35", vec(0, 0, 0)
+        ))));
+        return animation;
+    }
+
+    protected JsonObject castLower1p()
+    {
+        JsonObject animation = animation(0.35, false);
+
+        JsonObject rightArm = new JsonObject();
+        rightArm.add(ROTATION, track(
+                "0.0", eased(CAST_POSE_1P[0], CAST_POSE_1P[1], CAST_POSE_1P[2], EASE_IN_QUAD),
+                "0.35", vec(0, 0, 0)
+        ));
+        rightArm.add(POSITION, track(
+                "0.0", eased(CAST_POSE_1P_POSITION[0], CAST_POSE_1P_POSITION[1], CAST_POSE_1P_POSITION[2], EASE_IN_QUAD),
+                "0.35", vec(0, 0, 0)
+        ));
+
+        animation.add("bones", bothArms(rightArm));
         return animation;
     }
 

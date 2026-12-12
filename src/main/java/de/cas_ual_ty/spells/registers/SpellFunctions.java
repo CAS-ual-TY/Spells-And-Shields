@@ -64,6 +64,11 @@ public class SpellFunctions
     public static final ResourceLocation FILTER_PVP_TARGETS = rl("filter_pvp_targets");
     public static final ResourceLocation POTION_COLOR = rl("potion_color");
 
+    // casting: a cast time before the spell takes effect, interrupted by damage
+    public static final ResourceLocation START_CAST = rl("start_cast");
+    public static final ResourceLocation END_CAST = rl("end_cast");
+    public static final ResourceLocation INTERRUPT_CAST = rl("interrupt_cast");
+
     public static void register(IEventBus modEventBus)
     {
         modEventBus.addListener(SpellFunctions::newDataPackRegistry);

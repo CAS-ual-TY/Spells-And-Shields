@@ -1,0 +1,18 @@
+{
+  "f1/parameters": [],
+  "f2/map_activations": {
+    "active": "_active"
+  },
+  "f4/map_targets": {
+    "owner": "_owner"
+  },
+  "f5/actions": [
+    {
+      "type": "spells_and_shields:remove_attribute_modifier",
+      "activation": "_active",
+      "d/string/attribute": "minecraft:generic.movement_speed",
+      "d/string/id": "<< 'spells_and_shields:casting_' + spell_slot >>",
+      "ts/targets": "_owner"
+    }
+  ]
+}

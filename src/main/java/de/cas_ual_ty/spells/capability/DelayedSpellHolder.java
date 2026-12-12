@@ -131,34 +131,28 @@ public class DelayedSpellHolder implements INBTSerializable<ListTag>
      */
     public void activateEvent(String event, Predicate<DelayedSpell> filter, Consumer<SpellContext> toContext, Consumer<SpellContext> fromContext)
     {
-        LinkedList<DelayedSpell> theSpells = spells;
-        spells = new LinkedList<>();
-
-        for(DelayedSpell spell : theSpells)
+        // iterates a copy: the real list stays complete and live during the runs, so a run can see (check_has_delayed_spell)
+        // and remove (remove_delayed_spell) delayed spells - its own included, eg. an interrupted cast
+        for(DelayedSpell spell : new LinkedList<>(spells))
         {
             String activation = spell.eventsMap.getOrDefault(event, null);
-            if(activation != null && filter.test(spell))
+            // identity check (no equals override): skips spells an earlier run of this event removed
+            if(activation != null && filter.test(spell) && spells.contains(spell))
             {
                 activate(spell, activation, toContext, fromContext);
             }
-            spells.add(spell);
         }
     }
 
     public void tick()
     {
-        LinkedList<DelayedSpell> theSpells = spells;
-        spells = new LinkedList<>();
-
-        for(DelayedSpell spell : theSpells)
+        // same as activateEvent: iterates a copy, the real list stays live during the runs
+        for(DelayedSpell spell : new LinkedList<>(spells))
         {
-            if(spell.tick())
+            if(spells.contains(spell) && spell.tick())
             {
+                spells.remove(spell);
                 activate(spell);
-            }
-            else
-            {
-                spells.add(spell);
             }
         }
     }

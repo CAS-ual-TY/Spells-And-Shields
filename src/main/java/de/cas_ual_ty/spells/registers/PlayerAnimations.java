@@ -39,6 +39,12 @@ public class PlayerAnimations
     // both arms flung out to the sides, eg. a blast all around
     public static final ResourceLocation SPREAD = rl("spread");
     public static final ResourceLocation SPREAD_1P = rl("spread_1p");
+    /** casting: raise both hands and hold them up (up to 30s), replaced by the cast's own animation when it finishes */
+    public static final ResourceLocation CAST_RAISE = rl("cast_raise");
+    public static final ResourceLocation CAST_RAISE_1P = rl("cast_raise_1p");
+    /** casting interrupted: hands go down from the cast_raise pose */
+    public static final ResourceLocation CAST_LOWER = rl("cast_lower");
+    public static final ResourceLocation CAST_LOWER_1P = rl("cast_lower_1p");
 
     public static final ResourceLocation WHIP = rl("whip");
     public static final ResourceLocation WHIP_OFF = rl("whip_off");

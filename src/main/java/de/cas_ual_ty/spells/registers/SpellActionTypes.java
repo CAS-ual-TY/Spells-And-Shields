@@ -112,6 +112,8 @@ public class SpellActionTypes
     public static final DeferredHolder<SpellActionType<?>, SpellActionType<LowerCooldownAction>> LOWER_COOLDOWN = DEFERRED_REGISTER.register("lower_cooldown", () -> new SpellActionType<>(LowerCooldownAction::new, LowerCooldownAction::makeCodec));
     public static final DeferredHolder<SpellActionType<?>, SpellActionType<SetCooldownAction>> SET_COOLDOWN = DEFERRED_REGISTER.register("set_cooldown", () -> new SpellActionType<>(SetCooldownAction::new, SetCooldownAction::makeCodec));
     public static final DeferredHolder<SpellActionType<?>, SpellActionType<TryCooldownAction>> TRY_COOLDOWN = DEFERRED_REGISTER.register("try_cooldown", () -> new SpellActionType<>(TryCooldownAction::new, TryCooldownAction::makeCodec));
+    public static final DeferredHolder<SpellActionType<?>, SpellActionType<RaiseCooldownsAction>> RAISE_COOLDOWNS = DEFERRED_REGISTER.register("raise_cooldowns", () -> new SpellActionType<>(RaiseCooldownsAction::new, RaiseCooldownsAction::makeCodec));
+    public static final DeferredHolder<SpellActionType<?>, SpellActionType<UnlockCooldownsAction>> UNLOCK_COOLDOWNS = DEFERRED_REGISTER.register("unlock_cooldowns", () -> new SpellActionType<>(UnlockCooldownsAction::new, UnlockCooldownsAction::makeCodec));
 
     // delayed
     public static final DeferredHolder<SpellActionType<?>, SpellActionType<AddDelayedSpellAction>> ADD_DELAYED_SPELL = DEFERRED_REGISTER.register("add_delayed_spell", () -> new SpellActionType<>(AddDelayedSpellAction::new, AddDelayedSpellAction::makeCodec));

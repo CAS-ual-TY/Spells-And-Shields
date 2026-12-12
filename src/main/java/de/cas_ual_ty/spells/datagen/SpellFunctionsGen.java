@@ -28,6 +28,14 @@ import de.cas_ual_ty.spells.spell.action.target.PickTargetAction;
 import de.cas_ual_ty.spells.spell.action.variable.PutVarAction;
 import de.cas_ual_ty.spells.spell.action.cooldown.HasCooldownAction;
 import de.cas_ual_ty.spells.spell.action.cooldown.SetCooldownAction;
+import de.cas_ual_ty.spells.spell.action.cooldown.RaiseCooldownsAction;
+import de.cas_ual_ty.spells.spell.action.cooldown.UnlockCooldownsAction;
+import de.cas_ual_ty.spells.spell.action.attribute.AddAttributeModifierAction;
+import de.cas_ual_ty.spells.spell.action.attribute.RemoveAttributeModifierAction;
+import de.cas_ual_ty.spells.registers.PlayerAnimations;
+import de.cas_ual_ty.spells.SpellsUtil;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import de.cas_ual_ty.spells.spell.action.fx.CustomParticleEmitterMotionAction;
 import de.cas_ual_ty.spells.spell.action.fx.CustomParticleEmitterPositionAction;
 import de.cas_ual_ty.spells.spell.action.fx.CustomParticleInitEntry;
@@ -57,6 +65,8 @@ import static de.cas_ual_ty.spells.spell.context.BuiltinTargetGroups.OWNER;
 import static de.cas_ual_ty.spells.spell.context.BuiltinValues.MAX_BLOCK_HEIGHT;
 import static de.cas_ual_ty.spells.spell.context.BuiltinValues.MIN_BLOCK_HEIGHT;
 import static de.cas_ual_ty.spells.spell.context.BuiltinVariables.DELAY_UUID;
+import static de.cas_ual_ty.spells.spell.context.BuiltinVariables.DELAY_TIME;
+import static de.cas_ual_ty.spells.spell.context.BuiltinEvents.LIVING_DAMAGE_POST_VICTIM;
 import static de.cas_ual_ty.spells.spell.context.BuiltinVariables.SPELL_SLOT;
 
 /**
@@ -122,6 +132,11 @@ public class SpellFunctionsGen
     // toggle/permanent compute the uuid of the renew loop, renew (called by the spell afterwards) schedules the loop under it
     public static final String LOOP_UUID = "_loop_uuid";
     public static final Map<String, String> LOOP_UUID_MAP = Map.of(LOOP_UUID, LOOP_UUID);
+    // casting: the spell parameter holding the cast time (ticks), and the activations the cast's delayed spell comes back with
+    public static final String CAST_TIME = "cast_time";
+    public static final String CAST_TIME_INTERNAL = "_cast_time";
+    public static final String CAST_FINISHED = "cast";
+    public static final String CAST_INTERRUPTED = "interrupted";
 
     public static final CtxVarType<Integer> INT = CtxVarTypes.INT.get();
     public static final CtxVarType<Double> DOUBLE = CtxVarTypes.DOUBLE.get();
@@ -250,6 +265,12 @@ public class SpellFunctionsGen
         addFunction(SpellFunctions.FILTER_PVP_TARGETS, filterPvpTargets());
         addFunction(SpellFunctions.CONSUME_ITEM_WITH_REMAINDER, List.<CtxVar<?>>of(new CtxVar<>(STRING, "_remainder", "minecraft:air")), consumeItemWithRemainder());
         addFunction(SpellFunctions.POTION_COLOR, potionColorDefaults(), potionColor());
+
+        // casting, see startCast()
+        addFunction(SpellFunctions.START_CAST, startCastDefaults(), Map.of(CAST_TIME, CAST_TIME_INTERNAL, "cast_speed", "_cast_speed"), startCast());
+        addFunction(SpellFunctions.END_CAST, endCast());
+        // _cast_time maps onto itself: it comes back as a captured variable of the cast's delayed spell, in the spell's scope
+        addFunction(SpellFunctions.INTERRUPT_CAST, List.<CtxVar<?>>of(new CtxVar<>(BOOLEAN, "_interrupt_on_zero_damage", false)), Map.of(CAST_TIME_INTERNAL, CAST_TIME_INTERNAL, "damage_amount", "_damage_amount"), interruptCast());
 
         tutorialFunctions();
     }
@@ -930,6 +951,85 @@ public class SpellFunctionsGen
         // only the start value: on a renewal it is mapped in (see the default variables)
         parameters.add(new CtxVar<>(INT, "_time", 0));
         return parameters;
+    }
+
+    // ----- casting -----
+
+    protected List<CtxVar<?>> startCastDefaults()
+    {
+        List<CtxVar<?>> parameters = new LinkedList<>();
+        parameters.add(new CtxVar<>(INT, CAST_TIME_INTERNAL, 20));
+        // movement speed while casting, as a total multiplier: -0.5 = half speed, 0 = unchanged
+        parameters.add(new CtxVar<>(DOUBLE, "_cast_speed", 0D));
+        return parameters;
+    }
+
+    /** the cast's delayed spell, one per spell slot */
+    protected static DynamicCtxVar<String> castUuid()
+    {
+        return STRING.compile(" uuid_from_string('cast' + " + SPELL_SLOT + ") ");
+    }
+
+    /** the movement speed modifier while casting, one per spell slot */
+    protected static DynamicCtxVar<String> castModifier()
+    {
+        return STRING.compile(" '" + SpellsAndShields.MOD_ID + ":casting_' + " + SPELL_SLOT + " ");
+    }
+
+    protected static DynamicCtxVar<String> castSpeedAttribute()
+    {
+        return STRING.immediate(BuiltInRegistries.ATTRIBUTE.getKey(Attributes.MOVEMENT_SPEED.value()).toString());
+    }
+
+    /**
+     * Call on cast, after paying: starts casting for {@code _cast_time} ticks. Locks every spell slot for the cast
+     * time (cooldowns only go up, see raise_cooldowns), applies the {@code _cast_speed} modifier, raises the hands and
+     * adds the cast's delayed spell on {@code _owner}. It comes back with "cast" once the cast time is over (call
+     * {@link #endCast()} there), or with "interrupted" if the player takes damage first (call {@link #interruptCast()}
+     * there). Both are delayed runs: use {@code holder}, not {@code owner}. {@code _cast_time} and {@code spell_slot}
+     * are carried over.
+     */
+    protected List<SpellAction> startCast()
+    {
+        List<SpellAction> actions = new LinkedList<>();
+        actions.add(RaiseCooldownsAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, INT.reference(CAST_TIME_INTERNAL)));
+        // removed first so a modifier left over can't make adding it fail
+        actions.add(RemoveAttributeModifierAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, castSpeedAttribute(), castModifier()));
+        actions.add(AddAttributeModifierAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, castSpeedAttribute(), castModifier(), DOUBLE.reference("_cast_speed"), STRING.immediate(SpellsUtil.operationToString(AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL))));
+        actions.add(AddDelayedSpellAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, CAST_FINISHED, INT.reference(CAST_TIME_INTERNAL), castUuid(), Map.of(LIVING_DAMAGE_POST_VICTIM.event, CAST_INTERRUPTED), List.of(CAST_TIME_INTERNAL, SPELL_SLOT.name)));
+        actions.add(PlayAnimationAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, STRING.immediate(PlayerAnimations.CAST_RAISE.toString()), STRING.immediate(PlayerAnimations.CAST_RAISE_1P.toString())));
+        return actions;
+    }
+
+    /**
+     * Call on "cast" (the cast time is over), mapping the holder onto {@code _owner}: removes the speed modifier. The
+     * slot lock has run out by itself. The spell's own effect and animation follow.
+     */
+    protected List<SpellAction> endCast()
+    {
+        List<SpellAction> actions = new LinkedList<>();
+        actions.add(RemoveAttributeModifierAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, castSpeedAttribute(), castModifier()));
+        return actions;
+    }
+
+    /**
+     * Call on "interrupted" (damage while casting, holder mapped onto {@code _owner}) - and on unequip, with the
+     * owner. Leaves {@code _active} on only if a cast was really interrupted: there is a cast going on in this slot,
+     * and the damage was above 0 (or {@code _interrupt_on_zero_damage}). Then it stops the cast, lifts the lock from
+     * the other slots (whatever is left of it: {@code _cast_time - delay_time}; not on unequip, there is no delay
+     * time), removes the speed modifier and lowers the hands. Costs are not refunded.
+     */
+    protected List<SpellAction> interruptCast()
+    {
+        List<SpellAction> actions = new LinkedList<>();
+        actions.add(CheckHasDelayedSpellAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, castUuid()));
+        // no damage amount (eg. unequip): the formula yields nothing and _active stays on
+        actions.add(BooleanActivationAction.make(ACTIVE_INTERNAL, ACTIVE_INTERNAL, BOOLEAN.compile(" _interrupt_on_zero_damage || _damage_amount > 0.0 "), FALSE, TRUE));
+        actions.add(RemoveDelayedSpellAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, castUuid(), FALSE));
+        actions.add(UnlockCooldownsAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, INT.compile(" " + CAST_TIME_INTERNAL + " - " + DELAY_TIME + " ")));
+        actions.add(RemoveAttributeModifierAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, castSpeedAttribute(), castModifier()));
+        actions.add(PlayAnimationAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, STRING.immediate(PlayerAnimations.CAST_LOWER.toString()), STRING.immediate(PlayerAnimations.CAST_LOWER_1P.toString())));
+        return actions;
     }
 
     // ----- targets -----

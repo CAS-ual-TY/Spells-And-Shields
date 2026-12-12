@@ -1,0 +1,62 @@
+{
+  "f1/parameters": [
+    {
+      "type": "spells_and_shields:boolean",
+      "value": false,
+      "var/name": "_interrupt_on_zero_damage"
+    }
+  ],
+  "f2/map_activations": {
+    "active": "_active"
+  },
+  "f3/map_variables": {
+    "_cast_time": "_cast_time",
+    "damage_amount": "_damage_amount"
+  },
+  "f4/map_targets": {
+    "owner": "_owner"
+  },
+  "f5/actions": [
+    {
+      "type": "spells_and_shields:check_has_delayed_spell",
+      "activation": "_active",
+      "d/string/uuid": "<< uuid_from_string('cast' + spell_slot) >>",
+      "t/target": "_owner"
+    },
+    {
+      "type": "spells_and_shields:boolean_activation",
+      "a/to_activate": "_active",
+      "activation": "_active",
+      "d/boolean/activate_if_true": false,
+      "d/boolean/deactivate_if_false": true,
+      "d/boolean/input": "<< _interrupt_on_zero_damage || _damage_amount > 0.0 >>"
+    },
+    {
+      "type": "spells_and_shields:remove_delayed_spell",
+      "activation": "_active",
+      "d/boolean/force_activate": false,
+      "d/string/uuid": "<< uuid_from_string('cast' + spell_slot) >>",
+      "ts/targets": "_owner"
+    },
+    {
+      "type": "spells_and_shields:unlock_cooldowns",
+      "activation": "_active",
+      "d/int/amount": "<< _cast_time - delay_time >>",
+      "t/target": "_owner"
+    },
+    {
+      "type": "spells_and_shields:remove_attribute_modifier",
+      "activation": "_active",
+      "d/string/attribute": "minecraft:generic.movement_speed",
+      "d/string/id": "<< 'spells_and_shields:casting_' + spell_slot >>",
+      "ts/targets": "_owner"
+    },
+    {
+      "type": "spells_and_shields:play_animation",
+      "activation": "_active",
+      "d/string/first_person_animation": "spells_and_shields:cast_lower_1p",
+      "d/string/third_person_animation": "spells_and_shields:cast_lower",
+      "ts/targets": "_owner"
+    }
+  ]
+}

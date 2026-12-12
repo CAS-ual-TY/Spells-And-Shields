@@ -115,6 +115,18 @@ public class SpellHolder implements INBTSerializable<ListTag>
         return cooldowns[slot];
     }
 
+    /**
+     * Changes every slot's cooldown at once (clamped to >= 0), with a single sync.
+     */
+    public void updateCooldowns(java.util.function.IntUnaryOperator update)
+    {
+        for(int i = 0; i < SPELL_SLOTS; ++i)
+        {
+            cooldowns[i] = Math.max(0, update.applyAsInt(cooldowns[i]));
+        }
+        sendSync();
+    }
+
     public void setCooldown(int slot, int ticks)
     {
         cooldowns[slot] = Math.max(0, ticks);

@@ -343,6 +343,7 @@
   "spells.slot.set.direct.success.single": "Set active spell in slot %s of %s to '%s'",
   "spells.slot.set.success.multiple": "Set active spell in slot %s of %s players to '%s' from spell tree '%s'",
   "spells.slot.set.success.single": "Set active spell in slot %s of %s to '%s' from spell tree '%s'",
+  "spells_and_shields.tooltip.cast_time": "Cast time: %s",
   "spells_and_shields.tooltip.cooldown": "Cooldown: %s",
   "spells_and_shields.tooltip.duration": "Duration: %s",
   "spells_and_shields.tooltip.mana_per": "%s per %s",

@@ -390,6 +390,7 @@ public class SpellsGen
     public static final String KEY_TOOLTIP_MANA_PER = SpellsAndShields.MOD_ID + ".tooltip.mana_per";
     public static final String KEY_TOOLTIP_DURATION = SpellsAndShields.MOD_ID + ".tooltip.duration";
     public static final String KEY_TOOLTIP_COOLDOWN = SpellsAndShields.MOD_ID + ".tooltip.cooldown";
+    public static final String KEY_TOOLTIP_CAST_TIME = SpellsAndShields.MOD_ID + ".tooltip.cast_time";
     public static final String KEY_TOOLTIP_PERMANENT = SpellsAndShields.MOD_ID + ".tooltip.permanent";
     public static final String KEY_TOOLTIP_PASSIVE = SpellsAndShields.MOD_ID + ".tooltip.passive";
 
@@ -520,6 +521,11 @@ public class SpellsGen
                 if(kind == SpellKind.TEMPORARY && hasParameter(spell, PARAM_DURATION))
                 {
                     lines.add(Component.translatable(KEY_TOOLTIP_DURATION, Component.literal("{icon:clock} {sec:" + PARAM_DURATION + "}s")).withStyle(ChatFormatting.GRAY));
+                }
+
+                if(hasParameter(spell, CAST_TIME))
+                {
+                    lines.add(Component.literal("{nonzero:" + CAST_TIME + "}").append(Component.translatable(KEY_TOOLTIP_CAST_TIME, Component.literal("{icon:clock} {sec:" + CAST_TIME + "}s"))).withStyle(ChatFormatting.GRAY));
                 }
 
                 if(hasParameter(spell, PARAM_COOLDOWN))
@@ -1723,26 +1729,43 @@ public class SpellsGen
         );
         
         addSpell(Spells.GHAST, new Spell(AdvancedSpellIcon.make(ResourceLocation.parse("textures/entity/ghast/ghast_shooting.png"), 16, 16, 16, 16, 64, 32), Spells.KEY_GHAST).addParameter(DOUBLE, MANA_COST, 4D)
+                .addParameter(INT, CAST_TIME, 20)
+                .addParameter(DOUBLE, "cast_speed", -0.5D)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_COSTS), Map.of(), Map.of(), Map.of(), itemCostOverride(Items.FIRE_CHARGE)))
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_COOLDOWN_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(ActivateAction.make(ACTIVE, "success"))
                 .addAction(CallFunctionAction.make("success", getFunction(SpellFunctions.PAY_COSTS), Map.of("success", ACTIVE_INTERNAL), Map.of(), Map.of(), itemCostOverride(Items.FIRE_CHARGE)))
-                .addAction(CallFunctionAction.make("success", getFunction(SpellFunctions.SET_COOLDOWN_COST), Map.of("success", ACTIVE_INTERNAL), Map.of(), Map.of()))
-                .addAction(AddDelayedSpellAction.make("success", OWNER, "sound", INT.immediate(10), STRING.immediate(""), eventHookMap()))
-                .addAction(AddDelayedSpellAction.make("success", OWNER, "shoot", INT.immediate(20), STRING.immediate(""), eventHookMap()))
-                .addAction(PlaySoundAction.make("sound", HOLDER, SoundEvents.GHAST_WARN, ONE_D, ONE_D))
-                .addAction(playAnimation("sound", HOLDER, PlayerAnimations.RAISE, PlayerAnimations.RAISE_1P))
-                .addAction(fxImplode("sound", HOLDER, new String[] {"FF6A00", "FFD23F"}, 24, 1.5, 1.4, 10, CustomParticleAttachMode.RELATIVE, CustomParticleAttachMode.ABSOLUTE))
-                .addAction(GetEntityUUIDAction.make("shoot", HOLDER, "uuid"))
-                .addAction(GetEntityPositionDirectionMotionAction.make("shoot", HOLDER, "", "direction", ""))
-                .addAction(PutVarAction.makeCompoundTag("shoot", TAG.compile(" put_nbt_uuid(new_tag(), 'Owner', uuid) "), "tag"))
-                .addAction(GetEntityEyePositionAction.make("shoot", HOLDER, "position"))
-                .addAction(SpawnEntityAction.make("shoot", "fire_charge", SpellsUtil.objectToString(EntityType.FIREBALL, BuiltInRegistries.ENTITY_TYPE), "position", VEC3.reference("direction"), VEC3.compile(" direction * 0.2 "), TAG.reference("tag")))
-                .addAction(PlaySoundAction.make("shoot", HOLDER, SoundEvents.GHAST_SHOOT, ONE_D, ONE_D))
-                .addAction(playAnimation("shoot", HOLDER, PlayerAnimations.STAB_BOTH, PlayerAnimations.STAB_BOTH_1P))
-                .addAction(fxBurst("shoot", "position", new String[] {"FF6A00", "FFD23F"}, 16, 0.2, 0.0, 12, 0.0))
-                .addAction(fxTrail("shoot", "fire_charge", new String[] {"FF6A00", "FFD23F"}, 3, 100, 0.03, 0.02, 0.0))
+                // casting: paid now, the fireball comes on "cast" once the cast time is over - unless damage interrupts it
+                .addAction(CallFunctionAction.make("success", getFunction(SpellFunctions.START_CAST), Map.of("success", ACTIVE_INTERNAL), Map.of(), Map.of()))
+                .addAction(PlaySoundAction.make("success", OWNER, SoundEvents.GHAST_WARN, ONE_D, ONE_D))
+                .addAction(fxImplode("success", OWNER, new String[] {"FF6A00", "FFD23F"}, 24, 1.5, 1.4, 20, CustomParticleAttachMode.RELATIVE, CustomParticleAttachMode.ABSOLUTE))
+
+                // the cast's delayed runs (and unequip) all work on "player"
+                .addAction(CopyTargetsAction.make(CAST_FINISHED, "player", HOLDER))
+                .addAction(CopyTargetsAction.make(CAST_INTERRUPTED, "player", HOLDER))
+                .addAction(CopyTargetsAction.make(ON_UNEQUIP, "player", OWNER))
+
+                // interrupted: by damage (cooldown starts) or by unequipping (no cooldown, the slot is being emptied)
+                .addAction(CallFunctionAction.make(CAST_INTERRUPTED, getFunction(SpellFunctions.INTERRUPT_CAST), Map.of(CAST_INTERRUPTED, ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
+                .addAction(CallFunctionAction.make(ON_UNEQUIP, getFunction(SpellFunctions.INTERRUPT_CAST), Map.of(ON_UNEQUIP.toString(), ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
+                .addAction(CallFunctionAction.make(CAST_INTERRUPTED, getFunction(SpellFunctions.SET_COOLDOWN_COST), Map.of(CAST_INTERRUPTED, ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
+                .addAction(PlaySoundAction.make(CAST_INTERRUPTED, "player", SoundEvents.FIRE_EXTINGUISH, ONE_D, ONE_D))
+                .addAction(fxBurst(CAST_INTERRUPTED, "player", new String[] {"303030", "7A7A7A"}, 16, 0.12, 1.4, 14, -0.01))
+
+                // cast time over: the fireball
+                .addAction(CallFunctionAction.make(CAST_FINISHED, getFunction(SpellFunctions.END_CAST), Map.of(CAST_FINISHED, ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
+                .addAction(CallFunctionAction.make(CAST_FINISHED, getFunction(SpellFunctions.SET_COOLDOWN_COST), Map.of(CAST_FINISHED, ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
+                .addAction(GetEntityUUIDAction.make(CAST_FINISHED, "player", "uuid"))
+                .addAction(GetEntityPositionDirectionMotionAction.make(CAST_FINISHED, "player", "", "direction", ""))
+                .addAction(PutVarAction.makeCompoundTag(CAST_FINISHED, TAG.compile(" put_nbt_uuid(new_tag(), 'Owner', uuid) "), "tag"))
+                .addAction(GetEntityEyePositionAction.make(CAST_FINISHED, "player", "position"))
+                .addAction(SpawnEntityAction.make(CAST_FINISHED, "fire_charge", SpellsUtil.objectToString(EntityType.FIREBALL, BuiltInRegistries.ENTITY_TYPE), "position", VEC3.reference("direction"), VEC3.compile(" direction * 0.2 "), TAG.reference("tag")))
+                .addAction(PlaySoundAction.make(CAST_FINISHED, "player", SoundEvents.GHAST_SHOOT, ONE_D, ONE_D))
+                .addAction(playAnimation(CAST_FINISHED, "player", PlayerAnimations.STAB_BOTH, PlayerAnimations.STAB_BOTH_1P))
+                .addAction(fxBurst(CAST_FINISHED, "position", new String[] {"FF6A00", "FFD23F"}, 16, 0.2, 0.0, 12, 0.0))
+                .addAction(fxTrail(CAST_FINISHED, "fire_charge", new String[] {"FF6A00", "FFD23F"}, 3, 100, 0.03, 0.02, 0.0))
                 .addEventHook(ACTIVE)
+                .addEventHook(ON_UNEQUIP)
                 .addTooltip(Component.translatable(Spells.KEY_GHAST_DESC))
                 .addTooltip(Component.empty())
                 .addTooltip(itemCostTitle(KEY_HAND_ITEM_COST_TITLE))

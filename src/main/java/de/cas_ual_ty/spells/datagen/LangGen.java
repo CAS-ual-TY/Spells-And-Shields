@@ -50,6 +50,7 @@ public class LangGen extends LanguageProvider
         add(SpellsGen.KEY_TOOLTIP_MANA_PER, "%s per %s");
         add(SpellsGen.KEY_TOOLTIP_DURATION, "Duration: %s");
         add(SpellsGen.KEY_TOOLTIP_COOLDOWN, "Cooldown: %s");
+        add(SpellsGen.KEY_TOOLTIP_CAST_TIME, "Cast time: %s");
         add(SpellsGen.KEY_TOOLTIP_PERMANENT, "Active while equipped");
         add(SpellsGen.KEY_TOOLTIP_PASSIVE, "Passive");
         

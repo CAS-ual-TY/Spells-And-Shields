@@ -1,0 +1,115 @@
+{
+  "animations": {
+    "cast_lower": {
+      "animation_length": 0.35,
+      "bones": {
+        "left_arm": {
+          "rotation": {
+            "0.0": {
+              "easing": "easeInQuad",
+              "vector": [
+                -170.0,
+                -0.0,
+                -15.0
+              ]
+            },
+            "0.35": [
+              0.0,
+              -0.0,
+              -0.0
+            ]
+          }
+        },
+        "right_arm": {
+          "rotation": {
+            "0.0": {
+              "easing": "easeInQuad",
+              "vector": [
+                -170.0,
+                0.0,
+                15.0
+              ]
+            },
+            "0.35": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "loop": false
+    },
+    "cast_lower_1p": {
+      "animation_length": 0.35,
+      "bones": {
+        "left_arm": {
+          "position": {
+            "0.0": {
+              "easing": "easeInQuad",
+              "vector": [
+                -0.0,
+                -4.0,
+                -2.0
+              ]
+            },
+            "0.35": [
+              -0.0,
+              -0.0,
+              0.0
+            ]
+          },
+          "rotation": {
+            "0.0": {
+              "easing": "easeInQuad",
+              "vector": [
+                -150.0,
+                -0.0,
+                -10.0
+              ]
+            },
+            "0.35": [
+              0.0,
+              -0.0,
+              -0.0
+            ]
+          }
+        },
+        "right_arm": {
+          "position": {
+            "0.0": {
+              "easing": "easeInQuad",
+              "vector": [
+                0.0,
+                4.0,
+                -2.0
+              ]
+            },
+            "0.35": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "rotation": {
+            "0.0": {
+              "easing": "easeInQuad",
+              "vector": [
+                -150.0,
+                0.0,
+                10.0
+              ]
+            },
+            "0.35": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "loop": false
+    }
+  },
+  "format_version": "1.8.0"
+}

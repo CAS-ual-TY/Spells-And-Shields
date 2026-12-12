@@ -1,0 +1,70 @@
+{
+  "f1/parameters": [
+    {
+      "type": "spells_and_shields:int",
+      "value": 20,
+      "var/name": "_cast_time"
+    },
+    {
+      "type": "spells_and_shields:double",
+      "value": 0.0,
+      "var/name": "_cast_speed"
+    }
+  ],
+  "f2/map_activations": {
+    "active": "_active"
+  },
+  "f3/map_variables": {
+    "cast_speed": "_cast_speed",
+    "cast_time": "_cast_time"
+  },
+  "f4/map_targets": {
+    "owner": "_owner"
+  },
+  "f5/actions": [
+    {
+      "type": "spells_and_shields:raise_cooldowns",
+      "activation": "_active",
+      "d/int/amount": "<<_cast_time>>",
+      "t/target": "_owner"
+    },
+    {
+      "type": "spells_and_shields:remove_attribute_modifier",
+      "activation": "_active",
+      "d/string/attribute": "minecraft:generic.movement_speed",
+      "d/string/id": "<< 'spells_and_shields:casting_' + spell_slot >>",
+      "ts/targets": "_owner"
+    },
+    {
+      "type": "spells_and_shields:add_attribute_modifier",
+      "activation": "_active",
+      "d/double/amount": "<<_cast_speed>>",
+      "d/string/attribute": "minecraft:generic.movement_speed",
+      "d/string/name": "<< 'spells_and_shields:casting_' + spell_slot >>",
+      "d/string/operation": "multiply_total",
+      "ts/targets": "_owner"
+    },
+    {
+      "type": "spells_and_shields:add_delayed_spell",
+      "activation": "_active",
+      "ad/on_remove": "cast",
+      "captured_variables": [
+        "_cast_time",
+        "spell_slot"
+      ],
+      "d/int/tick_time": "<<_cast_time>>",
+      "d/string/uuid": "<< uuid_from_string('cast' + spell_slot) >>",
+      "events_map": {
+        "living_damage_post_victim": "interrupted"
+      },
+      "ts/targets": "_owner"
+    },
+    {
+      "type": "spells_and_shields:play_animation",
+      "activation": "_active",
+      "d/string/first_person_animation": "spells_and_shields:cast_raise_1p",
+      "d/string/third_person_animation": "spells_and_shields:cast_raise",
+      "ts/targets": "_owner"
+    }
+  ]
+}
