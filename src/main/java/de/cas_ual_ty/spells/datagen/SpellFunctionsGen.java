@@ -79,22 +79,20 @@ import static de.cas_ual_ty.spells.spell.context.BuiltinVariables.SPELL_SLOT;
  * outright - this mod's control flow only supports jumping backward to an already-visited label, so a
  * conditional skip-ahead is not available and isn't needed here anyway.
  * <p>
- * Every declared parameter's default is applied via {@code initCtxVarIfAbsent} (see
- * {@link de.cas_ual_ty.spells.spell.context.SpellContext#runNestedActions}) - only where nothing is already
- * present under that name - so a caller's explicit {@code call_function} {@code parameters} override, or an
- * already-populated (ambient or rename-in'd) value, always takes precedence over the default. Mana costs work
- * against {@link #MANA_COST_INTERNAL}, a purely internal name like {@link #ACTIVE_INTERNAL}/{@link #OWNER_INTERNAL} -
- * a caller who leaves {@code variables} empty gets {@link #DEFAULT_VARIABLES_MANA} instead, translating the
- * ambient {@code mana_cost} builtin onto it, so a normal spell call never needs to map or override anything.
- * There's deliberately no declared parameter/default for it at all (unlike {@link #DURATION}/{@link #ITEM} etc.
- * below) - the mapping alone is enough, since a running spell always has the real {@code mana_cost} to map in.
- * The cooldown slot, similarly, is hardcoded straight into the relevant actions as the ambient {@code spell_slot}
- * builtin, with no internal name, no default mapping, and no parameter at all - there's no reason to expose it
- * as one, nothing ever needs to override it. Item costs ({@link #ITEM}/{@link #ITEM_AMOUNT}/{@link #MUST_BE_IN_HAND})
- * and {@link #DURATION} (cooldown length) have no ambient builtin to fall back to, so their defaults
- * ({@link #DEFAULT_ITEM}, {@link #DEFAULT_ITEM_AMOUNT}, {@link #DEFAULT_MUST_BE_IN_HAND},
- * {@link #DEFAULT_COOLDOWN_DURATION}) always apply unless a caller overrides them - {@link #ITEM} in particular
- * is expected to always be overridden by real spells.
+ * Every function runs in its own, isolated scope (see
+ * {@link de.cas_ual_ty.spells.spell.context.SpellContext#runFunction}): it only sees what is mapped in, the builtin
+ * variables (eg. {@code spell_slot}) and its declared parameters. A declared parameter's default applies wherever
+ * nothing was mapped in under that name; a caller's explicit {@code call_function} {@code parameters} always win.
+ * Mana costs work against {@link #MANA_COST_INTERNAL}, a purely internal name like
+ * {@link #ACTIVE_INTERNAL}/{@link #OWNER_INTERNAL} - {@link #DEFAULT_VARIABLES_MANA} maps the spell's
+ * {@code mana_cost} parameter onto it, so a normal spell call never needs to map or override anything (a caller's
+ * own maps are merged on top of the defaults). There's deliberately no declared parameter/default for it.
+ * The cooldown slot is hardcoded straight into the relevant actions as the builtin {@code spell_slot} variable,
+ * with no internal name, no mapping and no parameter - nothing ever needs to override it. Item costs
+ * ({@link #ITEM}/{@link #ITEM_AMOUNT}/{@link #MUST_BE_IN_HAND}) and {@link #DURATION} (cooldown length) have
+ * defaults ({@link #DEFAULT_ITEM}, {@link #DEFAULT_ITEM_AMOUNT}, {@link #DEFAULT_MUST_BE_IN_HAND},
+ * {@link #DEFAULT_COOLDOWN_DURATION}) that apply unless a caller maps in or passes its own - {@link #ITEM} in
+ * particular is expected to always be overridden by real spells.
  * <p>
  * Besides the atomic check-and-pay combinations above, {@link #addSpellFunctions()} also registers single-step
  * check-only ({@code has_*_cost}) and consume-only ({@code burn_mana_cost}/{@code consume_item_cost}/
@@ -117,6 +115,9 @@ public class SpellFunctionsGen
     public static final Map<String, String> DEFAULT_TARGETS = Map.of(OWNER.toString(), OWNER_INTERNAL);
     // only attached to functions that actually use mana - see addFunction(key, parameters, defaultVariables, actions)
     public static final Map<String, String> DEFAULT_VARIABLES_MANA = Map.of(MANA_COST, MANA_COST_INTERNAL);
+    // toggle/permanent compute the uuid of the renew loop, renew (called by the spell afterwards) schedules the loop under it
+    public static final String LOOP_UUID = "_loop_uuid";
+    public static final Map<String, String> LOOP_UUID_MAP = Map.of(LOOP_UUID, LOOP_UUID);
 
     public static final CtxVarType<Integer> INT = CtxVarTypes.INT.get();
     public static final CtxVarType<Double> DOUBLE = CtxVarTypes.DOUBLE.get();
@@ -223,22 +224,25 @@ public class SpellFunctionsGen
         addFunction(SpellFunctions.SET_COOLDOWN_COST, cooldownDurationDefault(), setCooldownCost());
 
         // particle effects, see the fx section below
-        addFxFunction(SpellFunctions.FX_BURST, fxDefaults(CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE, FX_SPEED, FX_Y_OFFSET, FX_GRAVITY), fxBurst());
-        addFxFunction(SpellFunctions.FX_SHOCKWAVE, fxDefaults(CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE, FX_SPEED), fxShockwave());
-        addFxFunction(SpellFunctions.FX_IMPLODE, fxDefaults(CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE, FX_RADIUS, FX_Y_OFFSET), fxImplode());
-        addFxFunction(SpellFunctions.FX_TRAIL, fxDefaults(CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE, FX_DRIFT, FX_RISE, FX_GRAVITY), fxTrail());
-        addFxFunction(SpellFunctions.FX_HELIX, fxDefaults(CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE, FX_RADIUS), fxHelix());
-        addFxFunction(SpellFunctions.FX_AURA, fxDefaults(CustomParticleAttachMode.RELATIVE, CustomParticleAttachMode.ABSOLUTE, FX_RADIUS), fxAura());
-        addFxFunction(SpellFunctions.FX_CORE, fxDefaults(CustomParticleAttachMode.RELATIVE, CustomParticleAttachMode.RELATIVE, FX_RADIUS), fxCore());
+        addFxFunction(SpellFunctions.FX_BURST, fxDefaults(SpellFunctions.FX_BURST, FX_SPEED, FX_Y_OFFSET, FX_GRAVITY), fxBurst());
+        addFxFunction(SpellFunctions.FX_SHOCKWAVE, fxDefaults(SpellFunctions.FX_SHOCKWAVE, FX_SPEED), fxShockwave());
+        addFxFunction(SpellFunctions.FX_IMPLODE, fxDefaults(SpellFunctions.FX_IMPLODE, FX_RADIUS, FX_Y_OFFSET), fxImplode());
+        addFxFunction(SpellFunctions.FX_TRAIL, fxDefaults(SpellFunctions.FX_TRAIL, FX_DRIFT, FX_RISE, FX_GRAVITY), fxTrail());
+        addFxFunction(SpellFunctions.FX_HELIX, fxDefaults(SpellFunctions.FX_HELIX, FX_RADIUS), fxHelix());
+        addFxFunction(SpellFunctions.FX_AURA, fxDefaults(SpellFunctions.FX_AURA, FX_RADIUS), fxAura());
+        addFxFunction(SpellFunctions.FX_CORE, fxDefaults(SpellFunctions.FX_CORE, FX_RADIUS), fxCore());
 
         // utilities, see the utility section below
         addFunction(SpellFunctions.FIND_TELEPORT_POSITION, findTeleportPositionDefaults(), findTeleportPosition());
         addFunction(SpellFunctions.REQUIRE_TARGETS, requireTargets());
         addFunction(SpellFunctions.FIND_HAND_ITEM, List.<CtxVar<?>>of(new CtxVar<>(TAG, "_accepted_items", new CompoundTag()), new CtxVar<>(TAG, "_required_amounts", new CompoundTag())), findHandItem());
         addFunction(SpellFunctions.ALTERNATE_HAND_ANIMATION, alternateHandAnimationDefaults(), alternateHandAnimation());
-        addFunction(SpellFunctions.TOGGLE, List.<CtxVar<?>>of(new CtxVar<>(STRING, "_key", ""), new CtxVar<>(BOOLEAN, "_can_apply", true)), toggle());
-        addFunction(SpellFunctions.PERMANENT, List.<CtxVar<?>>of(new CtxVar<>(STRING, "_key", ""), new CtxVar<>(BOOLEAN, "_equipping", true)), permanent());
-        addFunction(SpellFunctions.RENEW, renewDefaults(), renew());
+        // _loop_uuid: the uuid of the renew loop, handed out to the spell and from there into renew (see LOOP_UUID_MAP)
+        addFunction(SpellFunctions.TOGGLE, List.<CtxVar<?>>of(new CtxVar<>(STRING, "_key", ""), new CtxVar<>(BOOLEAN, "_can_apply", true)), LOOP_UUID_MAP, toggle());
+        addFunction(SpellFunctions.PERMANENT, List.<CtxVar<?>>of(new CtxVar<>(STRING, "_key", ""), new CtxVar<>(BOOLEAN, "_equipping", true)), LOOP_UUID_MAP, permanent());
+        // _time maps onto itself: on a renewal it comes back as a captured variable of the delayed run, in the spell's scope.
+        // _loop_uuid comes from toggle/permanent on the first apply (renewals get it as delay_uuid)
+        addFunction(SpellFunctions.RENEW, renewDefaults(), Map.of(MANA_COST, MANA_COST_INTERNAL, "_time", "_time", LOOP_UUID, LOOP_UUID), renew());
         addFunction(SpellFunctions.FILTER_PVP_TARGETS, filterPvpTargets());
         addFunction(SpellFunctions.CONSUME_ITEM_WITH_REMAINDER, List.<CtxVar<?>>of(new CtxVar<>(STRING, "_remainder", "minecraft:air")), consumeItemWithRemainder());
         addFunction(SpellFunctions.POTION_COLOR, potionColorDefaults(), potionColor());
@@ -443,8 +447,8 @@ public class SpellFunctionsGen
 
     /**
      * Fallback {@link #DURATION} of {@link #DEFAULT_COOLDOWN_DURATION} ticks, declared as a {@link SpellFunction}
-     * parameter - applied only if nothing is already present under that name (see
-     * {@link de.cas_ual_ty.spells.spell.context.SpellContext#runNestedActions}), so a caller mapping a custom
+     * parameter - applied only if nothing was mapped in under that name (see
+     * {@link de.cas_ual_ty.spells.spell.context.SpellContext#runFunction}), so a caller mapping a custom
      * value into {@link #DURATION} via {@code variables} takes precedence over this default automatically.
      */
     protected List<CtxVar<?>> cooldownDurationDefault()
@@ -625,7 +629,6 @@ public class SpellFunctionsGen
                 INT.reference(FX_LIFETIME),
                 INT.immediate(0),
                 INT.immediate(0),
-                // by default follows the entity, but not its rotation
                 STRING.reference(FX_POSITION_ATTACH_MODE), STRING.reference(FX_ROTATION_ATTACH_MODE),
                 List.of(FX_COLOR_FROM, FX_COLOR_TO, FX_RADIUS, FX_LIFETIME),
                 "vec3(cos(to_radians(angle)) * fx_radius, height, sin(to_radians(angle)) * fx_radius)",
@@ -664,11 +667,29 @@ public class SpellFunctionsGen
     }
 
     /**
-     * Defaults for the given fx parameters - every fx function only declares the ones it actually reads. The attach
-     * modes are each function's own default, a caller can override them (eg. to make an implosion follow the caster).
+     * Each fx function's own default attach modes {position, rotation}.
      */
-    protected List<CtxVar<?>> fxDefaults(CustomParticleAttachMode positionAttachMode, CustomParticleAttachMode rotationAttachMode, String... names)
+    public static final Map<ResourceLocation, CustomParticleAttachMode[]> FX_ATTACH_MODE_DEFAULTS = Map.of(
+            SpellFunctions.FX_BURST, new CustomParticleAttachMode[] {CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE},
+            SpellFunctions.FX_SHOCKWAVE, new CustomParticleAttachMode[] {CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE},
+            SpellFunctions.FX_IMPLODE, new CustomParticleAttachMode[] {CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE},
+            SpellFunctions.FX_TRAIL, new CustomParticleAttachMode[] {CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE},
+            SpellFunctions.FX_HELIX, new CustomParticleAttachMode[] {CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE},
+            // follows the entity, but not its rotation
+            SpellFunctions.FX_AURA, new CustomParticleAttachMode[] {CustomParticleAttachMode.RELATIVE, CustomParticleAttachMode.ABSOLUTE},
+            SpellFunctions.FX_CORE, new CustomParticleAttachMode[] {CustomParticleAttachMode.RELATIVE, CustomParticleAttachMode.RELATIVE}
+    );
+
+    /**
+     * Defaults for the given fx parameters - every fx function only declares the ones it actually reads. The attach
+     * modes are the function's own defaults ({@link #FX_ATTACH_MODE_DEFAULTS}), a caller can override them (eg. to make
+     * an implosion follow the caster).
+     */
+    protected List<CtxVar<?>> fxDefaults(ResourceLocation function, String... names)
     {
+        CustomParticleAttachMode positionAttachMode = FX_ATTACH_MODE_DEFAULTS.get(function)[0];
+        CustomParticleAttachMode rotationAttachMode = FX_ATTACH_MODE_DEFAULTS.get(function)[1];
+
         List<CtxVar<?>> parameters = new LinkedList<>();
         parameters.add(new CtxVar<>(STRING, FX_COLOR_FROM, "FFFFFF"));
         parameters.add(new CtxVar<>(STRING, FX_COLOR_TO, "FFFFFF"));
@@ -881,7 +902,7 @@ public class SpellFunctionsGen
         List<SpellAction> actions = new LinkedList<>();
         // a renewal run gets the uuid back as delay_uuid
         actions.add(PutVarAction.moveString(ACTIVE_INTERNAL, DELAY_UUID, "_loop_uuid"));
-        actions.add(TryBurnManaAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, DOUBLE.compile(" _burn_mana ? (" + MANA_COST + " * _interval) / _mana_interval : 0.0 ")));
+        actions.add(TryBurnManaAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, DOUBLE.compile(" _burn_mana ? (" + MANA_COST_INTERNAL + " * _interval) / _mana_interval : 0.0 ")));
         actions.add(BooleanActivationAction.make(ACTIVE_INTERNAL, "_schedule", BOOLEAN.compile(" _duration < 0 || _time < _duration "), TRUE, FALSE));
         actions.add(ActivateAction.make(ACTIVE_INTERNAL, "_expired"));
         actions.add(DeactivateAction.make("_schedule", "_expired"));
@@ -902,7 +923,7 @@ public class SpellFunctionsGen
         // mana_cost is burned per this many ticks; spells map their mana_interval parameter onto it so the tooltip shows the real rate
         parameters.add(new CtxVar<>(INT, "_mana_interval", 100));
         parameters.add(new CtxVar<>(INT, "_duration", -1));
-        // only initialized if absent: on a renewal it was already restored from the captured variables
+        // only the start value: on a renewal it is mapped in (see the default variables)
         parameters.add(new CtxVar<>(INT, "_time", 0));
         return parameters;
     }

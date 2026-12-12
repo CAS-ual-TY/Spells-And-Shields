@@ -1012,7 +1012,7 @@ public class SpellsGen
                 .addParameter(DOUBLE, "speed", 2.5)
                 .addParameter(INT, "fire_seconds", 2)
                 .addParameter(STRING, ITEM, BuiltInRegistries.ITEM.getKey(Items.BLAZE_POWDER).toString())
-                .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_AND_ITEM_COST), Map.of(), Map.of(), Map.of()))
+                .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_AND_ITEM_COST), Map.of(), Map.of(ITEM, ITEM), Map.of()))
                 .addAction(ActivateAction.make(ACTIVE, "shoot"))
                 .addAction(ShootAction.make("shoot", OWNER, DOUBLE.reference("speed"), ZERO_D, INT.immediate(200), "", "on_entity_hit", "", "projectile", null, List.of(), "fx"))
                 .addAction(alternateStab("shoot", OWNER))
@@ -1245,7 +1245,7 @@ public class SpellsGen
                 .addAction(CallFunctionAction.make("shoot", getFunction(SpellFunctions.CONSUME_ITEM_WITH_REMAINDER), Map.of("shoot", ACTIVE_INTERNAL), Map.of(), Map.of(OWNER.toString(), OWNER_INTERNAL, "item", "_item"), List.<CtxVar<?>>of(new CtxVar<>(STRING, "_remainder", BuiltInRegistries.ITEM.getKey(Items.GLASS_BOTTLE).toString()))))
                 .addAction(CallFunctionAction.make("shoot", getFunction(SpellFunctions.POTION_COLOR), Map.of("shoot", ACTIVE_INTERNAL), Map.of("item_tag", "_item_tag", "potion", "_potion", "potion_color", "_color"), Map.of()))
                 .addAction(CallFunctionAction.make("shoot", getFunction(SpellFunctions.BURN_MANA_COST), Map.of(), Map.of(), Map.of()))
-                .addAction(ShootAction.make("shoot", OWNER, DOUBLE.immediate(2D), ZERO_D, INT.immediate(100), "on_block_hit", "on_entity_hit", "", "projectile", null, List.of("potion", "potion_color")))
+                .addAction(ShootAction.make("shoot", OWNER, DOUBLE.immediate(2D), ZERO_D, INT.immediate(100), "", "on_entity_hit", "", "projectile", null, List.of("potion", "potion_color"), "impact"))
                 // swirling core around the projectile + sparkle trail it leaves behind, both in the potion's color
                 .addAction(CustomParticleEmitterPositionAction.make(
                         "shoot", "projectile",
@@ -1281,16 +1281,16 @@ public class SpellsGen
                 .addAction(PlayAnimationAction.make("shoot", OWNER, STRING.immediate(PlayerAnimations.THROW.toString()), STRING.immediate(PlayerAnimations.THROW_1P.toString())))
                 .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
                 .addAction(ApplyPotionEffectAction.make("on_entity_hit", ENTITY_HIT, STRING.reference("potion")))
-                // colored burst on whoever got hit
+                // "impact": any hit or the timeout. Colored burst + splash where it hit
                 .addAction(CustomParticleEmitterMotionAction.make(
-                        "on_entity_hit", ENTITY_HIT,
+                        "impact", HIT_POSITION,
                         INT.immediate(20),
                         INT.immediate(20),
                         INT.immediate(0),
                         INT.immediate(0),
                         CustomParticleAttachMode.ABSOLUTE, CustomParticleAttachMode.ABSOLUTE,
                         List.of("potion_color"),
-                        "vec3(0.0, 1.0, 0.0) + dir * 0.3",
+                        "dir * 0.3",
                         "dir * 0.08 * (1.0 - to_double(age) / to_double(particle_max_age))",
                         "potion_color * (0.75 + 0.25 * shade)",
                         "1.0 - to_double(age) / to_double(particle_max_age)",
@@ -1300,9 +1300,8 @@ public class SpellsGen
                                 new CustomParticleInitEntry(DOUBLE, "shade", "random_double()")
                         )
                 ))
-                .addAction(PlaySoundAction.make("on_entity_hit", HIT_POSITION, SoundEvents.SPLASH_POTION_BREAK, ONE_D, ONE_D))
-                .addAction(SpawnParticlesAction.make("on_block_hit", HIT_POSITION, ParticleTypes.SPLASH, INT.immediate(16), DOUBLE.immediate(0.2)))
-                .addAction(PlaySoundAction.make("on_block_hit", HIT_POSITION, SoundEvents.SPLASH_POTION_BREAK, ONE_D, ONE_D))
+                .addAction(SpawnParticlesAction.make("impact", HIT_POSITION, ParticleTypes.SPLASH, INT.immediate(16), DOUBLE.immediate(0.2)))
+                .addAction(PlaySoundAction.make("impact", HIT_POSITION, SoundEvents.SPLASH_POTION_BREAK, ONE_D, ONE_D))
                 .addEventHook(ACTIVE)
                 .addTooltip(Component.translatable(Spells.KEY_POTION_SHOT_DESC))
                 .addTooltip(Component.empty())
@@ -1397,16 +1396,16 @@ public class SpellsGen
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.FIND_HAND_ITEM), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL, "shoot", "_found"), Map.of("item_id", "_item_id", "item_damage_map", "_accepted_items"), Map.of(OWNER.toString(), OWNER_INTERNAL, "item", "_item"), List.of()))
                 .addAction(CallFunctionAction.make("shoot", getFunction(SpellFunctions.BURN_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(PutVarAction.makeDouble("shoot", DOUBLE.compile(" base_damage + get_nbt_double(item_damage_map, item_id) "), "damage"))
-                .addAction(ShootAction.make("shoot", OWNER, DOUBLE.immediate(2D), ZERO_D, INT.immediate(100), "", "on_entity_hit", "", "projectile", null, List.of("damage")))
+                .addAction(ShootAction.make("shoot", OWNER, DOUBLE.immediate(2D), ZERO_D, INT.immediate(100), "", "on_entity_hit", "", "projectile", null, List.of("damage"), "impact"))
                 .addAction(BooleanActivationAction.make("shoot", "consume", BOOLEAN.compile(" c_item_costs "), TRUE, FALSE))
                 .addAction(ConsumeItemAction.make("consume", "item", ONE))
                 .addAction(PlaySoundAction.make("shoot", OWNER, SoundEvents.LLAMA_SPIT, ONE_D, ONE_D))
-                .addAction(alternateThrow("shoot", OWNER))
-                .addAction(fxCore("shoot", "projectile", new String[] {"8A8A8A", "E8E8E8"}, 8, 0.12, 100))
+                // enough particles to read as one ball: with few random directions they tend to bunch into separate clumps
+                .addAction(fxCore("shoot", "projectile", new String[] {"8A8A8A", "E8E8E8"}, 24, 0.12, 100))
                 .addAction(fxTrail("shoot", "projectile", new String[] {"8A8A8A", "E8E8E8"}, 2, 100, 0.01, -0.01, 0.0))
                 .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
                 .addAction(SourcedDamageAction.make("on_entity_hit", ENTITY_HIT, DOUBLE.reference("damage"), PROJECTILE))
-                .addAction(fxBurst("on_entity_hit", HIT_POSITION, new String[] {"8A8A8A", "E8E8E8"}, 12, 0.15, 0.0, 12, 0.03))
+                .addAction(fxBurst("impact", HIT_POSITION, new String[] {"8A8A8A", "E8E8E8"}, 12, 0.15, 0.0, 12, 0.03))
                 .addParameter(DOUBLE, "base_damage", 8D)
                 .addParameter(TAG, "item_damage_map", metalMap)
                 .addEventHook(ACTIVE)
@@ -1598,7 +1597,7 @@ public class SpellsGen
                 .addAction(PlaySoundAction.make("success", "block_to_check", SoundEvents.FIRE_EXTINGUISH, ONE_D, ONE_D))
                 .addAction(HomeAction.make("success", "block_to_check", OWNER, ONE_D, INT.immediate(100), "", "owner_hit", "", "flame"))
                 .addAction(fxBurst("success", "block_to_check", new String[] {"303030", "7A7A7A"}, 10, 0.08, 0.3, 16, -0.02))
-                .addAction(fxCore("success", "flame", new String[] {"FF6A00", "FFD23F"}, 8, 0.12, 100))
+                .addAction(fxCore("success", "flame", new String[] {"FF6A00", "FFD23F"}, 24, 0.12, 100))
                 .addAction(fxTrail("success", "flame", new String[] {"FF6A00", "FFD23F"}, 3, 100, 0.02, 0.02, 0.0))
                 .addAction(ApplyMobEffectAction.make("owner_hit", ENTITY_HIT, SpellsUtil.objectToString(BuiltInRegisters.REPLENISHMENT_EFFECT.value(), BuiltInRegistries.MOB_EFFECT), INT.reference("replenishment_duration"), ZERO, FALSE, TRUE, TRUE))
                 .addAction(PlaySoundAction.make("owner_hit", ENTITY_HIT, SoundEvents.FIRE_AMBIENT, ONE_D, ONE_D))
@@ -1967,7 +1966,7 @@ public class SpellsGen
 
         addSpell(Spells.ICE_SPIKE, new Spell(modId, "ice_spike", Spells.KEY_ICE_SPIKE).addParameter(DOUBLE, MANA_COST, 5D)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_COST), Map.of(), Map.of(), Map.of()))
-                .addAction(ShootAction.make(ACTIVE, OWNER, DOUBLE.immediate(2.5D), ZERO_D, INT.immediate(80), "", "on_entity_hit", "", "projectile"))
+                .addAction(ShootAction.make(ACTIVE, OWNER, DOUBLE.immediate(2.5D), ZERO_D, INT.immediate(80), "", "on_entity_hit", "", "projectile", null, List.of(), "impact"))
                 .addAction(PlaySoundAction.make(ACTIVE, OWNER, SoundEvents.ARROW_SHOOT, ONE_D, ONE_D))
                 .addAction(alternateStab(ACTIVE, OWNER))
                 // the spike itself: a slowly spinning cone around the flight path, tip at +Z (forward). Relative position and
@@ -1996,9 +1995,10 @@ public class SpellsGen
                 .addAction(fxTrail(ACTIVE, "projectile", new String[] {"BFF4FF", "FFFFFF"}, 3, 80, 0.015, -0.005, 0.0))
                 .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
                 .addAction(ApplyMobEffectAction.make("on_entity_hit", ENTITY_HIT, SpellsUtil.objectToString(MobEffects.MOVEMENT_SLOWDOWN.value(), BuiltInRegistries.MOB_EFFECT), INT.reference("slow_duration"), INT.reference("slow_amplifier"), FALSE, TRUE, TRUE))
-                .addAction(SpawnParticlesAction.make("on_entity_hit", ENTITY_HIT, ParticleTypes.SNOWFLAKE, INT.immediate(20), DOUBLE.immediate(0.5D)))
-                .addAction(fxBurst("on_entity_hit", ENTITY_HIT, new String[] {"BFF4FF", "FFFFFF"}, 20, 0.2, 1.0, 16, 0.02))
-                .addAction(PlaySoundAction.make("on_entity_hit", ENTITY_HIT, SoundEvents.FIRE_EXTINGUISH, ONE_D, ONE_D))
+                // "impact": any hit or the timeout
+                .addAction(SpawnParticlesAction.make("impact", HIT_POSITION, ParticleTypes.SNOWFLAKE, INT.immediate(20), DOUBLE.immediate(0.5D)))
+                .addAction(fxBurst("impact", HIT_POSITION, new String[] {"BFF4FF", "FFFFFF"}, 20, 0.2, 0.0, 16, 0.02))
+                .addAction(PlaySoundAction.make("impact", HIT_POSITION, SoundEvents.FIRE_EXTINGUISH, ONE_D, ONE_D))
                 .addParameter(INT, "slow_duration", 100)
                 .addParameter(INT, "slow_amplifier", 1)
                 .addEventHook(ACTIVE)
@@ -2012,14 +2012,15 @@ public class SpellsGen
                 .addAction(fxShockwave(ACTIVE, OWNER, new String[] {"2E7DFF", "9AD8FF"}, 32, 0.4, 14))
                 .addAction(RangedEntityTargetsAction.make(ACTIVE, "targets", OWNER, DOUBLE.reference("range")))
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL), Map.of(), Map.of("targets", "_targets")))
-                .addAction(HomeAction.make(ACTIVE, OWNER, "targets", ONE_D, INT.immediate(100), "", "on_entity_hit", "", "projectile"))
+                .addAction(HomeAction.make(ACTIVE, OWNER, "targets", ONE_D, INT.immediate(100), "", "on_entity_hit", "", "projectile", null, List.of(), "impact"))
                 .addAction(fxTrail(ACTIVE, "projectile", new String[] {"2673F2", "66BFFF"}, 6, 100, 0.01, 0.0, 0.01))
-                .addAction(fxCore(ACTIVE, "projectile", new String[] {"2E7DFF", "9AD8FF"}, 8, 0.15, 100))
+                .addAction(fxCore(ACTIVE, "projectile", new String[] {"2E7DFF", "9AD8FF"}, 24, 0.15, 100))
                 .addAction(SourcedKnockbackAction.make("on_entity_hit", ENTITY_HIT, DOUBLE.reference("knockback_strength"), OWNER))
                 .addAction(ApplyMobEffectAction.make("on_entity_hit", ENTITY_HIT, SpellsUtil.objectToString(MobEffects.MOVEMENT_SLOWDOWN.value(), BuiltInRegistries.MOB_EFFECT), INT.reference("slow_duration"), INT.reference("slow_amplifier"), FALSE, TRUE, TRUE))
-                .addAction(SpawnParticlesAction.make("on_entity_hit", ENTITY_HIT, ParticleTypes.SPLASH, INT.immediate(10), DOUBLE.immediate(0.5D)))
-                .addAction(fxBurst("on_entity_hit", ENTITY_HIT, new String[] {"2E7DFF", "9AD8FF"}, 18, 0.2, 1.0, 16, 0.03))
-                .addAction(PlaySoundAction.make("on_entity_hit", ENTITY_HIT, SoundEvents.SPLASH_POTION_BREAK, ONE_D, ONE_D))
+                // "impact": any hit or the timeout
+                .addAction(SpawnParticlesAction.make("impact", HIT_POSITION, ParticleTypes.SPLASH, INT.immediate(10), DOUBLE.immediate(0.5D)))
+                .addAction(fxBurst("impact", HIT_POSITION, new String[] {"2E7DFF", "9AD8FF"}, 18, 0.2, 0.0, 16, 0.03))
+                .addAction(PlaySoundAction.make("impact", HIT_POSITION, SoundEvents.SPLASH_POTION_BREAK, ONE_D, ONE_D))
                 .addParameter(DOUBLE, "range", 6D)
                 .addParameter(DOUBLE, "knockback_strength", 2D)
                 .addParameter(INT, "slow_duration", 80)

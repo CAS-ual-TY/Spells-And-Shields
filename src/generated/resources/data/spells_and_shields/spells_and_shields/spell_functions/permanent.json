@@ -14,6 +14,9 @@
   "f2/map_activations": {
     "active": "_active"
   },
+  "f3/map_variables": {
+    "_loop_uuid": "_loop_uuid"
+  },
   "f4/map_targets": {
     "owner": "_owner"
   },

@@ -221,7 +221,7 @@
         },
         {
           "type": "spells_and_shields:int",
-          "value": 8,
+          "value": 24,
           "var/name": "fx_count"
         },
         {

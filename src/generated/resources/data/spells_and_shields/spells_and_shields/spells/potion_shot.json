@@ -126,8 +126,9 @@
     {
       "type": "spells_and_shields:shoot",
       "activation": "shoot",
-      "ad/block_hit_activation": "on_block_hit",
+      "ad/block_hit_activation": "",
       "ad/entity_hit_activation": "on_entity_hit",
+      "ad/hit_activation": "impact",
       "ad/timeout_activation": "",
       "captured_variables": [
         "potion",
@@ -226,7 +227,7 @@
     },
     {
       "type": "spells_and_shields:custom_particle_emitter_motion",
-      "activation": "on_entity_hit",
+      "activation": "impact",
       "captured_variables": [
         "potion_color"
       ],
@@ -248,24 +249,16 @@
           "value": "random_double()"
         }
       ],
-      "p1/initial_position": "vec3(0.0, 1.0, 0.0) + dir * 0.3",
+      "p1/initial_position": "dir * 0.3",
       "p2/motion": "dir * 0.08 * (1.0 - to_double(age) / to_double(particle_max_age))",
       "p3/color": "potion_color * (0.75 + 0.25 * shade)",
       "p4/alpha": "1.0 - to_double(age) / to_double(particle_max_age)",
       "p5/particle_lifetime": "15",
-      "ts/targets": "entity_hit"
-    },
-    {
-      "type": "spells_and_shields:play_sound",
-      "activation": "on_entity_hit",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
-      "d/string/sound_event": "minecraft:entity.splash_potion.break",
       "ts/targets": "hit_position"
     },
     {
       "type": "spells_and_shields:spawn_particles",
-      "activation": "on_block_hit",
+      "activation": "impact",
       "d/double/spread": 0.2,
       "d/int/count": 16,
       "particle": {
@@ -275,7 +268,7 @@
     },
     {
       "type": "spells_and_shields:play_sound",
-      "activation": "on_block_hit",
+      "activation": "impact",
       "d/double/pitch": 1.0,
       "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:entity.splash_potion.break",

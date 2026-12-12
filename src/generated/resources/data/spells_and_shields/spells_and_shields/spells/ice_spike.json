@@ -53,6 +53,7 @@
       "activation": "active",
       "ad/block_hit_activation": "",
       "ad/entity_hit_activation": "on_entity_hit",
+      "ad/hit_activation": "impact",
       "ad/timeout_activation": "",
       "d/double/inaccuracy": 0.0,
       "d/double/velocity": 2.5,
@@ -219,19 +220,19 @@
     },
     {
       "type": "spells_and_shields:spawn_particles",
-      "activation": "on_entity_hit",
+      "activation": "impact",
       "d/double/spread": 0.5,
       "d/int/count": 20,
       "particle": {
         "type": "minecraft:snowflake"
       },
-      "ts/targets": "entity_hit"
+      "ts/targets": "hit_position"
     },
     {
       "type": "spells_and_shields:call_function",
-      "activation": "on_entity_hit",
+      "activation": "impact",
       "activations": {
-        "on_entity_hit": "_active"
+        "impact": "_active"
       },
       "function": "spells_and_shields:fx_burst",
       "parameters": [
@@ -262,7 +263,7 @@
         },
         {
           "type": "spells_and_shields:double",
-          "value": 1.0,
+          "value": 0.0,
           "var/name": "fx_y_offset"
         },
         {
@@ -272,16 +273,16 @@
         }
       ],
       "targets": {
-        "entity_hit": "_target"
+        "hit_position": "_target"
       }
     },
     {
       "type": "spells_and_shields:play_sound",
-      "activation": "on_entity_hit",
+      "activation": "impact",
       "d/double/pitch": 1.0,
       "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:block.fire.extinguish",
-      "ts/targets": "entity_hit"
+      "ts/targets": "hit_position"
     }
   ]
 }

@@ -12,20 +12,18 @@ import java.util.Map;
  * {@code call_function}. Unlike {@link Spell}, a function has no icon/title/mana cost/tooltip/events of its own -
  * it is purely a body of actions, entered directly at whatever activation the caller was on when it called in.
  * <p>
- * {@link #parameters} are default variable values initialized right as the function starts, via
- * {@code initCtxVarIfAbsent} (see {@link de.cas_ual_ty.spells.spell.context.SpellContext#runNestedActions}) - so
- * a default only takes effect where nothing is already present under that name (eg. an ambient builtin the
- * caller never needed to map in, or a name the caller's own rename-in already populated). A caller's explicit
- * {@code call_function} {@code parameters} override still always wins, since that's applied afterward and
- * unconditionally.
+ * A call runs in its own, isolated scope (see {@link de.cas_ual_ty.spells.spell.context.SpellContext#runFunction}):
+ * the function only sees what the caller maps in, the builtin variables, and its {@link #parameters}; only the
+ * mapped names come back out, everything else it creates is discarded after the call.
  * <p>
- * {@link #defaultActivations}/{@link #defaultVariables}/{@link #defaultTargets} are fallback translation maps,
- * used by {@code call_function} in place of its own (caller-supplied) map of the same kind whenever the caller
- * left that particular map empty - each of the three is resolved independently. They exist so a function can
- * declare a sensible default correspondence for names it conventionally shares with any host (eg. the
- * {@code owner} target group), without every caller having to spell that mapping out explicitly. A function's
- * own purely-internal names (with no host-side equivalent to translate) don't need an entry here at all - they
- * simply aren't in any map, on either side.
+ * {@link #parameters} are default variable values, applied as the function starts wherever nothing was mapped in
+ * under that name. A caller's explicit {@code call_function} {@code parameters} always win, they are applied
+ * afterward.
+ * <p>
+ * {@link #defaultActivations}/{@link #defaultVariables}/{@link #defaultTargets} are the function's default
+ * {@code host -> internal} translation maps - its conventional interface (eg. {@code owner -> _owner}).
+ * {@code call_function} merges the caller's own maps on top of them (a caller entry replaces the default entries
+ * with the same host or internal name), so a caller only lists what differs.
  */
 public class SpellFunction
 {

@@ -14,25 +14,21 @@ import net.minecraft.core.Holder;
 import java.util.*;
 
 /**
- * Calls a {@link SpellFunction}: runs its actions as a contained sub-run of the current {@link SpellContext},
- * translated in and back out through the three name maps below. On entry, for every {@code (host, internal)}
- * pair, whatever the host has under {@code host} is renamed to {@code internal} so the function's own actions
- * (written purely in terms of their own internal names) can find it; on exit the same maps are walked in
- * reverse, moving whatever is left under each {@code internal} name back to its {@code host} name. Names not
- * listed in a map are left alone on both sides - the function's own internal-only names never touch the host's
- * namespace, and the host's other state is never visible inside the function.
+ * Calls a {@link SpellFunction}: runs its actions in their own, isolated scope (see {@link SpellContext#runFunction}).
+ * The function only sees what is mapped in through the three name maps below (each a {@code host -> internal} pair),
+ * the builtin variables, and its own parameters; afterwards only the mapped names (renamed back) and the builtin
+ * variables are copied back into the caller. Everything else the function created is discarded - so the mappings
+ * are the function's whole interface: its inputs and its outputs.
  * <p>
- * {@link #parameters} let the caller override specific declared {@link SpellFunction#getParameters()} defaults
- * by name (in the function's own internal namespace, post-mapping) - the same "caller's value wins if present,
- * function's own default stays otherwise" pattern {@code SpellNode}'s optional parameter list already uses over
- * a {@code Spell}'s base parameters. Unlisted parameter names keep the function's own declared default (or the
- * value already present under that name, per {@link SpellContext#runNestedActions}).
+ * {@link #parameters} override specific declared {@link SpellFunction#getParameters()} defaults by name (in the
+ * function's own internal namespace, post-mapping). Unlisted parameter names keep the value mapped in under that
+ * name, or else the function's own declared default.
  * <p>
- * Each of {@link #activations}/{@link #variables}/{@link #targets} falls back independently to the function's
- * own {@link SpellFunction#getDefaultActivations()}/{@link SpellFunction#getDefaultVariables()}/
- * {@link SpellFunction#getDefaultTargets()} whenever the caller left that particular map empty - a function can
- * declare a sensible default translation (eg. {@code owner -> _owner}) for names it conventionally expects to
- * correspond with the host, without every caller needing to spell it out.
+ * Each of {@link #activations}/{@link #variables}/{@link #targets} is merged on top of the function's own
+ * {@link SpellFunction#getDefaultActivations()}/{@link SpellFunction#getDefaultVariables()}/
+ * {@link SpellFunction#getDefaultTargets()}: a caller's entry replaces any default entry with the same host name or
+ * the same internal name, all other default entries stay. So a caller only lists what differs from the
+ * conventional translation (eg. {@code owner -> _owner}).
  */
 public class CallFunctionAction extends SpellAction
 {
@@ -108,21 +104,31 @@ public class CallFunctionAction extends SpellAction
     protected void wasActivated(SpellContext ctx)
     {
         SpellFunction fn = function.value();
-        Map<String, String> activations = this.activations.isEmpty() ? fn.getDefaultActivations() : this.activations;
-        Map<String, String> variables = this.variables.isEmpty() ? fn.getDefaultVariables() : this.variables;
-        Map<String, String> targets = this.targets.isEmpty() ? fn.getDefaultTargets() : this.targets;
+        ctx.runFunction(fn,
+                merge(fn.getDefaultActivations(), activations),
+                merge(fn.getDefaultVariables(), variables),
+                merge(fn.getDefaultTargets(), targets),
+                parameters);
+    }
 
-        activations.forEach((host, internal) -> ctx.renameActivation(host, internal));
-        variables.forEach((host, internal) -> ctx.renameCtxVar(host, internal));
-        targets.forEach((host, internal) -> ctx.renameTargetGroup(host, internal));
+    /**
+     * The function's default {@code host -> internal} map with the caller's entries on top: a caller entry replaces
+     * every default entry with the same host name or the same internal name.
+     */
+    public static Map<String, String> merge(Map<String, String> defaults, Map<String, String> caller)
+    {
+        Map<String, String> merged = new LinkedHashMap<>();
+        Collection<String> callerInternals = caller.values();
 
-        // if the nest limit was already exhausted, runNestedActions runs nothing - renaming back
-        // immediately below still correctly undoes the rename-in either way, so nothing is left
-        // stranded under an internal name
-        ctx.runNestedActions(fn, parameters);
+        defaults.forEach((host, internal) ->
+        {
+            if(!caller.containsKey(host) && !callerInternals.contains(internal))
+            {
+                merged.put(host, internal);
+            }
+        });
 
-        activations.forEach((host, internal) -> ctx.renameActivation(internal, host));
-        variables.forEach((host, internal) -> ctx.renameCtxVar(internal, host));
-        targets.forEach((host, internal) -> ctx.renameTargetGroup(internal, host));
+        merged.putAll(caller);
+        return merged;
     }
 }

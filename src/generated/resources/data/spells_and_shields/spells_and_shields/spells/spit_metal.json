@@ -107,6 +107,7 @@
       "activation": "shoot",
       "ad/block_hit_activation": "",
       "ad/entity_hit_activation": "on_entity_hit",
+      "ad/hit_activation": "impact",
       "ad/timeout_activation": "",
       "captured_variables": [
         "damage"
@@ -145,44 +146,6 @@
       "activations": {
         "shoot": "_active"
       },
-      "function": "spells_and_shields:alternate_hand_animation",
-      "parameters": [
-        {
-          "type": "spells_and_shields:string",
-          "value": "spells_and_shields:throw",
-          "var/name": "_animation"
-        },
-        {
-          "type": "spells_and_shields:string",
-          "value": "spells_and_shields:throw_1p",
-          "var/name": "_animation_1p"
-        },
-        {
-          "type": "spells_and_shields:string",
-          "value": "spells_and_shields:throw_off",
-          "var/name": "_animation_off"
-        },
-        {
-          "type": "spells_and_shields:string",
-          "value": "spells_and_shields:throw_1p_off",
-          "var/name": "_animation_1p_off"
-        },
-        {
-          "type": "spells_and_shields:string",
-          "value": "_animation_throw",
-          "var/name": "_animation_key"
-        }
-      ],
-      "targets": {
-        "owner": "_owner"
-      }
-    },
-    {
-      "type": "spells_and_shields:call_function",
-      "activation": "shoot",
-      "activations": {
-        "shoot": "_active"
-      },
       "function": "spells_and_shields:fx_core",
       "parameters": [
         {
@@ -197,7 +160,7 @@
         },
         {
           "type": "spells_and_shields:int",
-          "value": 8,
+          "value": 24,
           "var/name": "fx_count"
         },
         {
@@ -283,9 +246,9 @@
     },
     {
       "type": "spells_and_shields:call_function",
-      "activation": "on_entity_hit",
+      "activation": "impact",
       "activations": {
-        "on_entity_hit": "_active"
+        "impact": "_active"
       },
       "function": "spells_and_shields:fx_burst",
       "parameters": [

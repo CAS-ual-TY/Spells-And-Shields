@@ -208,9 +208,8 @@ public class SpellContext
 
     /**
      * Like {@link #initCtxVar(CtxVar)}, but only if nothing is already stored under {@link CtxVar#getName()} -
-     * used for {@link SpellFunction} parameter defaults, so a default whose name happens to coincide with an
-     * already-populated ambient/host variable (eg. {@code mana_cost}) doesn't clobber it; the ambient value is
-     * used as-is, and the default only kicks in when nothing was there to begin with.
+     * used for {@link SpellFunction} parameter defaults, so a default doesn't clobber a value the caller mapped in
+     * under the same name (see {@link #runFunction}).
      */
     public <T> boolean initCtxVarIfAbsent(CtxVar<T> variable)
     {
@@ -354,26 +353,29 @@ public class SpellContext
     }
 
     /**
-     * Runs {@code function} as a nested, contained sub-run for a {@code call_function} call: same shared context
-     * (activations/variables/target groups carry across exactly as translated by the caller beforehand), but its
-     * own {@code index}/labels so jumps inside the function can never land in - or be landed on from - the
-     * caller's own action list, which is a different list with unrelated indices. {@link #terminate()} is NOT
-     * re-guarded here: if the function calls it, {@link #isTerminated()} stays true once this returns, and the
-     * caller's own loop (which checks it right after every action, same as this one does) stops too - termination
-     * is meant to cascade all the way out, not stay contained to whichever call is currently innermost.
+     * Runs {@code function} for a {@code call_function} call in its own, isolated scope: the function only sees
+     *
+     * <ul>
+     *     <li>what the caller mapped in ({@code activations}/{@code variables}/{@code targets}: host name to the
+     *     function's internal name),</li>
+     *     <li>the {@link BuiltinVariables} (eg. {@code spell_slot}), under their own names,</li>
+     *     <li>its own {@link SpellFunction#getParameters()} defaults - applied where nothing was mapped in under that
+     *     name - and then the caller's {@code callerParameters} on top (always win).</li>
+     * </ul>
+     *
+     * Once the function is done, only the mapped activations/variables/target groups (renamed back) and the builtin
+     * variables are copied back into the caller's scope - a mapping binds both directions (eg. if the function
+     * deactivates its internal activation, the caller's mapped one is deactivated too; a mapped variable that the
+     * function created shows up in the caller). Everything else the function created is discarded, so nothing leaks
+     * into the caller or into the next call.
      * <p>
-     * {@link SpellFunction#getParameters()} are initialized first, after whatever the caller's own input maps
-     * already renamed in - via {@link #initCtxVarIfAbsent(CtxVar)}, so a default only takes effect where nothing
-     * already exists under that name (eg. a fresh internal-only working variable); a name that already carries
-     * an ambient/renamed-in value (eg. {@code mana_cost}) is left untouched. {@code callerParameters} are then
-     * applied on top, in the function's own internal namespace (post-mapping, same as
-     * {@link SpellFunction#getParameters()}) - unconditionally, via {@link #initCtxVar(CtxVar)}, so an explicit
-     * per-call override always wins regardless of what's already there.
+     * The function also gets its own {@code index}/labels, so jumps can never cross a call boundary.
+     * {@link #terminate()} is not contained: it cascades all the way out.
      * <p>
      * Gated by {@link SpellsConfig#FUNCTION_NEST_LIMIT} to prevent unbounded/infinite recursion (eg. a function
      * that calls itself). Returns {@code false} without running anything if the limit is already exhausted.
      */
-    public boolean runNestedActions(SpellFunction function, List<CtxVar<?>> callerParameters)
+    public boolean runFunction(SpellFunction function, Map<String, String> activations, Map<String, String> variables, Map<String, String> targets, List<CtxVar<?>> callerParameters)
     {
         if(nestLimit <= 0)
         {
@@ -386,21 +388,114 @@ public class SpellContext
 
         nestLimit--;
 
+        // the caller's scope
         int savedIndex = index;
         Map<String, Label> savedLabels = labels;
+        List<String> savedActivations = activationsList;
+        Map<String, CtxVar<?>> savedCtxVars = ctxVars;
+        Map<String, TargetGroup> savedTargetGroups = targetGroups;
+
+        // the function's scope, with everything mapped in
         labels = new HashMap<>();
+        activationsList = new LinkedList<>();
+        ctxVars = new HashMap<>();
+        targetGroups = new HashMap<>();
+
+        activations.forEach((host, internal) ->
+        {
+            if(!host.isEmpty() && savedActivations.contains(host))
+            {
+                activate(internal);
+            }
+        });
+
+        variables.forEach((host, internal) -> copyCtxVar(savedCtxVars, host, ctxVars, internal));
+
+        // the same target group object: changes to it inside are changes to the caller's group
+        targets.forEach((host, internal) ->
+        {
+            TargetGroup tg = savedTargetGroups.get(host);
+
+            if(tg != null && !internal.isEmpty())
+            {
+                targetGroups.put(internal, tg);
+            }
+        });
+
+        for(BuiltinVariables builtin : BuiltinVariables.values())
+        {
+            copyCtxVar(savedCtxVars, builtin.name, ctxVars, builtin.name);
+        }
 
         function.getParameters().forEach(this::initCtxVarIfAbsent);
         callerParameters.forEach(this::initCtxVar);
+
         runActions(function.getActions());
 
+        // back to the caller's scope, with everything mapped copied out
+        List<String> functionActivations = activationsList;
+        Map<String, CtxVar<?>> functionCtxVars = ctxVars;
+        Map<String, TargetGroup> functionTargetGroups = targetGroups;
+
+        activationsList = savedActivations;
+        ctxVars = savedCtxVars;
+        targetGroups = savedTargetGroups;
         labels = savedLabels;
         index = savedIndex;
+
+        activations.forEach((host, internal) ->
+        {
+            if(functionActivations.contains(internal))
+            {
+                activate(host);
+            }
+            else
+            {
+                deactivate(host);
+            }
+        });
+
+        variables.forEach((host, internal) -> copyCtxVar(functionCtxVars, internal, ctxVars, host));
+
+        targets.forEach((host, internal) ->
+        {
+            TargetGroup tg = functionTargetGroups.get(internal);
+
+            if(tg != null && !host.isEmpty())
+            {
+                targetGroups.put(host, tg);
+            }
+        });
+
+        for(BuiltinVariables builtin : BuiltinVariables.values())
+        {
+            copyCtxVar(functionCtxVars, builtin.name, ctxVars, builtin.name);
+        }
 
         // the limit is on nesting depth, not on the total amount of calls - a returned call frees its level again
         nestLimit++;
 
         return true;
+    }
+
+    /**
+     * Copies the variable {@code fromName} of {@code from} to {@code to} as {@code toName} (if present). Re-created
+     * under the new name: a {@link CtxVar} carries its own name, which is what gets sent/captured (eg. particle emitter
+     * captured variables), so it must match the key it is stored under.
+     */
+    private static void copyCtxVar(Map<String, CtxVar<?>> from, String fromName, Map<String, CtxVar<?>> to, String toName)
+    {
+        if(fromName.isEmpty() || toName.isEmpty())
+        {
+            return;
+        }
+
+        CtxVar<?> var = from.get(fromName);
+
+        if(var != null)
+        {
+            to.put(toName, withName(var, toName));
+        }
     }
 
     private void runActions(List<SpellAction> actions)

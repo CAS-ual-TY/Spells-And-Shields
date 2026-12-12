@@ -29,6 +29,11 @@
   "f2/map_activations": {
     "active": "_active"
   },
+  "f3/map_variables": {
+    "_loop_uuid": "_loop_uuid",
+    "_time": "_time",
+    "mana_cost": "_mana_cost"
+  },
   "f4/map_targets": {
     "owner": "_owner"
   },
@@ -42,7 +47,7 @@
     {
       "type": "spells_and_shields:try_burn_mana",
       "activation": "_active",
-      "d/double/amount": "<< _burn_mana ? (mana_cost * _interval) / _mana_interval : 0.0 >>",
+      "d/double/amount": "<< _burn_mana ? (_mana_cost * _interval) / _mana_interval : 0.0 >>",
       "t/target": "_owner"
     },
     {
