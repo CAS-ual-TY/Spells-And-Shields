@@ -114,6 +114,9 @@ public class SpellTrees
                 // lesson 8
                 .add(spellGetter.apply(ResourceLocation.fromNamespaceAndPath(MOD_ID, "tutorial_polished_bolt"))).levelCost(0)
                 .leaf()
+                // lesson 9
+                .add(spellGetter.apply(ResourceLocation.fromNamespaceAndPath(MOD_ID, "tutorial_charged_bolt"))).levelCost(0)
+                .leaf()
                 .finish();
     }
 

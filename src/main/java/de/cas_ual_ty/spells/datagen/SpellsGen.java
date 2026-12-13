@@ -2386,6 +2386,7 @@ public class SpellsGen
         markTutorial(TUTORIAL_LONG_SHOT, 6);
         markTutorial(TUTORIAL_FUNCTION_STRIKE, 7);
         markTutorial(TUTORIAL_POLISHED_BOLT, 8);
+        markTutorial(TUTORIAL_CHARGED_BOLT, 9);
 
         // lesson 1: a spell built (almost) only from function calls
         addSpell(TUTORIAL_SWIFT_STEP, new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(TEMPORARY_ICON_RL), DefaultSpellIcon.make(ResourceLocation.withDefaultNamespace("textures/mob_effect/speed.png")))), Component.literal("Swift Step"))
@@ -2538,6 +2539,46 @@ public class SpellsGen
                 .addAction(SourcedDamageAction.make("on_entity_hit", ENTITY_HIT, DOUBLE.reference("damage"), PROJECTILE))
                 .addAction(PlaySoundAction.make("impact", HIT_POSITION, STRING.immediate("minecraft:entity.shulker_bullet.hit"), ONE_D, ONE_D))
                 .addAction(fxBurst("impact", HIT_POSITION, new String[] {"9A5CE6", "E0C2FF"}, 16, 0.12, 0.0, 14, 0.0)), SpellKind.ACTIVE);
+
+        // lesson 9: a cast time; paid up front, the bolt comes as a later run ("cast") unless damage interrupts it first
+        addSpell(TUTORIAL_CHARGED_BOLT, new Spell(DefaultSpellIcon.make(ResourceLocation.withDefaultNamespace("textures/block/amethyst_cluster.png")), Component.literal("Charged Bolt"))
+                .addParameter(DOUBLE, MANA_COST, 6D)
+                .addParameter(INT, PARAM_COOLDOWN, 40)
+                .addParameter(INT, CAST_TIME, 30)
+                .addParameter(DOUBLE, "cast_speed", -0.5D)
+                .addParameter(DOUBLE, "speed", 2D)
+                .addParameter(DOUBLE, "damage", 10D)
+                .addTooltip(Component.literal("Charges up, then shoots a bolt that deals {damage} damage on hit. Taking damage while charging stops it."))
+                .addEventHook(ACTIVE)
+                .addEventHook(ON_UNEQUIP)
+                // the cast and the interrupt are later runs: holder is the player; on unequip it's owner
+                .addAction(CopyTargetsAction.make(CAST_FINISHED, "player", HOLDER))
+                .addAction(CopyTargetsAction.make(CAST_INTERRUPTED, "player", HOLDER))
+                .addAction(CopyTargetsAction.make(ON_UNEQUIP, "player", OWNER))
+                // cast: check the cooldown, pay the mana, start casting. The cooldown is started when the cast ends
+                .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_COOLDOWN_COST), Map.of(), Map.of(), Map.of()))
+                .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_COST), Map.of(), Map.of(), Map.of()))
+                .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.START_CAST), Map.of(), Map.of(), Map.of()))
+                .addAction(PlaySoundAction.make(ACTIVE, OWNER, STRING.immediate("minecraft:entity.evoker.prepare_attack"), ONE_D, ONE_D))
+                // cast time over: end the cast, start the cooldown, shoot
+                .addAction(CallFunctionAction.make(CAST_FINISHED, getFunction(SpellFunctions.END_CAST), Map.of(CAST_FINISHED, ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
+                .addAction(CallFunctionAction.make(CAST_FINISHED, getFunction(SpellFunctions.SET_COOLDOWN_COST), Map.of(CAST_FINISHED, ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
+                .addAction(ShootAction.make(CAST_FINISHED, "player", DOUBLE.reference("speed"), ZERO_D, INT.immediate(100), "", "on_entity_hit", "", "projectile", null, List.of(), "impact"))
+                .addAction(PlaySoundAction.make(CAST_FINISHED, "player", STRING.immediate("minecraft:entity.shulker.shoot"), ONE_D, ONE_D))
+                .addAction(playAnimation(CAST_FINISHED, "player", PlayerAnimations.STAB_BOTH, PlayerAnimations.STAB_BOTH_1P))
+                .addAction(fxTrail(CAST_FINISHED, PROJECTILE, new String[] {"9A5CE6", "E0C2FF"}, 2, 100, 0.02, 0.0, 0.0))
+                .addAction(fxCore(CAST_FINISHED, PROJECTILE, new String[] {"B57BFF", "F3E6FF"}, 12, 0.2, 100))
+                // interrupted: interrupt_cast leaves "interrupted" on only if the cast really was interrupted
+                .addAction(CallFunctionAction.make(CAST_INTERRUPTED, getFunction(SpellFunctions.INTERRUPT_CAST), Map.of(CAST_INTERRUPTED, ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
+                .addAction(CallFunctionAction.make(CAST_INTERRUPTED, getFunction(SpellFunctions.SET_COOLDOWN_COST), Map.of(CAST_INTERRUPTED, ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
+                .addAction(PlaySoundAction.make(CAST_INTERRUPTED, "player", STRING.immediate("minecraft:block.fire.extinguish"), ONE_D, ONE_D))
+                // unequipped while casting: stop the cast, no cooldown
+                .addAction(CallFunctionAction.make(ON_UNEQUIP, getFunction(SpellFunctions.INTERRUPT_CAST), Map.of(ON_UNEQUIP.toString(), ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
+                // the hit, same as lesson 4
+                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
+                .addAction(SourcedDamageAction.make("on_entity_hit", ENTITY_HIT, DOUBLE.reference("damage"), PROJECTILE))
+                .addAction(PlaySoundAction.make("impact", HIT_POSITION, STRING.immediate("minecraft:entity.shulker_bullet.hit"), ONE_D, ONE_D))
+                .addAction(fxBurst("impact", HIT_POSITION, new String[] {"9A5CE6", "E0C2FF"}, 16, 0.12, 0.0, 14, 0.0)), SpellKind.ACTIVE);
     }
 
     public static final String TUTORIAL_SWIFT_STEP = "tutorial_swift_step";
@@ -2548,6 +2589,7 @@ public class SpellsGen
     public static final String TUTORIAL_LONG_SHOT = "tutorial_long_shot";
     public static final String TUTORIAL_FUNCTION_STRIKE = "tutorial_function_strike";
     public static final String TUTORIAL_POLISHED_BOLT = "tutorial_polished_bolt";
+    public static final String TUTORIAL_CHARGED_BOLT = "tutorial_charged_bolt";
 
     public String getName()
     {

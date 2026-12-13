@@ -81,6 +81,12 @@
       "n2/spell_id": "spells_and_shields:tutorial_polished_bolt",
       "n4/level_cost": 0,
       "n8/child_nodes": []
+    },
+    {
+      "n1/node_id": "spells_and_shields:tutorial_charged_bolt",
+      "n2/spell_id": "spells_and_shields:tutorial_charged_bolt",
+      "n4/level_cost": 0,
+      "n8/child_nodes": []
     }
   ],
   "t4/hidden_requirements": [
