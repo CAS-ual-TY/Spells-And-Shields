@@ -693,7 +693,9 @@
         "spell:spells_and_shields:water_leap",
         "spell:spells_and_shields:water_whip",
         "function:spells_and_shields:consume_item_with_remainder",
+        "function:spells_and_shields:filter_protected_targets",
         "function:spells_and_shields:filter_pvp_targets",
+        "function:spells_and_shields:filter_team_targets",
         "function:spells_and_shields:find_hand_item",
         "function:spells_and_shields:find_teleport_position",
         "function:spells_and_shields:interrupt_cast",
@@ -2107,6 +2109,14 @@
     "spells_and_shields:filter_allied_targets": {
       "category": "team",
       "class": "FilterAlliedTargetsAction",
+      "example": {
+        "type": "spells_and_shields:filter_allied_targets",
+        "activation": "_protect_allies",
+        "d/boolean/move": true,
+        "t/reference": "_source",
+        "td/destination": "",
+        "ts/source": "_targets"
+      },
       "params": [
         {
           "dynamic": false,
@@ -2145,7 +2155,10 @@
           "required": true
         }
       ],
-      "used_by": []
+      "used_by": [
+        "function:spells_and_shields:filter_protected_targets",
+        "function:spells_and_shields:filter_team_targets"
+      ]
     },
     "spells_and_shields:filter_enemy_targets": {
       "category": "team",
@@ -2270,6 +2283,7 @@
       "used_by": [
         "spell:spells_and_shields:summon_blaze",
         "spell:spells_and_shields:summon_guardian",
+        "function:spells_and_shields:filter_protected_targets",
         "function:spells_and_shields:filter_pvp_targets",
         "function:spells_and_shields:tutorial_strike_target"
       ]
@@ -3640,6 +3654,18 @@
     "spells_and_shields:get_team": {
       "category": "team",
       "class": "GetTeamAction",
+      "example": {
+        "type": "spells_and_shields:get_team",
+        "activation": "_active",
+        "t/source": "_source",
+        "var/allow_friendly_fire": "_allow_friendly_fire",
+        "var/collision_rule": "",
+        "var/color": "",
+        "var/death_message_visibility": "",
+        "var/name_tag_visibility": "",
+        "var/see_friendly_invisibles": "",
+        "var/team": ""
+      },
       "params": [
         {
           "dynamic": false,
@@ -3705,7 +3731,10 @@
           "required": true
         }
       ],
-      "used_by": []
+      "used_by": [
+        "function:spells_and_shields:filter_protected_targets",
+        "function:spells_and_shields:filter_team_targets"
+      ]
     },
     "spells_and_shields:get_team_players_targets": {
       "category": "team",

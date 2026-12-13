@@ -62,6 +62,8 @@ public class SpellFunctions
     public static final ResourceLocation RENEW = rl("renew");
     public static final ResourceLocation CONSUME_ITEM_WITH_REMAINDER = rl("consume_item_with_remainder");
     public static final ResourceLocation FILTER_PVP_TARGETS = rl("filter_pvp_targets");
+    public static final ResourceLocation FILTER_TEAM_TARGETS = rl("filter_team_targets");
+    public static final ResourceLocation FILTER_PROTECTED_TARGETS = rl("filter_protected_targets");
     public static final ResourceLocation POTION_COLOR = rl("potion_color");
 
     // casting: a cast time before the spell takes effect, interrupted by damage

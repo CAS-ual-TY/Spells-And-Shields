@@ -23,6 +23,8 @@ import de.cas_ual_ty.spells.spell.action.target.ClearTargetsAction;
 import de.cas_ual_ty.spells.spell.action.target.CopyTargetsAction;
 import de.cas_ual_ty.spells.spell.action.target.LookAtTargetAction;
 import de.cas_ual_ty.spells.spell.action.target.FilterPlayerTargetsAction;
+import de.cas_ual_ty.spells.spell.action.team.FilterAlliedTargetsAction;
+import de.cas_ual_ty.spells.spell.action.team.GetTeamAction;
 import de.cas_ual_ty.spells.spell.action.target.GetTargetGroupSizeAction;
 import de.cas_ual_ty.spells.spell.action.target.PickTargetAction;
 import de.cas_ual_ty.spells.spell.action.variable.PutVarAction;
@@ -263,6 +265,8 @@ public class SpellFunctionsGen
         // _loop_uuid comes from toggle/permanent on the first apply (renewals get it as delay_uuid)
         addFunction(SpellFunctions.RENEW, renewDefaults(), Map.of(MANA_COST, MANA_COST_INTERNAL, "_time", "_time", LOOP_UUID, LOOP_UUID), renew());
         addFunction(SpellFunctions.FILTER_PVP_TARGETS, filterPvpTargets());
+        addFunction(SpellFunctions.FILTER_TEAM_TARGETS, filterTeamTargets());
+        addFunction(SpellFunctions.FILTER_PROTECTED_TARGETS, filterProtectedTargets());
         addFunction(SpellFunctions.CONSUME_ITEM_WITH_REMAINDER, List.<CtxVar<?>>of(new CtxVar<>(STRING, "_remainder", "minecraft:air")), consumeItemWithRemainder());
         addFunction(SpellFunctions.POTION_COLOR, potionColorDefaults(), potionColor());
 
@@ -1042,6 +1046,41 @@ public class SpellFunctionsGen
         List<SpellAction> actions = new LinkedList<>();
         actions.add(BooleanActivationAction.make(ACTIVE_INTERNAL, "_no_pvp", BOOLEAN.compile(" !c_pvp "), TRUE, FALSE));
         actions.add(FilterPlayerTargetsAction.make("_no_pvp", "", "_targets", TRUE));
+        return actions;
+    }
+
+    /**
+     * Removes from {@code _targets} everything {@code _source} must not harm because of its scoreboard team, like
+     * vanilla friendly fire: if the source's team has friendly fire turned off, its allies are removed - teammates,
+     * tamed animals of the source or its teammates, and the source itself. A source without a team can harm everyone.
+     */
+    protected List<SpellAction> filterTeamTargets()
+    {
+        List<SpellAction> actions = new LinkedList<>();
+        actions.addAll(teamFilter(ACTIVE_INTERNAL));
+        return actions;
+    }
+
+    /**
+     * {@link #filterPvpTargets()} and {@link #filterTeamTargets()} in one: removes every target {@code _source} must
+     * not harm, by the pvp config or by friendly fire.
+     */
+    protected List<SpellAction> filterProtectedTargets()
+    {
+        List<SpellAction> actions = new LinkedList<>();
+        actions.addAll(filterPvpTargets());
+        actions.addAll(teamFilter(ACTIVE_INTERNAL));
+        return actions;
+    }
+
+    protected static List<SpellAction> teamFilter(String activation)
+    {
+        List<SpellAction> actions = new LinkedList<>();
+        // no team: _allow_friendly_fire stays unset, the formula yields nothing and _protect_allies stays off
+        actions.add(GetTeamAction.make(activation, "_source", "", "", "_allow_friendly_fire", "", "", "", ""));
+        actions.add(BooleanActivationAction.make(activation, "_protect_allies", BOOLEAN.compile(" !_allow_friendly_fire "), TRUE, FALSE));
+        // allied with the source: teammates, their tamed animals and the source itself
+        actions.add(FilterAlliedTargetsAction.make("_protect_allies", "", "_targets", TRUE, "_source"));
         return actions;
     }
 
