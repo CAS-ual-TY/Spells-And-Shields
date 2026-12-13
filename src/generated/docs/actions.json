@@ -1848,6 +1848,14 @@
           "name": "damage",
           "required": true,
           "value_type": "double"
+        },
+        {
+          "dynamic": true,
+          "key": "d/boolean/direct",
+          "kind": "parameter",
+          "name": "direct",
+          "required": false,
+          "value_type": "boolean"
         }
       ],
       "used_by": []
@@ -7442,6 +7450,7 @@
       "example": {
         "type": "spells_and_shields:sourced_damage",
         "activation": "on_entity_hit",
+        "d/boolean/direct": true,
         "d/double/damage": 2.0,
         "t/source": "projectile",
         "ts/targets": "entity_hit"
@@ -7475,6 +7484,14 @@
           "kind": "target",
           "name": "source",
           "required": true
+        },
+        {
+          "dynamic": true,
+          "key": "d/boolean/direct",
+          "kind": "parameter",
+          "name": "direct",
+          "required": false,
+          "value_type": "boolean"
         }
       ],
       "used_by": [

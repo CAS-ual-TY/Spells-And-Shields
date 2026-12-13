@@ -78,6 +78,7 @@
     {
       "type": "spells_and_shields:sourced_damage",
       "activation": "active",
+      "d/boolean/direct": true,
       "d/double/damage": "<<damage>>",
       "t/source": "owner",
       "ts/targets": "target"

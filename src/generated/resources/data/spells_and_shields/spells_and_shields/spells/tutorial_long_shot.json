@@ -152,6 +152,7 @@
     {
       "type": "spells_and_shields:sourced_damage",
       "activation": "on_entity_hit",
+      "d/boolean/direct": true,
       "d/double/damage": "<<damage>>",
       "t/source": "owner",
       "ts/targets": "entity_hit"

@@ -268,6 +268,7 @@
     {
       "type": "spells_and_shields:sourced_damage",
       "activation": "on_entity_hit",
+      "d/boolean/direct": true,
       "d/double/damage": "<<damage>>",
       "t/source": "projectile",
       "ts/targets": "entity_hit"
