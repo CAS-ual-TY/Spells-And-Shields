@@ -32,9 +32,10 @@
       "activations": {
         "living_damage_post_victim": "_active"
       },
-      "function": "spells_and_shields:filter_pvp_targets",
+      "function": "spells_and_shields:filter_protected_targets",
       "targets": {
-        "attacker": "_targets"
+        "attacker": "_targets",
+        "owner": "_source"
       }
     },
     {

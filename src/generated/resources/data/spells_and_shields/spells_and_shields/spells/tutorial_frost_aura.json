@@ -214,9 +214,10 @@
       "activations": {
         "apply": "_active"
       },
-      "function": "spells_and_shields:filter_pvp_targets",
+      "function": "spells_and_shields:filter_protected_targets",
       "targets": {
-        "nearby": "_targets"
+        "nearby": "_targets",
+        "player": "_source"
       }
     },
     {

@@ -1132,7 +1132,7 @@ public class SpellsGen
                                 new CustomParticleInitEntry(DOUBLE, "shade", "random_double()")
                         )
                 ))
-                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
+                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PROTECTED_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets", OWNER.toString(), "_source")))
                 .addAction(SourcedDamageAction.make("on_entity_hit", ENTITY_HIT, DOUBLE.immediate(2D), PROJECTILE))
                 .addAction(SetOnFireAction.make("on_entity_hit", ENTITY_HIT, INT.reference("fire_seconds")))
                 .addAction(PlaySoundAction.make("fx", HIT_POSITION, SoundEvents.BLAZE_SHOOT, ONE_D, ONE_D))
@@ -1285,7 +1285,7 @@ public class SpellsGen
                 .addAction(fxTrail("shoot", "projectile", new String[] {"2673F2", "66BFFF"}, 6, 100, 0.01, 0.0, 0.01))
                 .addAction(PlaySoundAction.make("shoot", OWNER, SoundEvents.BUCKET_EMPTY, ONE_D, ONE_D))
                 .addAction(PlayAnimationAction.make("shoot", OWNER, STRING.immediate(PlayerAnimations.WHIP.toString()), STRING.immediate(PlayerAnimations.WHIP_1P.toString())))
-                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
+                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PROTECTED_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets", OWNER.toString(), "_source")))
                 .addAction(SourcedDamageAction.make("on_entity_hit", ENTITY_HIT, DOUBLE.reference("damage"), PROJECTILE))
                 .addAction(CopyTargetsAction.make("return", "position", HIT_POSITION))
                 .addAction(SpawnParticlesAction.make("return", "position", ParticleTypes.SPLASH, INT.immediate(20), DOUBLE.immediate(0.3)))
@@ -1359,7 +1359,7 @@ public class SpellsGen
                 ))
                 .addAction(PlaySoundAction.make("shoot", OWNER, SoundEvents.BOTTLE_EMPTY, ONE_D, ONE_D))
                 .addAction(PlayAnimationAction.make("shoot", OWNER, STRING.immediate(PlayerAnimations.THROW.toString()), STRING.immediate(PlayerAnimations.THROW_1P.toString())))
-                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
+                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PROTECTED_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets", OWNER.toString(), "_source")))
                 .addAction(ApplyPotionEffectAction.make("on_entity_hit", ENTITY_HIT, STRING.reference("potion")))
                 // "impact": any hit or the timeout. Colored burst + splash where it hit
                 .addAction(CustomParticleEmitterMotionAction.make(
@@ -1439,7 +1439,7 @@ public class SpellsGen
         addSpell(Spells.PRESSURIZE, new Spell(modId, "pressurize", Spells.KEY_PRESSURIZE).addParameter(DOUBLE, MANA_COST, 4D)
                 .addAction(checkManaCosts())
                 .addAction(RangedEntityTargetsAction.make(ACTIVE, "targets", OWNER, DOUBLE.reference("range")))
-                .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL), Map.of(), Map.of("targets", "_targets")))
+                .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.FILTER_PROTECTED_TARGETS), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL), Map.of(), Map.of("targets", "_targets", OWNER.toString(), "_source")))
                 .addAction(SourcedKnockbackAction.make(ACTIVE, "targets", DOUBLE.reference("knockback_strength"), OWNER))
                 .addAction(PlaySoundAction.make(ACTIVE, OWNER, SoundEvents.PLAYER_BREATH, ONE_D, ONE_D))
                 .addAction(playAnimation(ACTIVE, OWNER, PlayerAnimations.SPREAD, PlayerAnimations.SPREAD_1P))
@@ -1487,7 +1487,7 @@ public class SpellsGen
                 // enough particles to read as one ball: with few random directions they tend to bunch into separate clumps
                 .addAction(fxCore("shoot", "projectile", new String[] {"8A8A8A", "E8E8E8"}, 24, 0.12, 100))
                 .addAction(fxTrail("shoot", "projectile", new String[] {"8A8A8A", "E8E8E8"}, 2, 100, 0.01, -0.01, 0.0))
-                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
+                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PROTECTED_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets", OWNER.toString(), "_source")))
                 .addAction(SourcedDamageAction.make("on_entity_hit", ENTITY_HIT, DOUBLE.reference("damage"), PROJECTILE))
                 .addAction(fxBurst("impact", HIT_POSITION, new String[] {"8A8A8A", "E8E8E8"}, 12, 0.15, 0.0, 12, 0.03))
                 .addParameter(DOUBLE, "base_damage", 8D)
@@ -1524,7 +1524,7 @@ public class SpellsGen
                 .addAction(PlaySoundAction.make("shoot", "player", SoundEvents.BLAZE_SHOOT, ONE_D, ONE_D))
                 .addAction(PutVarAction.makeInt("repeat", INT.compile(" repetitions - 1 "), "repetitions"))
                 .addAction(AddDelayedSpellAction.make("repeat", "player", "on_timeout", INT.reference("repetition_delay"), STRING.immediate(""), eventHookMap(), List.of("repetitions")))
-                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
+                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PROTECTED_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets", OWNER.toString(), "_source")))
                 .addAction(SetOnFireAction.make("on_entity_hit", ENTITY_HIT, INT.reference("fire_seconds")))
                 .addParameter(INT, "fire_seconds", 10)
                 .addParameter(INT, "shots_per_repetition", 3)
@@ -1547,7 +1547,7 @@ public class SpellsGen
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_COOLDOWN_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(LookAtTargetAction.make(ACTIVE, OWNER, DOUBLE.reference("range"), 0.5F, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, "", "on_entity_hit", ""))
                 
-                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
+                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PROTECTED_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets", OWNER.toString(), "_source")))
                 .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.REQUIRE_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
                 
                 .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.PAY_COSTS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(), itemCostOverride(Items.AMETHYST_SHARD)))
@@ -1595,7 +1595,7 @@ public class SpellsGen
                 .addAction(LookAtTargetAction.make(ACTIVE, OWNER, DOUBLE.reference("target_range"), 0.5F, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, "fail", "on_entity_hit", "fail"))
                 .addAction(CopyTargetsAction.make("on_entity_hit", "player", ENTITY_HIT))
                 
-                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
+                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PROTECTED_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets", OWNER.toString(), "_source")))
                 .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.REQUIRE_TARGETS), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL, "fail", "_fail"), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
                 
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.FIND_TELEPORT_POSITION), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL, "success", "_success"), Map.of("teleport_range", "_range", "max_attempts", "_max_attempts", "max_inner_attempts", "_max_inner_attempts"), Map.of("player", "_center", "teleport_position", "_teleport_position")))
@@ -1654,7 +1654,7 @@ public class SpellsGen
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_COOLDOWN_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(LookAtTargetAction.make(ACTIVE, OWNER, DOUBLE.reference("range"), 0.5F, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, "on_block_hit", "on_entity_hit", ""))
                 
-                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
+                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PROTECTED_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets", OWNER.toString(), "_source")))
                 .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.REQUIRE_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
                 
                 .addAction(CopyTargetsAction.make("on_block_hit", "position", BLOCK_HIT))
@@ -1778,7 +1778,7 @@ public class SpellsGen
                 .addAction(ActivateAction.make(ACTIVE, "success"))
                 .addAction(LookAtTargetAction.make("success", OWNER, DOUBLE.reference("target_range"), 0.5F, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, "", "on_entity_hit", ""))
                 
-                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
+                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PROTECTED_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets", OWNER.toString(), "_source")))
                 .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.REQUIRE_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
                 
                 .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.PAY_COSTS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(), itemCostOverride(Items.DRAGON_HEAD)))
@@ -2003,7 +2003,7 @@ public class SpellsGen
                 // the impact waits for the arms to hit the ground in the slam animation
                 .addAction(AddDelayedSpellAction.make(ACTIVE, OWNER, "impact", INT.reference("impact_delay"), STRING.immediate(""), eventHookMap()))
                 .addAction(RangedEntityTargetsAction.make("impact", "targets", HOLDER, DOUBLE.reference("range")))
-                .addAction(CallFunctionAction.make("impact", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("impact", ACTIVE_INTERNAL), Map.of(), Map.of("targets", "_targets")))
+                .addAction(CallFunctionAction.make("impact", getFunction(SpellFunctions.FILTER_PROTECTED_TARGETS), Map.of("impact", ACTIVE_INTERNAL), Map.of(), Map.of("targets", "_targets", HOLDER.toString(), "_source")))
                 .addAction(SourcedKnockbackAction.make("impact", "targets", DOUBLE.reference("knockback_strength"), HOLDER))
                 .addAction(fxShockwave("impact", HOLDER, new String[] {"6B4F2A", "B09060"}, 48, 0.6, 16))
                 .addAction(fxShockwave("impact", HOLDER, new String[] {"6E6E6E", "B4B4B4"}, 32, 0.45, 16))
@@ -2081,7 +2081,7 @@ public class SpellsGen
 
         ResourceLocation magmaFireResistRL = BuiltInRegistries.MOB_EFFECT.getKey(MobEffects.FIRE_RESISTANCE.value());
         addSpell(Spells.MAGMA_ARMOR, new Spell(modId, "magma_armor", Spells.KEY_MAGMA_ARMOR)
-                .addAction(CallFunctionAction.make(LIVING_DAMAGE_POST_VICTIM, getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of(LIVING_DAMAGE_POST_VICTIM.toString(), ACTIVE_INTERNAL), Map.of(), Map.of("attacker", "_targets")))
+                .addAction(CallFunctionAction.make(LIVING_DAMAGE_POST_VICTIM, getFunction(SpellFunctions.FILTER_PROTECTED_TARGETS), Map.of(LIVING_DAMAGE_POST_VICTIM.toString(), ACTIVE_INTERNAL), Map.of(), Map.of("attacker", "_targets", OWNER.toString(), "_source")))
                 .addAction(SetOnFireAction.make(LIVING_DAMAGE_POST_VICTIM, "attacker", INT.reference("fire_seconds")))
                 .addAction(PlaySoundAction.make(LIVING_DAMAGE_POST_VICTIM, "attacker", SoundEvents.GENERIC_EXTINGUISH_FIRE, ONE_D, ONE_D))
                 .addAction(fxBurst(LIVING_DAMAGE_POST_VICTIM, "attacker", new String[] {"FF6A00", "FFD23F"}, 16, 0.15, 1.0, 16, -0.01))
@@ -2120,7 +2120,7 @@ public class SpellsGen
                         )
                 ))
                 .addAction(fxTrail(ACTIVE, "projectile", new String[] {"BFF4FF", "FFFFFF"}, 3, 80, 0.015, -0.005, 0.0))
-                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
+                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PROTECTED_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets", OWNER.toString(), "_source")))
                 .addAction(ApplyMobEffectAction.make("on_entity_hit", ENTITY_HIT, SpellsUtil.objectToString(MobEffects.MOVEMENT_SLOWDOWN.value(), BuiltInRegistries.MOB_EFFECT), INT.reference("slow_duration"), INT.reference("slow_amplifier"), FALSE, TRUE, TRUE))
                 // "impact": any hit or the timeout
                 .addAction(SpawnParticlesAction.make("impact", HIT_POSITION, ParticleTypes.SNOWFLAKE, INT.immediate(20), DOUBLE.immediate(0.5D)))
@@ -2138,7 +2138,7 @@ public class SpellsGen
                 .addAction(playAnimation(ACTIVE, OWNER, PlayerAnimations.SPREAD, PlayerAnimations.SPREAD_1P))
                 .addAction(fxShockwave(ACTIVE, OWNER, new String[] {"2E7DFF", "9AD8FF"}, 32, 0.4, 14))
                 .addAction(RangedEntityTargetsAction.make(ACTIVE, "targets", OWNER, DOUBLE.reference("range")))
-                .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL), Map.of(), Map.of("targets", "_targets")))
+                .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.FILTER_PROTECTED_TARGETS), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL), Map.of(), Map.of("targets", "_targets", OWNER.toString(), "_source")))
                 .addAction(HomeAction.make(ACTIVE, OWNER, "targets", ONE_D, INT.immediate(100), "", "on_entity_hit", "", "projectile", null, List.of(), "impact"))
                 .addAction(fxTrail(ACTIVE, "projectile", new String[] {"2673F2", "66BFFF"}, 6, 100, 0.01, 0.0, 0.01))
                 .addAction(fxCore(ACTIVE, "projectile", new String[] {"2E7DFF", "9AD8FF"}, 24, 0.15, 100))
@@ -2163,7 +2163,7 @@ public class SpellsGen
                 .addAction(GetEntityPositionDirectionMotionAction.make(ACTIVE, OWNER, "", "look_dir", ""))
                 .addAction(OffsetBlockAction.make(ACTIVE, "eye_pos", "front_pos", VEC3.compile(" look_dir * blast_range ")))
                 .addAction(RangedEntityTargetsAction.make(ACTIVE, "targets", "front_pos", DOUBLE.reference("blast_radius")))
-                .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL), Map.of(), Map.of("targets", "_targets")))
+                .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.FILTER_PROTECTED_TARGETS), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL), Map.of(), Map.of("targets", "_targets", OWNER.toString(), "_source")))
                 .addAction(SourcedKnockbackAction.make(ACTIVE, "targets", DOUBLE.reference("knockback_strength"), OWNER))
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.BURN_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.SET_COOLDOWN_COST), Map.of(), Map.of(), Map.of()))
@@ -2420,7 +2420,7 @@ public class SpellsGen
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_COOLDOWN_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(LookAtTargetAction.make(ACTIVE, OWNER, DOUBLE.reference("range"), 0.5F, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, "", "on_entity_hit", ""))
-                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
+                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PROTECTED_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets", OWNER.toString(), "_source")))
                 .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.REQUIRE_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
                 .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.BURN_MANA_COST), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of()))
                 .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.SET_COOLDOWN_COST), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of()))
@@ -2440,7 +2440,7 @@ public class SpellsGen
                 .addAction(PlaySoundAction.make(ACTIVE, OWNER, STRING.immediate("minecraft:entity.shulker.shoot"), ONE_D, ONE_D))
                 .addAction(fxTrail(ACTIVE, PROJECTILE, new String[] {"9A5CE6", "E0C2FF"}, 2, 100, 0.02, 0.0, 0.0))
                 .addAction(fxCore(ACTIVE, PROJECTILE, new String[] {"B57BFF", "F3E6FF"}, 12, 0.2, 100))
-                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
+                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PROTECTED_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets", OWNER.toString(), "_source")))
                 .addAction(SourcedDamageAction.make("on_entity_hit", ENTITY_HIT, DOUBLE.reference("damage"), PROJECTILE))
                 .addAction(PlaySoundAction.make("impact", HIT_POSITION, STRING.immediate("minecraft:entity.shulker_bullet.hit"), ONE_D, ONE_D))
                 .addAction(fxBurst("impact", HIT_POSITION, new String[] {"9A5CE6", "E0C2FF"}, 16, 0.12, 0.0, 14, 0.0)), SpellKind.ACTIVE);
@@ -2464,7 +2464,7 @@ public class SpellsGen
                 .addAction(CallFunctionAction.make("apply", getFunction(SpellFunctions.RENEW), Map.of("apply", ACTIVE_INTERNAL, ACTIVE.toString(), "_cast", "started", "_started"), Map.of(PARAM_MANA_INTERVAL, "_mana_interval"), Map.of("player", OWNER_INTERNAL), List.<CtxVar<?>>of(new CtxVar<>(INT, "_interval", 20), new CtxVar<>(BOOLEAN, "_burn_mana", true))))
                 .addAction(PlaySoundAction.make("started", "player", STRING.immediate("minecraft:entity.player.hurt_freeze"), ONE_D, ONE_D))
                 .addAction(RangedEntityTargetsAction.make("apply", "nearby", "player", DOUBLE.reference("radius")))
-                .addAction(CallFunctionAction.make("apply", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("apply", ACTIVE_INTERNAL), Map.of(), Map.of("nearby", "_targets")))
+                .addAction(CallFunctionAction.make("apply", getFunction(SpellFunctions.FILTER_PROTECTED_TARGETS), Map.of("apply", ACTIVE_INTERNAL), Map.of(), Map.of("nearby", "_targets", "player", "_source")))
                 .addAction(ApplyMobEffectAction.make("apply", "nearby", STRING.immediate("minecraft:slowness"), INT.immediate(30), INT.immediate(1), BOOLEAN.immediate(false), BOOLEAN.immediate(true), BOOLEAN.immediate(true)))
                 .addAction(fxShockwave("apply", "player", new String[] {"BFEFFF", "FFFFFF"}, 24, 0.25, 12))), SpellKind.TOGGLE);
 
@@ -2480,7 +2480,7 @@ public class SpellsGen
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_COOLDOWN_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(LookAtTargetAction.make(ACTIVE, OWNER, DOUBLE.reference("range"), 0.5F, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, "", "on_entity_hit", ""))
-                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
+                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PROTECTED_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets", OWNER.toString(), "_source")))
                 .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.REQUIRE_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
                 .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.BURN_MANA_COST), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of()))
                 .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.SET_COOLDOWN_COST), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of()))
@@ -2535,7 +2535,7 @@ public class SpellsGen
                         "",
                         List.of(new CustomParticleInitEntry(DOUBLE, "offset", "to_double(index) * 30.0"))
                 ))
-                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
+                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PROTECTED_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets", OWNER.toString(), "_source")))
                 .addAction(SourcedDamageAction.make("on_entity_hit", ENTITY_HIT, DOUBLE.reference("damage"), PROJECTILE))
                 .addAction(PlaySoundAction.make("impact", HIT_POSITION, STRING.immediate("minecraft:entity.shulker_bullet.hit"), ONE_D, ONE_D))
                 .addAction(fxBurst("impact", HIT_POSITION, new String[] {"9A5CE6", "E0C2FF"}, 16, 0.12, 0.0, 14, 0.0)), SpellKind.ACTIVE);
@@ -2575,7 +2575,7 @@ public class SpellsGen
                 // unequipped while casting: stop the cast, no cooldown
                 .addAction(CallFunctionAction.make(ON_UNEQUIP, getFunction(SpellFunctions.INTERRUPT_CAST), Map.of(ON_UNEQUIP.toString(), ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
                 // the hit, same as lesson 4
-                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PVP_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets")))
+                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PROTECTED_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets", OWNER.toString(), "_source")))
                 .addAction(SourcedDamageAction.make("on_entity_hit", ENTITY_HIT, DOUBLE.reference("damage"), PROJECTILE))
                 .addAction(PlaySoundAction.make("impact", HIT_POSITION, STRING.immediate("minecraft:entity.shulker_bullet.hit"), ONE_D, ONE_D))
                 .addAction(fxBurst("impact", HIT_POSITION, new String[] {"9A5CE6", "E0C2FF"}, 16, 0.12, 0.0, 14, 0.0)), SpellKind.ACTIVE);

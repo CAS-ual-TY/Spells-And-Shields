@@ -78,8 +78,9 @@
       "activations": {
         "active": "_active"
       },
-      "function": "spells_and_shields:filter_pvp_targets",
+      "function": "spells_and_shields:filter_protected_targets",
       "targets": {
+        "owner": "_source",
         "targets": "_targets"
       }
     },

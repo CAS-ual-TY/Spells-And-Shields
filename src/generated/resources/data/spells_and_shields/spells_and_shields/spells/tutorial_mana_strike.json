@@ -88,9 +88,10 @@
       "activations": {
         "on_entity_hit": "_active"
       },
-      "function": "spells_and_shields:filter_pvp_targets",
+      "function": "spells_and_shields:filter_protected_targets",
       "targets": {
-        "entity_hit": "_targets"
+        "entity_hit": "_targets",
+        "owner": "_source"
       }
     },
     {
