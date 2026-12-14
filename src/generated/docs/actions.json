@@ -15,7 +15,7 @@
         {
           "dynamic": false,
           "key": "var/operant",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant",
           "required": true
         },
@@ -111,14 +111,14 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
@@ -335,11 +335,11 @@
         },
         {
           "dynamic": true,
-          "key": "d/compound_tag/tag",
+          "key": "d/tag/tag",
           "kind": "parameter",
           "name": "tag",
           "required": true,
-          "value_type": "compound_tag"
+          "value_type": "tag"
         }
       ],
       "used_by": []
@@ -364,11 +364,11 @@
         },
         {
           "dynamic": true,
-          "key": "d/compound_tag/tag",
+          "key": "d/tag/tag",
           "kind": "parameter",
           "name": "tag",
           "required": true,
-          "value_type": "compound_tag"
+          "value_type": "tag"
         }
       ],
       "used_by": []
@@ -564,7 +564,7 @@
         {
           "dynamic": false,
           "key": "var/operant",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant",
           "required": true
         },
@@ -592,21 +592,21 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_3",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_3",
           "required": true
         },
@@ -1001,7 +1001,7 @@
         {
           "dynamic": false,
           "key": "var/operant",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant",
           "required": true
         },
@@ -1197,21 +1197,21 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_3",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_3",
           "required": true
         },
@@ -1425,7 +1425,7 @@
         {
           "dynamic": false,
           "key": "var/operant",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant",
           "required": true
         },
@@ -1962,14 +1962,14 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
@@ -2034,14 +2034,14 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
@@ -2353,7 +2353,7 @@
         {
           "dynamic": false,
           "key": "var/operant",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant",
           "required": true
         },
@@ -2381,14 +2381,14 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
@@ -2700,9 +2700,9 @@
         },
         {
           "dynamic": false,
-          "key": "var/compound_tag",
+          "key": "var/tag",
           "kind": "output_variable",
-          "name": "compound_tag",
+          "name": "tag",
           "required": true
         }
       ],
@@ -2830,9 +2830,9 @@
         },
         {
           "dynamic": false,
-          "key": "var/compound_tag",
+          "key": "var/tag",
           "kind": "output_variable",
-          "name": "compound_tag",
+          "name": "tag",
           "required": true
         }
       ],
@@ -3043,9 +3043,9 @@
         "activation": "shoot",
         "t/source": "item",
         "var/amount": "amount",
-        "var/compound_tag": "item_tag",
         "var/damage": "damage",
-        "var/item": "item"
+        "var/item": "item",
+        "var/tag": "item_tag"
       },
       "params": [
         {
@@ -3085,9 +3085,9 @@
         },
         {
           "dynamic": false,
-          "key": "var/compound_tag",
+          "key": "var/tag",
           "kind": "output_variable",
-          "name": "compound_tag",
+          "name": "tag",
           "required": true
         }
       ],
@@ -3105,7 +3105,7 @@
         "type": "spells_and_shields:get_item_tag",
         "activation": "potion",
         "t/source": "item",
-        "var/compound_tag": "potion_tag"
+        "var/tag": "potion_tag"
       },
       "params": [
         {
@@ -3124,9 +3124,9 @@
         },
         {
           "dynamic": false,
-          "key": "var/compound_tag",
+          "key": "var/tag",
           "kind": "output_variable",
-          "name": "compound_tag",
+          "name": "tag",
           "required": true
         }
       ],
@@ -3312,14 +3312,14 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
@@ -3347,14 +3347,14 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
@@ -3382,14 +3382,14 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
@@ -3417,14 +3417,14 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
@@ -3452,14 +3452,14 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
@@ -3487,14 +3487,14 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
@@ -3522,14 +3522,14 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
@@ -3786,7 +3786,7 @@
         {
           "dynamic": false,
           "key": "var/operant",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant",
           "required": true
         },
@@ -3814,7 +3814,7 @@
         {
           "dynamic": false,
           "key": "var/operant",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant",
           "required": true
         },
@@ -3842,7 +3842,7 @@
         {
           "dynamic": false,
           "key": "var/operant",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant",
           "required": true
         },
@@ -3900,11 +3900,11 @@
         },
         {
           "dynamic": true,
-          "key": "d/compound_tag/tag",
+          "key": "d/tag/tag",
           "kind": "parameter",
           "name": "tag",
           "required": false,
-          "value_type": "compound_tag"
+          "value_type": "tag"
         },
         {
           "dynamic": true,
@@ -3934,14 +3934,14 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
@@ -4490,7 +4490,7 @@
         {
           "dynamic": false,
           "key": "var/operant",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant",
           "required": true
         },
@@ -4518,14 +4518,14 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
@@ -4688,14 +4688,14 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
@@ -4761,14 +4761,14 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
@@ -4796,14 +4796,14 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
@@ -4853,11 +4853,11 @@
         },
         {
           "dynamic": true,
-          "key": "d/compound_tag/tag",
+          "key": "d/tag/tag",
           "kind": "parameter",
           "name": "tag",
           "required": true,
-          "value_type": "compound_tag"
+          "value_type": "tag"
         }
       ],
       "used_by": []
@@ -4876,14 +4876,14 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
@@ -4911,14 +4911,14 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
@@ -4946,14 +4946,14 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
@@ -4981,14 +4981,14 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
@@ -5016,14 +5016,14 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
@@ -5051,7 +5051,7 @@
         {
           "dynamic": false,
           "key": "var/operant",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant",
           "required": true
         },
@@ -5079,14 +5079,14 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
@@ -5114,7 +5114,7 @@
         {
           "dynamic": false,
           "key": "var/operant",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant",
           "required": true
         },
@@ -5142,7 +5142,7 @@
         {
           "dynamic": false,
           "key": "var/operant",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant",
           "required": true
         },
@@ -5170,7 +5170,7 @@
         {
           "dynamic": false,
           "key": "var/operant",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant",
           "required": true
         },
@@ -5283,10 +5283,10 @@
       "example": {
         "type": "spells_and_shields:override_item",
         "activation": "do_refill",
-        "d/compound_tag/tag": {},
         "d/int/amount": 1,
         "d/int/damage": "<<amount>>",
         "d/string/item": "minecraft:water_bucket",
+        "d/tag/tag": {},
         "t/target": "item"
       },
       "params": [
@@ -5322,11 +5322,11 @@
         },
         {
           "dynamic": true,
-          "key": "d/compound_tag/tag",
+          "key": "d/tag/tag",
           "kind": "parameter",
           "name": "tag",
           "required": true,
-          "value_type": "compound_tag"
+          "value_type": "tag"
         },
         {
           "dynamic": true,
@@ -5833,9 +5833,9 @@
         "activation": "_active",
         "d/boolean/creative_bypass": true,
         "d/boolean/must_be_in_hand": "<<must_be_in_hand>>",
-        "d/compound_tag/tag": "<<item_tag>>",
         "d/int/amount": "<< c_item_costs ? item_amount : 0 >>",
         "d/string/item": "<<item>>",
+        "d/tag/tag": "<<item_tag>>",
         "t/source": "_owner"
       },
       "params": [
@@ -5871,11 +5871,11 @@
         },
         {
           "dynamic": true,
-          "key": "d/compound_tag/tag",
+          "key": "d/tag/tag",
           "kind": "parameter",
           "name": "tag",
           "required": false,
-          "value_type": "compound_tag"
+          "value_type": "tag"
         },
         {
           "dynamic": true,
@@ -6137,21 +6137,21 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_3",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_3",
           "required": true
         },
@@ -6179,21 +6179,21 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_3",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_3",
           "required": true
         },
@@ -6221,21 +6221,21 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_3",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_3",
           "required": true
         },
@@ -6263,21 +6263,21 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_3",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_3",
           "required": true
         },
@@ -6305,21 +6305,21 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_3",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_3",
           "required": true
         },
@@ -6347,21 +6347,21 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_3",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_3",
           "required": true
         },
@@ -6389,21 +6389,21 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_3",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_3",
           "required": true
         },
@@ -6646,14 +6646,14 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
@@ -6934,7 +6934,7 @@
         {
           "dynamic": false,
           "key": "var/operant",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant",
           "required": true
         },
@@ -6954,8 +6954,8 @@
       "example": {
         "type": "spells_and_shields:set_block",
         "activation": "do_apply",
-        "d/compound_tag/block_state": "<<block_state_to>>",
         "d/string/block": "<<block_to>>",
+        "d/tag/block_state": "<<block_state_to>>",
         "ts/targets": "block"
       },
       "params": [
@@ -6983,11 +6983,11 @@
         },
         {
           "dynamic": true,
-          "key": "d/compound_tag/block_state",
+          "key": "d/tag/block_state",
           "kind": "parameter",
           "name": "block_state",
           "required": true,
-          "value_type": "compound_tag"
+          "value_type": "tag"
         }
       ],
       "used_by": [
@@ -7430,7 +7430,7 @@
         {
           "dynamic": false,
           "key": "var/operant",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant",
           "required": true
         },
@@ -7560,8 +7560,8 @@
       "example": {
         "type": "spells_and_shields:spawn_entity",
         "activation": "shoot",
-        "d/compound_tag/tag": "<<tag>>",
         "d/string/entity_type": "minecraft:arrow",
+        "d/tag/tag": "<<tag>>",
         "d/vec3/direction": "<<direction>>",
         "d/vec3/motion": "<< 3 * direction >>",
         "t/position": "position",
@@ -7615,11 +7615,11 @@
         },
         {
           "dynamic": true,
-          "key": "d/compound_tag/tag",
+          "key": "d/tag/tag",
           "kind": "parameter",
           "name": "tag",
           "required": false,
-          "value_type": "compound_tag"
+          "value_type": "tag"
         }
       ],
       "used_by": [
@@ -7710,7 +7710,7 @@
         {
           "dynamic": false,
           "key": "var/operant",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant",
           "required": true
         },
@@ -7738,14 +7738,14 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
@@ -7864,7 +7864,7 @@
         {
           "dynamic": false,
           "key": "var/operant",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant",
           "required": true
         },
@@ -7892,7 +7892,7 @@
         {
           "dynamic": false,
           "key": "var/operant",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant",
           "required": true
         },
@@ -8032,9 +8032,9 @@
         "type": "spells_and_shields:try_consume_player_items",
         "activation": "_active",
         "d/boolean/must_be_in_hand": "<<must_be_in_hand>>",
-        "d/compound_tag/tag": "<<item_tag>>",
         "d/int/amount": "<< c_item_costs ? item_amount : 0 >>",
         "d/string/item": "<<item>>",
+        "d/tag/tag": "<<item_tag>>",
         "t/source": "_owner"
       },
       "params": [
@@ -8070,11 +8070,11 @@
         },
         {
           "dynamic": true,
-          "key": "d/compound_tag/tag",
+          "key": "d/tag/tag",
           "kind": "parameter",
           "name": "tag",
           "required": false,
-          "value_type": "compound_tag"
+          "value_type": "tag"
         },
         {
           "dynamic": true,
@@ -8247,11 +8247,11 @@
         },
         {
           "dynamic": true,
-          "key": "d/compound_tag/source",
+          "key": "d/tag/source",
           "kind": "parameter",
           "name": "source",
           "required": true,
-          "value_type": "compound_tag"
+          "value_type": "tag"
         }
       ],
       "used_by": []
@@ -8382,7 +8382,7 @@
         {
           "dynamic": false,
           "key": "var/operant",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant",
           "required": true
         },
@@ -8410,21 +8410,21 @@
         {
           "dynamic": false,
           "key": "var/operant_1",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_1",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_2",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_2",
           "required": true
         },
         {
           "dynamic": false,
           "key": "var/operant_3",
-          "kind": "output_variable",
+          "kind": "input_variable",
           "name": "operant_3",
           "required": true
         },
