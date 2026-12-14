@@ -1552,7 +1552,7 @@ public class SpellsGen
                 
                 .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.PAY_COSTS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(), itemCostOverride(Items.AMETHYST_SHARD)))
                 .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.SET_COOLDOWN_COST), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of()))
-                .addAction(ApplyMobEffectAction.make("on_entity_hit", ENTITY_HIT, STRING.immediate(BuiltInRegisters.SILENCE_EFFECT.getId().toString()), INT.reference("silence_seconds"), ZERO, FALSE, TRUE, TRUE))
+                .addAction(ApplyMobEffectAction.make("on_entity_hit", ENTITY_HIT, STRING.immediate(BuiltInRegisters.SILENCE_EFFECT.getId().toString()), INT.compile(" silence_seconds * 20 "), ZERO, FALSE, TRUE, TRUE))
                 .addAction(PlaySoundAction.make("on_entity_hit", OWNER, SoundEvents.AMETHYST_CLUSTER_HIT, ONE_D, ONE_D))
                 .addAction(playAnimation("on_entity_hit", OWNER, PlayerAnimations.STAB, PlayerAnimations.STAB_1P))
                 .addAction(PlaySoundAction.make("on_entity_hit", ENTITY_HIT, SoundEvents.AMETHYST_CLUSTER_BREAK, ONE_D, ONE_D))

@@ -162,7 +162,7 @@
       "d/boolean/showIcon": true,
       "d/boolean/visible": true,
       "d/int/amplifier": 0,
-      "d/int/duration": "<<silence_seconds>>",
+      "d/int/duration": "<< silence_seconds * 20 >>",
       "d/string/mob_effect": "spells_and_shields:silence",
       "ts/targets": "entity_hit"
     },
