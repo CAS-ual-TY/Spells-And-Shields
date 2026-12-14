@@ -95,14 +95,14 @@ public class ParamNames
         return "boolean/" + name;
     }
     
-    public static String paramCompoundTag(String name)
+    public static String paramTag(String name)
     {
-        return "d/" + paramCompoundTagImm(name);
+        return "d/" + paramTagImm(name);
     }
     
-    public static String paramCompoundTagImm(String name)
+    public static String paramTagImm(String name)
     {
-        return "compound_tag/" + name;
+        return "tag/" + name;
     }
     
     public static String paramString(String name)

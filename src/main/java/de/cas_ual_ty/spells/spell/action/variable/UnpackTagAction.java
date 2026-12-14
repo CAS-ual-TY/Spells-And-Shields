@@ -31,7 +31,7 @@ public class UnpackTagAction extends SpellAction
     {
         return RecordCodecBuilder.create(instance -> instance.group(
                 activationCodec(),
-                CtxVarTypes.TAG.get().refCodec().fieldOf(ParamNames.paramCompoundTag("source")).forGetter(UnpackTagAction::getSource)
+                CtxVarTypes.TAG.get().refCodec().fieldOf(ParamNames.paramTag("source")).forGetter(UnpackTagAction::getSource)
         ).apply(instance, (activation, source) -> new UnpackTagAction(type, activation, source)));
     }
 

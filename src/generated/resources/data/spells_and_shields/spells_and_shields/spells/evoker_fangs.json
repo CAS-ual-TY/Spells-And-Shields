@@ -322,8 +322,8 @@
     {
       "type": "spells_and_shields:spawn_entity",
       "activation": "success",
-      "d/compound_tag/tag": "<<delayed_tag>>",
       "d/string/entity_type": "minecraft:evoker_fangs",
+      "d/tag/tag": "<<delayed_tag>>",
       "d/vec3/direction": "<<look>>",
       "d/vec3/motion": [
         0.0,

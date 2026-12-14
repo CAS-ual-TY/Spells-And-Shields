@@ -42,9 +42,9 @@
       "activation": "_active",
       "d/boolean/creative_bypass": true,
       "d/boolean/must_be_in_hand": "<<must_be_in_hand>>",
-      "d/compound_tag/tag": "<<item_tag>>",
       "d/int/amount": "<< c_item_costs ? item_amount : 0 >>",
       "d/string/item": "<<item>>",
+      "d/tag/tag": "<<item_tag>>",
       "t/source": "_owner"
     }
   ]

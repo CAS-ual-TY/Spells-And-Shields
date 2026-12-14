@@ -23,32 +23,32 @@ public class GetItemAttributesAction extends GetTargetAttributeAction<ItemTarget
                 Codec.STRING.fieldOf(ParamNames.var("item")).forGetter(GetItemAttributesAction::getItem),
                 Codec.STRING.fieldOf(ParamNames.var("amount")).forGetter(GetItemAttributesAction::getAmount),
                 Codec.STRING.fieldOf(ParamNames.var("damage")).forGetter(GetItemAttributesAction::getDamage),
-                Codec.STRING.fieldOf(ParamNames.var("compound_tag")).forGetter(GetItemAttributesAction::getCompoundTag)
-        ).apply(instance, (activation, source, item, amount, damage, compoundTag) -> new GetItemAttributesAction(type, activation, source, item, amount, damage, compoundTag)));
+                Codec.STRING.fieldOf(ParamNames.var("tag")).forGetter(GetItemAttributesAction::getTag)
+        ).apply(instance, (activation, source, item, amount, damage, tag) -> new GetItemAttributesAction(type, activation, source, item, amount, damage, tag)));
     }
     
-    public static GetItemAttributesAction make(Object activation, Object source, String item, String amount, String damage, String compoundTag)
+    public static GetItemAttributesAction make(Object activation, Object source, String item, String amount, String damage, String tag)
     {
-        return new GetItemAttributesAction(SpellActionTypes.GET_ITEM_ATTRIBUTES.get(), activation.toString(), source.toString(), item, amount, damage, compoundTag);
+        return new GetItemAttributesAction(SpellActionTypes.GET_ITEM_ATTRIBUTES.get(), activation.toString(), source.toString(), item, amount, damage, tag);
     }
     
     protected String item;
     protected String amount;
     protected String damage;
-    protected String compoundTag;
+    protected String tag;
     
     public GetItemAttributesAction(SpellActionType<?> type)
     {
         super(type);
     }
     
-    public GetItemAttributesAction(SpellActionType<?> type, String activation, String source, String item, String amount, String damage, String compoundTag)
+    public GetItemAttributesAction(SpellActionType<?> type, String activation, String source, String item, String amount, String damage, String tag)
     {
         super(type, activation, source);
         this.item = item;
         this.amount = amount;
         this.damage = damage;
-        this.compoundTag = compoundTag;
+        this.tag = tag;
         
         if(!item.isEmpty())
         {
@@ -65,9 +65,9 @@ public class GetItemAttributesAction extends GetTargetAttributeAction<ItemTarget
             addVariableAttribute(i -> i.getItem().getDamageValue(), CtxVarTypes.INT.get(), damage);
         }
         
-        if(!compoundTag.isEmpty())
+        if(!tag.isEmpty())
         {
-            addVariableAttribute((ctx, i) -> (CompoundTag) i.getItem().save(ctx.level.registryAccess()), CtxVarTypes.TAG.get(), compoundTag);
+            addVariableAttribute((ctx, i) -> (CompoundTag) i.getItem().save(ctx.level.registryAccess()), CtxVarTypes.TAG.get(), tag);
         }
     }
     
@@ -92,8 +92,8 @@ public class GetItemAttributesAction extends GetTargetAttributeAction<ItemTarget
         return damage;
     }
     
-    public String getCompoundTag()
+    public String getTag()
     {
-        return compoundTag;
+        return tag;
     }
 }

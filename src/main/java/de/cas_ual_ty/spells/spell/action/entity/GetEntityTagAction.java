@@ -19,30 +19,30 @@ public class GetEntityTagAction extends GetTargetAttributeAction<EntityTarget>
         return RecordCodecBuilder.create(instance -> instance.group(
                 activationCodec(),
                 sourceCodec(),
-                Codec.STRING.fieldOf(ParamNames.var("compound_tag")).forGetter(GetEntityTagAction::getCompoundTag)
-        ).apply(instance, (activation, source, compoundTag) -> new GetEntityTagAction(type, activation, source, compoundTag)));
+                Codec.STRING.fieldOf(ParamNames.var("tag")).forGetter(GetEntityTagAction::getTag)
+        ).apply(instance, (activation, source, tag) -> new GetEntityTagAction(type, activation, source, tag)));
     }
     
-    public static GetEntityTagAction make(Object activation, Object source, String compoundTag)
+    public static GetEntityTagAction make(Object activation, Object source, String tag)
     {
-        return new GetEntityTagAction(SpellActionTypes.GET_ENTITY_TAG.get(), activation.toString(), source.toString(), compoundTag);
+        return new GetEntityTagAction(SpellActionTypes.GET_ENTITY_TAG.get(), activation.toString(), source.toString(), tag);
     }
     
-    protected String compoundTag;
+    protected String tag;
     
     public GetEntityTagAction(SpellActionType<?> type)
     {
         super(type);
     }
     
-    public GetEntityTagAction(SpellActionType<?> type, String activation, String source, String compoundTag)
+    public GetEntityTagAction(SpellActionType<?> type, String activation, String source, String tag)
     {
         super(type, activation, source);
-        this.compoundTag = compoundTag;
+        this.tag = tag;
         
-        if(!compoundTag.isEmpty())
+        if(!tag.isEmpty())
         {
-            addVariableAttribute(e -> e.getEntity().saveWithoutId(new CompoundTag()), CtxVarTypes.TAG.get(), compoundTag);
+            addVariableAttribute(e -> e.getEntity().saveWithoutId(new CompoundTag()), CtxVarTypes.TAG.get(), tag);
         }
     }
     
@@ -52,8 +52,8 @@ public class GetEntityTagAction extends GetTargetAttributeAction<EntityTarget>
         return TargetTypes.ENTITY.get();
     }
     
-    public String getCompoundTag()
+    public String getTag()
     {
-        return compoundTag;
+        return tag;
     }
 }

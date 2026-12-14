@@ -19,30 +19,30 @@ public class GetItemTagAction extends GetTargetAttributeAction<ItemTarget>
         return RecordCodecBuilder.create(instance -> instance.group(
                 activationCodec(),
                 sourceCodec(),
-                Codec.STRING.fieldOf(ParamNames.var("compound_tag")).forGetter(GetItemTagAction::getCompoundTag)
-        ).apply(instance, (activation, source, compoundTag) -> new GetItemTagAction(type, activation, source, compoundTag)));
+                Codec.STRING.fieldOf(ParamNames.var("tag")).forGetter(GetItemTagAction::getTag)
+        ).apply(instance, (activation, source, tag) -> new GetItemTagAction(type, activation, source, tag)));
     }
     
-    public static GetItemTagAction make(Object activation, Object source, String compoundTag)
+    public static GetItemTagAction make(Object activation, Object source, String tag)
     {
-        return new GetItemTagAction(SpellActionTypes.GET_ITEM_TAG.get(), activation.toString(), source.toString(), compoundTag);
+        return new GetItemTagAction(SpellActionTypes.GET_ITEM_TAG.get(), activation.toString(), source.toString(), tag);
     }
     
-    protected String compoundTag;
+    protected String tag;
     
     public GetItemTagAction(SpellActionType<?> type)
     {
         super(type);
     }
     
-    public GetItemTagAction(SpellActionType<?> type, String activation, String source, String compoundTag)
+    public GetItemTagAction(SpellActionType<?> type, String activation, String source, String tag)
     {
         super(type, activation, source);
-        this.compoundTag = compoundTag;
+        this.tag = tag;
         
-        if(!compoundTag.isEmpty())
+        if(!tag.isEmpty())
         {
-            addVariableAttribute((ctx, i) -> (CompoundTag) i.getItem().save(ctx.level.registryAccess()), CtxVarTypes.TAG.get(), compoundTag);
+            addVariableAttribute((ctx, i) -> (CompoundTag) i.getItem().save(ctx.level.registryAccess()), CtxVarTypes.TAG.get(), tag);
         }
     }
     
@@ -52,8 +52,8 @@ public class GetItemTagAction extends GetTargetAttributeAction<ItemTarget>
         return TargetTypes.ITEM.get();
     }
     
-    public String getCompoundTag()
+    public String getTag()
     {
-        return compoundTag;
+        return tag;
     }
 }

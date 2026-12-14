@@ -32,17 +32,17 @@
       "activation": "_consume",
       "t/source": "_item",
       "var/amount": "_amount",
-      "var/compound_tag": "",
       "var/damage": "_damage",
-      "var/item": ""
+      "var/item": "",
+      "var/tag": ""
     },
     {
       "type": "spells_and_shields:override_item",
       "activation": "_consume",
-      "d/compound_tag/tag": {},
       "d/int/amount": "<<_amount>>",
       "d/int/damage": "<<_damage>>",
       "d/string/item": "<<_remainder>>",
+      "d/tag/tag": {},
       "t/target": "_item"
     }
   ]

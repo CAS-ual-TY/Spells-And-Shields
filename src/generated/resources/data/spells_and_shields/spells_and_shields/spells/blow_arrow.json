@@ -176,12 +176,12 @@
       "type": "spells_and_shields:get_item_tag",
       "activation": "potion",
       "t/source": "item",
-      "var/compound_tag": "potion_tag"
+      "var/tag": "potion_tag"
     },
     {
       "type": "spells_and_shields:put_tag",
       "activation": "potion",
-      "d/tag/source": "<< put_nbt_compound_tag(tag, 'item', potion_tag) >>",
+      "d/tag/source": "<< put_nbt_tag(tag, 'item', potion_tag) >>",
       "var/result": "tag"
     },
     {
@@ -202,8 +202,8 @@
     {
       "type": "spells_and_shields:spawn_entity",
       "activation": "shoot",
-      "d/compound_tag/tag": "<<tag>>",
       "d/string/entity_type": "minecraft:arrow",
+      "d/tag/tag": "<<tag>>",
       "d/vec3/direction": "<<direction>>",
       "d/vec3/motion": "<< 3 * direction >>",
       "t/position": "position",
@@ -338,8 +338,8 @@
     {
       "type": "spells_and_shields:spawn_entity",
       "activation": "spectral",
-      "d/compound_tag/tag": "<<tag>>",
       "d/string/entity_type": "minecraft:spectral_arrow",
+      "d/tag/tag": "<<tag>>",
       "d/vec3/direction": "<<direction>>",
       "d/vec3/motion": "<< 3 * direction >>",
       "t/position": "position",

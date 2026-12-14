@@ -106,8 +106,8 @@
     {
       "type": "spells_and_shields:spawn_entity",
       "activation": "shoot",
-      "d/compound_tag/tag": "<<tag>>",
       "d/string/entity_type": "minecraft:fireball",
+      "d/tag/tag": "<<tag>>",
       "d/vec3/direction": "<<direction>>",
       "d/vec3/motion": "<< direction * 0.2 >>",
       "t/position": "position",

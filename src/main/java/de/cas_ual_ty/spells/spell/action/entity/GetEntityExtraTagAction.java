@@ -19,30 +19,30 @@ public class GetEntityExtraTagAction extends GetTargetAttributeAction<EntityTarg
         return RecordCodecBuilder.create(instance -> instance.group(
                 activationCodec(),
                 sourceCodec(),
-                Codec.STRING.fieldOf(ParamNames.var("compound_tag")).forGetter(GetEntityExtraTagAction::getCompoundTag)
-        ).apply(instance, (activation, source, compoundTag) -> new GetEntityExtraTagAction(type, activation, source, compoundTag)));
+                Codec.STRING.fieldOf(ParamNames.var("tag")).forGetter(GetEntityExtraTagAction::getTag)
+        ).apply(instance, (activation, source, tag) -> new GetEntityExtraTagAction(type, activation, source, tag)));
     }
     
-    public static GetEntityExtraTagAction make(Object activation, Object source, String compoundTag)
+    public static GetEntityExtraTagAction make(Object activation, Object source, String tag)
     {
-        return new GetEntityExtraTagAction(SpellActionTypes.GET_ENTITY_EXTRA_TAG.get(), activation.toString(), source.toString(), compoundTag);
+        return new GetEntityExtraTagAction(SpellActionTypes.GET_ENTITY_EXTRA_TAG.get(), activation.toString(), source.toString(), tag);
     }
     
-    protected String compoundTag;
+    protected String tag;
     
     public GetEntityExtraTagAction(SpellActionType<?> type)
     {
         super(type);
     }
     
-    public GetEntityExtraTagAction(SpellActionType<?> type, String activation, String source, String compoundTag)
+    public GetEntityExtraTagAction(SpellActionType<?> type, String activation, String source, String tag)
     {
         super(type, activation, source);
-        this.compoundTag = compoundTag;
+        this.tag = tag;
         
-        if(!compoundTag.isEmpty())
+        if(!tag.isEmpty())
         {
-            addVariableAttribute(e -> ExtraTagHolder.getHolder(e.getEntity()).map(ExtraTagHolder::getExtraTag).orElse(null), CtxVarTypes.TAG.get(), compoundTag);
+            addVariableAttribute(e -> ExtraTagHolder.getHolder(e.getEntity()).map(ExtraTagHolder::getExtraTag).orElse(null), CtxVarTypes.TAG.get(), tag);
         }
     }
     
@@ -52,8 +52,8 @@ public class GetEntityExtraTagAction extends GetTargetAttributeAction<EntityTarg
         return TargetTypes.ENTITY.get();
     }
     
-    public String getCompoundTag()
+    public String getTag()
     {
-        return compoundTag;
+        return tag;
     }
 }

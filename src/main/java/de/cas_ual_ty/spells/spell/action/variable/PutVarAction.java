@@ -86,17 +86,17 @@ public class PutVarAction<T> extends SpellAction
         return new PutVarAction<>(SpellActionTypes.PUT_BOOLEAN.get(), activation.toString(), CtxVarTypes.BOOLEAN.get().immediate(value), dst.toString(), CtxVarTypes.BOOLEAN.get());
     }
     
-    public static PutVarAction<CompoundTag> makeCompoundTag(Object activation, DynamicCtxVar<CompoundTag> src, Object dst)
+    public static PutVarAction<CompoundTag> makeTag(Object activation, DynamicCtxVar<CompoundTag> src, Object dst)
     {
         return new PutVarAction<>(SpellActionTypes.PUT_TAG.get(), activation.toString(), src, dst.toString(), CtxVarTypes.TAG.get());
     }
     
-    public static PutVarAction<CompoundTag> moveCompoundTag(Object activation, Object src, Object dst)
+    public static PutVarAction<CompoundTag> moveTag(Object activation, Object src, Object dst)
     {
         return new PutVarAction<>(SpellActionTypes.PUT_TAG.get(), activation.toString(), CtxVarTypes.TAG.get().compile(src.toString()), dst.toString(), CtxVarTypes.TAG.get());
     }
     
-    public static PutVarAction<CompoundTag> makeCompoundTag(Object activation, CompoundTag value, Object dst)
+    public static PutVarAction<CompoundTag> makeTag(Object activation, CompoundTag value, Object dst)
     {
         return new PutVarAction<>(SpellActionTypes.PUT_TAG.get(), activation.toString(), CtxVarTypes.TAG.get().immediate(value), dst.toString(), CtxVarTypes.TAG.get());
     }

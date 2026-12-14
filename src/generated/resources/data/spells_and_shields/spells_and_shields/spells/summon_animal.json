@@ -154,10 +154,10 @@
     {
       "type": "spells_and_shields:spawn_entity",
       "activation": "spawn",
-      "d/compound_tag/tag": {
+      "d/string/entity_type": "<< get_nbt_string(animals, item_id) >>",
+      "d/tag/tag": {
         "Age": -24000
       },
-      "d/string/entity_type": "<< get_nbt_string(animals, item_id) >>",
       "d/vec3/direction": "<< -direction >>",
       "d/vec3/motion": [
         0.0,

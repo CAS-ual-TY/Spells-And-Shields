@@ -33,7 +33,7 @@ public class PlayerHasItemsAction extends AffectSingleTypeAction<PlayerTarget>
                 sourceCodec(),
                 CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("item")).forGetter(PlayerHasItemsAction::getItem),
                 CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("amount")).forGetter(PlayerHasItemsAction::getAmount),
-                CtxVarTypes.TAG.get().optionalRefCodec(ParamNames.paramCompoundTag("tag")).forGetter(PlayerHasItemsAction::getTag),
+                CtxVarTypes.TAG.get().optionalRefCodec(ParamNames.paramTag("tag")).forGetter(PlayerHasItemsAction::getTag),
                 CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("must_be_in_hand")).forGetter(PlayerHasItemsAction::getMustBeInHand),
                 CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("creative_bypass")).forGetter(PlayerHasItemsAction::getCreativeBypass)
         ).apply(instance, (activation, source, item, amount, tag, mustBeInHand, creativeBypass) -> new PlayerHasItemsAction(type, activation, source, item, amount, tag, mustBeInHand, creativeBypass)));

@@ -104,9 +104,9 @@
       "activation": "shoot",
       "t/source": "item",
       "var/amount": "amount",
-      "var/compound_tag": "item_tag",
       "var/damage": "damage",
-      "var/item": "item"
+      "var/item": "item",
+      "var/tag": "item_tag"
     },
     {
       "type": "spells_and_shields:call_function",

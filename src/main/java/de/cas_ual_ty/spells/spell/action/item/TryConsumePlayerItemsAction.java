@@ -33,7 +33,7 @@ public class TryConsumePlayerItemsAction extends AffectSingleTypeAction<PlayerTa
                 sourceCodec(),
                 CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("item")).forGetter(TryConsumePlayerItemsAction::getItem),
                 CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("amount")).forGetter(TryConsumePlayerItemsAction::getAmount),
-                CtxVarTypes.TAG.get().optionalRefCodec(ParamNames.paramCompoundTag("tag")).forGetter(TryConsumePlayerItemsAction::getTag),
+                CtxVarTypes.TAG.get().optionalRefCodec(ParamNames.paramTag("tag")).forGetter(TryConsumePlayerItemsAction::getTag),
                 CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("must_be_in_hand")).forGetter(TryConsumePlayerItemsAction::getMustBeInHand),
                 CtxVarTypes.BOOLEAN.get().optionalRefCodec(ParamNames.paramBoolean("creative_bypass"), true).forGetter(TryConsumePlayerItemsAction::getCreativeBypass)
         ).apply(instance, (activation, source, item, amount, tag, mustBeInHand, creativeBypass) -> new TryConsumePlayerItemsAction(type, activation, source, item, amount, tag, mustBeInHand, creativeBypass)));

@@ -29,9 +29,9 @@
       "activation": "_active",
       "t/source": "_item",
       "var/amount": "_item_amount",
-      "var/compound_tag": "",
       "var/damage": "",
-      "var/item": "_item_id"
+      "var/item": "_item_id",
+      "var/tag": ""
     },
     {
       "type": "spells_and_shields:boolean_activation",
@@ -75,9 +75,9 @@
       "activation": "_hand_offhand",
       "t/source": "_item",
       "var/amount": "_item_amount",
-      "var/compound_tag": "",
       "var/damage": "",
-      "var/item": "_item_id"
+      "var/item": "_item_id",
+      "var/tag": ""
     },
     {
       "type": "spells_and_shields:boolean_activation",

@@ -465,7 +465,7 @@ public class DocsGen implements DataProvider
             case "double" -> new JsonPrimitive(0D);
             case "boolean" -> new JsonPrimitive(false);
             case "string" -> new JsonPrimitive("x");
-            case "tag", "compound_tag" -> new JsonObject();
+            case "tag" -> new JsonObject();
             default -> null;
         };
     }
