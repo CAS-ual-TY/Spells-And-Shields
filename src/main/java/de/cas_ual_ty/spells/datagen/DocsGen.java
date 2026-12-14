@@ -522,7 +522,7 @@ public class DocsGen implements DataProvider
                 case "t" -> kind = "target";
                 case "ts" -> kind = "targets";
                 case "td" -> kind = "target_destination";
-                case "var" -> kind = "output_variable";
+                case "var" -> kind = name.startsWith("operant") ? "input_variable" : "output_variable";
                 case "d" ->
                 {
                     dynamic = true;
