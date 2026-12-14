@@ -147,6 +147,36 @@ public class Compiler
     }
     
     /**
+     * {@code &&} ({@code decidingValue} false) and {@code ||} ({@code decidingValue} true), see {@link ShortCircuitPart}.
+     */
+    private static Part makeShortCircuitFunc(BinaryOperation op, Part operant1, Part operant2, boolean decidingValue)
+    {
+        ShortCircuitPart part = new ShortCircuitPart(op, operant1, operant2, decidingValue);
+
+        if(operant1.isConstant())
+        {
+            // eg. "false && x": the result is known without x
+            Optional<CtxVar<?>> decided = part.decide(operant1.getValue(null));
+
+            if(decided.isPresent())
+            {
+                return new ConstantPart(decided);
+            }
+        }
+
+        return op.isPure() && operant1.isConstant() && operant2.isConstant() ? tryFold(part) : part;
+    }
+
+    /**
+     * {@code condition ? ifTrue : ifFalse}, see {@link ConditionalPart}.
+     */
+    private static Part makeConditionalFunc(Part condition, Part ifTrue, Part ifFalse)
+    {
+        Part part = new ConditionalPart(condition, ifTrue, ifFalse);
+        return TernaryOperation.CONDITIONAL.isPure() && condition.isConstant() && ifTrue.isConstant() && ifFalse.isConstant() ? tryFold(part) : part;
+    }
+
+    /**
      * Evaluates a part whose operands are all constant once at compile time. Stays dynamic if that fails (so the
      * runtime behavior and debug logging stay exactly as before) or if the result is mutable (eg. a compound tag,
      * which must not be shared between evaluations).
@@ -324,8 +354,14 @@ public class Compiler
         @Override
         public Optional<CtxVar<?>> getValue(SpellContext ctx)
         {
-            Optional<CtxVar<?>> optional1 = operant1.getValue(ctx);
-            Optional<CtxVar<?>> optional2 = operant2.getValue(ctx);
+            return apply(operant1.getValue(ctx), operant2.getValue(ctx));
+        }
+
+        /**
+         * Applies the operation to already evaluated operands.
+         */
+        private Optional<CtxVar<?>> apply(Optional<CtxVar<?>> optional1, Optional<CtxVar<?>> optional2)
+        {
             CtxVar<?> newVar = null;
 
             if(optional1.isPresent() && optional2.isPresent())
@@ -423,9 +459,14 @@ public class Compiler
         @Override
         public Optional<CtxVar<?>> getValue(SpellContext ctx)
         {
-            Optional<CtxVar<?>> optional1 = operant1.getValue(ctx);
-            Optional<CtxVar<?>> optional2 = operant2.getValue(ctx);
-            Optional<CtxVar<?>> optional3 = operant3.getValue(ctx);
+            return apply(operant1.getValue(ctx), operant2.getValue(ctx), operant3.getValue(ctx));
+        }
+
+        /**
+         * Applies the operation to already evaluated operands.
+         */
+        private Optional<CtxVar<?>> apply(Optional<CtxVar<?>> optional1, Optional<CtxVar<?>> optional2, Optional<CtxVar<?>> optional3)
+        {
             CtxVar<?> newVar = null;
 
             if(optional1.isPresent() && optional2.isPresent() && optional3.isPresent())
@@ -489,6 +530,98 @@ public class Compiler
             }
 
             return result;
+        }
+    }
+
+    /**
+     * {@code &&} and {@code ||}: if the first operand alone decides the result ({@code false} for {@code &&},
+     * {@code true} for {@code ||}), the second one is not evaluated. So eg.
+     * {@code nbt_contains(t, 'k') && get_nbt_int(t, 'k') > 0} is {@code false} if the key is missing, instead of
+     * having no value at all. Otherwise it behaves exactly like the plain binary operation.
+     */
+    private static final class ShortCircuitPart implements Part
+    {
+        private final Part operant1;
+        private final Part operant2;
+        private final boolean decidingValue;
+        private final BinaryPart full;
+
+        private ShortCircuitPart(BinaryOperation op, Part operant1, Part operant2, boolean decidingValue)
+        {
+            this.operant1 = operant1;
+            this.operant2 = operant2;
+            this.decidingValue = decidingValue;
+            this.full = new BinaryPart(op, operant1, operant2);
+        }
+
+        private Optional<CtxVar<?>> decide(Optional<CtxVar<?>> optional1)
+        {
+            if(optional1.isPresent() && optional1.get().tryGetAs(CtxVarTypes.BOOLEAN.get()).filter(b -> b == decidingValue).isPresent())
+            {
+                return Optional.<CtxVar<?>>of(new CtxVar<>(CtxVarTypes.BOOLEAN.get(), decidingValue));
+            }
+
+            return Optional.empty();
+        }
+
+        @Override
+        public Optional<CtxVar<?>> getValue(SpellContext ctx)
+        {
+            Optional<CtxVar<?>> optional1 = operant1.getValue(ctx);
+            Optional<CtxVar<?>> decided = decide(optional1);
+            return decided.isPresent() ? decided : full.apply(optional1, operant2.getValue(ctx));
+        }
+    }
+
+    /**
+     * {@code ?:}: a missing value in the branch that is not taken does not matter. So eg.
+     * {@code nbt_contains(t, 'k') ? get_nbt_int(t, 'k') : 0} is {@code 0} if the key is missing, instead of having no
+     * value at all.
+     * <p>
+     * The other branch is still evaluated if possible, so the result type stays the same as before (eg.
+     * {@code c ? 1 : 2.5} is always a double). If it has no value, the taken branch stands in for it.
+     */
+    private static final class ConditionalPart implements Part
+    {
+        private final Part condition;
+        private final Part ifTrue;
+        private final Part ifFalse;
+        private final TernaryPart full;
+
+        private ConditionalPart(Part condition, Part ifTrue, Part ifFalse)
+        {
+            this.condition = condition;
+            this.ifTrue = ifTrue;
+            this.ifFalse = ifFalse;
+            this.full = new TernaryPart(TernaryOperation.CONDITIONAL, condition, ifTrue, ifFalse);
+        }
+
+        @Override
+        public Optional<CtxVar<?>> getValue(SpellContext ctx)
+        {
+            Optional<CtxVar<?>> optionalCondition = condition.getValue(ctx);
+            Optional<Boolean> bool = optionalCondition.flatMap(c -> c.tryGetAs(CtxVarTypes.BOOLEAN.get()));
+
+            if(bool.isEmpty())
+            {
+                return full.apply(optionalCondition, ifTrue.getValue(ctx), ifFalse.getValue(ctx));
+            }
+
+            Optional<CtxVar<?>> taken = (bool.get() ? ifTrue : ifFalse).getValue(ctx);
+
+            if(taken.isEmpty())
+            {
+                return full.apply(optionalCondition, taken, taken);
+            }
+
+            Optional<CtxVar<?>> other = (bool.get() ? ifFalse : ifTrue).getValue(ctx);
+
+            if(other.isEmpty())
+            {
+                other = taken;
+            }
+
+            return bool.get() ? full.apply(optionalCondition, taken, other) : full.apply(optionalCondition, other, taken);
         }
     }
 
@@ -954,7 +1087,7 @@ public class Compiler
                 
                 Part op2 = compileComparison();
                 
-                currentOp = makeBinaryFunc(BinaryOperation.AND, currentOp, op2);
+                currentOp = makeShortCircuitFunc(BinaryOperation.AND, currentOp, op2, false);
             }
             
             return currentOp;
@@ -979,7 +1112,7 @@ public class Compiler
                 
                 Part op2 = compileConjunction();
                 
-                currentOp = makeBinaryFunc(BinaryOperation.OR, currentOp, op2);
+                currentOp = makeShortCircuitFunc(BinaryOperation.OR, currentOp, op2, true);
             }
             
             return currentOp;
@@ -1006,7 +1139,7 @@ public class Compiler
 
                 Part op2 = compileConditional();
 
-                return makeTernaryFunc(TernaryOperation.CONDITIONAL, conditional, op1, op2);
+                return makeConditionalFunc(conditional, op1, op2);
             }
 
             return conditional;
