@@ -170,7 +170,7 @@ public class ShootAltAction extends AffectSingleTypeAction<PositionTarget>
                 timeout.getValue(ctx).ifPresent(timeout ->
                 {
                     Entity shooter = ctx.getTargetGroup(this.shooter).getSingleTarget().flatMap(t -> TargetTypes.ENTITY.get().ifType(t).map(EntityTarget::getEntity)).orElse(null);
-                    SpellProjectile e = SpellProjectile.shoot(ctx.level, positionTarget.getPosition(), velocity, shooter, ctx.spell, inaccuracy.floatValue(), (float) velocity.length(), timeout, blockHitActivation, entityHitActivation, timeoutActivation, particle.orElse(null));
+                    SpellProjectile e = SpellProjectile.shoot(ctx.level, positionTarget.getPosition(), velocity, shooter, ctx.spell, (float) velocity.length(), inaccuracy.floatValue(), timeout, blockHitActivation, entityHitActivation, timeoutActivation, particle.orElse(null));
                     if(e != null)
                     {
                         e.setCapturedVariables(PackTagAction.packCapturedVariables(ctx, capturedVariables));
