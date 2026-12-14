@@ -213,6 +213,8 @@ public class SpellActionTypes
     public static final DeferredHolder<SpellActionType<?>, SpellActionType<RangedEntityTargetsAction>> RANGED_ENTITY_TARGETS = DEFERRED_REGISTER.register("ranged_entity_targets", () -> new SpellActionType<>(RangedEntityTargetsAction::new, RangedEntityTargetsAction::makeCodec));
     public static final DeferredHolder<SpellActionType<?>, SpellActionType<ShootAction>> SHOOT = DEFERRED_REGISTER.register("shoot", () -> new SpellActionType<>(ShootAction::new, ShootAction::makeCodec));
     public static final DeferredHolder<SpellActionType<?>, SpellActionType<ShootAltAction>> SHOOT_ALT = DEFERRED_REGISTER.register("shoot_alt", () -> new SpellActionType<>(ShootAltAction::new, ShootAltAction::makeCodec));
+    public static final DeferredHolder<SpellActionType<?>, SpellActionType<ShootSaclosAction>> SHOOT_SACLOS = DEFERRED_REGISTER.register("shoot_saclos", () -> new SpellActionType<>(ShootSaclosAction::new, ShootSaclosAction::makeCodec));
+    public static final DeferredHolder<SpellActionType<?>, SpellActionType<ShootSaclosAltAction>> SHOOT_SACLOS_ALT = DEFERRED_REGISTER.register("shoot_saclos_alt", () -> new SpellActionType<>(ShootSaclosAltAction::new, ShootSaclosAltAction::makeCodec));
 
     // team
     public static final DeferredHolder<SpellActionType<?>, SpellActionType<FilterAlliedTargetsAction>> FILTER_ALLIED_TARGETS = DEFERRED_REGISTER.register("filter_allied_targets", () -> new SpellActionType<>(FilterAlliedTargetsAction::new, FilterAlliedTargetsAction::makeCodec));

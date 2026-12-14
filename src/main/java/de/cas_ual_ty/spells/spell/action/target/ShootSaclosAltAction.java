@@ -1,0 +1,213 @@
+package de.cas_ual_ty.spells.spell.action.target;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import de.cas_ual_ty.spells.registers.CtxVarTypes;
+import de.cas_ual_ty.spells.registers.SpellActionTypes;
+import de.cas_ual_ty.spells.registers.TargetTypes;
+import de.cas_ual_ty.spells.spell.action.ParamNames;
+import de.cas_ual_ty.spells.spell.action.SpellActionType;
+import de.cas_ual_ty.spells.spell.action.base.AffectSingleTypeAction;
+import de.cas_ual_ty.spells.spell.action.variable.PackTagAction;
+import de.cas_ual_ty.spells.spell.context.SpellContext;
+import de.cas_ual_ty.spells.spell.context.TargetGroup;
+import de.cas_ual_ty.spells.spell.projectile.SaclosSpellProjectile;
+import de.cas_ual_ty.spells.spell.target.EntityTarget;
+import de.cas_ual_ty.spells.spell.target.ITargetType;
+import de.cas_ual_ty.spells.spell.target.PositionTarget;
+import de.cas_ual_ty.spells.spell.target.Target;
+import de.cas_ual_ty.spells.spell.variable.DynamicCtxVar;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Like {@link ShootAltAction} (any position, given velocity), but the projectile is SACLOS guided by {@code guide}: it
+ * follows the guide's line of sight, see {@link SaclosSpellProjectile}. The guide is also credited as the shooter.
+ */
+public class ShootSaclosAltAction extends AffectSingleTypeAction<PositionTarget>
+{
+    public static Codec<ShootSaclosAltAction> makeCodec(SpellActionType<ShootSaclosAltAction> type)
+    {
+        return RecordCodecBuilder.create(instance -> instance.group(
+                activationCodec(),
+                sourceCodec(),
+                CtxVarTypes.VEC3.get().refCodec().fieldOf(ParamNames.paramVec3("velocity")).forGetter(ShootSaclosAltAction::getVelocity),
+                Codec.STRING.fieldOf(ParamNames.singleTarget("guide")).forGetter(ShootSaclosAltAction::getGuide),
+                CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("turn_rate")).forGetter(ShootSaclosAltAction::getTurnRate),
+                CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("max_range")).forGetter(ShootSaclosAltAction::getMaxRange),
+                CtxVarTypes.DOUBLE.get().refCodec().optionalFieldOf(ParamNames.paramDouble("max_angle"), CtxVarTypes.DOUBLE.get().immediate(180D)).forGetter(ShootSaclosAltAction::getMaxAngle),
+                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("timeout")).forGetter(ShootSaclosAltAction::getTimeout),
+                Codec.STRING.fieldOf(ParamNames.asynchronousActivation("block_hit_activation")).forGetter(ShootSaclosAltAction::getBlockHitActivation),
+                Codec.STRING.fieldOf(ParamNames.asynchronousActivation("entity_hit_activation")).forGetter(ShootSaclosAltAction::getEntityHitActivation),
+                Codec.STRING.fieldOf(ParamNames.asynchronousActivation("timeout_activation")).forGetter(ShootSaclosAltAction::getTimeoutActivation),
+                Codec.STRING.fieldOf(ParamNames.destinationTarget("projectile")).forGetter(ShootSaclosAltAction::getProjectileDestination),
+                ParticleTypes.CODEC.optionalFieldOf("particle").forGetter(ShootSaclosAltAction::getParticle),
+                Codec.STRING.listOf().optionalFieldOf("captured_variables", List.of()).forGetter(ShootSaclosAltAction::getCapturedVariables),
+                Codec.STRING.optionalFieldOf(ParamNames.asynchronousActivation("hit_activation"), "").forGetter(ShootSaclosAltAction::getHitActivation),
+                Codec.STRING.optionalFieldOf(ParamNames.asynchronousActivation("guidance_lost_activation"), "").forGetter(ShootSaclosAltAction::getGuidanceLostActivation)
+        ).apply(instance, (activation, source, velocity, guide, turnRate, maxRange, maxAngle, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, particle, capturedVariables, hitActivation, guidanceLostActivation) -> new ShootSaclosAltAction(type, activation, source, velocity, guide, turnRate, maxRange, maxAngle, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, particle, capturedVariables, hitActivation, guidanceLostActivation)));
+    }
+
+    public static ShootSaclosAltAction make(Object activation, Object source, DynamicCtxVar<Vec3> velocity, Object guide, DynamicCtxVar<Double> turnRate, DynamicCtxVar<Double> maxRange, DynamicCtxVar<Double> maxAngle, DynamicCtxVar<Integer> timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, String projectileDestination, ParticleOptions particle, List<String> capturedVariables, String hitActivation, String guidanceLostActivation)
+    {
+        return new ShootSaclosAltAction(SpellActionTypes.SHOOT_SACLOS_ALT.get(), activation.toString(), source.toString(), velocity, guide.toString(), turnRate, maxRange, maxAngle, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, Optional.ofNullable(particle), capturedVariables, hitActivation, guidanceLostActivation);
+    }
+
+    protected DynamicCtxVar<Vec3> velocity;
+    protected String guide;
+    protected DynamicCtxVar<Double> turnRate;
+    protected DynamicCtxVar<Double> maxRange;
+    protected DynamicCtxVar<Double> maxAngle;
+
+    protected DynamicCtxVar<Integer> timeout;
+
+    protected String blockHitActivation;
+    protected String entityHitActivation;
+    protected String timeoutActivation;
+    protected String projectileDestination;
+
+    protected Optional<ParticleOptions> particle;
+
+    protected List<String> capturedVariables;
+    protected String hitActivation;
+    protected String guidanceLostActivation;
+
+    public ShootSaclosAltAction(SpellActionType<?> type)
+    {
+        super(type);
+    }
+
+    public ShootSaclosAltAction(SpellActionType<?> type, String activation, String source, DynamicCtxVar<Vec3> velocity, String guide, DynamicCtxVar<Double> turnRate, DynamicCtxVar<Double> maxRange, DynamicCtxVar<Double> maxAngle, DynamicCtxVar<Integer> timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, String projectileDestination, Optional<ParticleOptions> particle, List<String> capturedVariables, String hitActivation, String guidanceLostActivation)
+    {
+        super(type, activation, source);
+        this.velocity = velocity;
+        this.guide = guide;
+        this.turnRate = turnRate;
+        this.maxRange = maxRange;
+        this.maxAngle = maxAngle;
+        this.timeout = timeout;
+        this.blockHitActivation = blockHitActivation;
+        this.entityHitActivation = entityHitActivation;
+        this.timeoutActivation = timeoutActivation;
+        this.projectileDestination = projectileDestination;
+        this.particle = particle;
+        this.capturedVariables = capturedVariables;
+        this.hitActivation = hitActivation;
+        this.guidanceLostActivation = guidanceLostActivation;
+    }
+
+    public DynamicCtxVar<Vec3> getVelocity()
+    {
+        return velocity;
+    }
+
+    public String getGuide()
+    {
+        return guide;
+    }
+
+    public DynamicCtxVar<Double> getTurnRate()
+    {
+        return turnRate;
+    }
+
+    public DynamicCtxVar<Double> getMaxRange()
+    {
+        return maxRange;
+    }
+
+    public DynamicCtxVar<Double> getMaxAngle()
+    {
+        return maxAngle;
+    }
+
+    public DynamicCtxVar<Integer> getTimeout()
+    {
+        return timeout;
+    }
+
+    public String getBlockHitActivation()
+    {
+        return blockHitActivation;
+    }
+
+    public String getEntityHitActivation()
+    {
+        return entityHitActivation;
+    }
+
+    public String getTimeoutActivation()
+    {
+        return timeoutActivation;
+    }
+
+    public String getProjectileDestination()
+    {
+        return projectileDestination;
+    }
+
+    public Optional<ParticleOptions> getParticle()
+    {
+        return particle;
+    }
+
+    public List<String> getCapturedVariables()
+    {
+        return capturedVariables;
+    }
+
+    public String getHitActivation()
+    {
+        return hitActivation;
+    }
+
+    public String getGuidanceLostActivation()
+    {
+        return guidanceLostActivation;
+    }
+
+    @Override
+    public void affectSingleTarget(SpellContext ctx, TargetGroup group, PositionTarget positionTarget)
+    {
+        Entity guide = ctx.getTargetGroup(this.guide).getSingleTarget().flatMap(t -> TargetTypes.ENTITY.get().ifType(t).map(EntityTarget::getEntity)).orElse(null);
+
+        if(guide == null)
+        {
+            return;
+        }
+
+        velocity.getValue(ctx).ifPresent(velocity ->
+        {
+            turnRate.getValue(ctx).ifPresent(turnRate ->
+            {
+                maxRange.getValue(ctx).ifPresent(maxRange ->
+                {
+                    maxAngle.getValue(ctx).ifPresent(maxAngle ->
+                    {
+                        timeout.getValue(ctx).ifPresent(timeout ->
+                        {
+                            SaclosSpellProjectile e = SaclosSpellProjectile.shoot(ctx.level, positionTarget.getPosition(), velocity, guide, ctx.spell, (float) velocity.length(), timeout, blockHitActivation, entityHitActivation, timeoutActivation, particle.orElse(null), turnRate.floatValue(), maxRange, maxAngle, guidanceLostActivation);
+                            if(e != null)
+                            {
+                                e.setCapturedVariables(PackTagAction.packCapturedVariables(ctx, capturedVariables));
+                                e.setHitActivation(hitActivation);
+                                ctx.getOrCreateTargetGroup(projectileDestination).addTargets(Target.of(e));
+                            }
+                        });
+                    });
+                });
+            });
+        });
+    }
+
+    @Override
+    public ITargetType<PositionTarget> getAffectedType()
+    {
+        return TargetTypes.POSITION.get();
+    }
+}
