@@ -87,7 +87,7 @@
     },
     {
       "type": "spells_and_shields:string",
-      "value": "addition",
+      "value": "add_value",
       "var/name": "operation"
     },
     {

@@ -41,7 +41,7 @@
       "d/double/amount": "<<_cast_speed>>",
       "d/string/attribute": "minecraft:generic.movement_speed",
       "d/string/name": "<< 'spells_and_shields:casting_' + spell_slot >>",
-      "d/string/operation": "multiply_total",
+      "d/string/operation": "add_multiplied_total",
       "ts/targets": "_owner"
     },
     {

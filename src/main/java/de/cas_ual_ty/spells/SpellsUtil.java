@@ -238,9 +238,9 @@ public class SpellsUtil
     {
         return switch(op)
                 {
-                    case ADD_VALUE -> "addition";
-                    case ADD_MULTIPLIED_BASE -> "multiply_base";
-                    case ADD_MULTIPLIED_TOTAL -> "multiply_total";
+                    case ADD_VALUE -> "add_value";
+                    case ADD_MULTIPLIED_BASE -> "add_multiplied_base";
+                    case ADD_MULTIPLIED_TOTAL -> "add_multiplied_total";
                     default -> null;
                 };
     }
@@ -249,9 +249,9 @@ public class SpellsUtil
     {
         return switch(s)
                 {
-                    case "addition" -> AttributeModifier.Operation.ADD_VALUE;
-                    case "multiply_base" -> AttributeModifier.Operation.ADD_MULTIPLIED_BASE;
-                    case "multiply_total" -> AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;
+                    case "add_value" -> AttributeModifier.Operation.ADD_VALUE;
+                    case "add_multiplied_base" -> AttributeModifier.Operation.ADD_MULTIPLIED_BASE;
+                    case "add_multiplied_total" -> AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;
                     default -> null;
                 };
     }
