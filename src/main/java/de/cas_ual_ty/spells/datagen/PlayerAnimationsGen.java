@@ -650,7 +650,8 @@ public class PlayerAnimationsGen implements DataProvider
     }
 
     // whip_hold: the extended pose after the strike, held; whip_release starts from it
-    protected static final double[] WHIP_HOLD_POSE = {-55, 15, -5};
+    // 3p: arm straight forward (-90 = horizontal), aiming where the stream goes
+    protected static final double[] WHIP_HOLD_POSE = {-90, 10, 0};
     protected static final double[] WHIP_HOLD_POSE_1P = {-75, 10, 5};
     protected static final double[] WHIP_HOLD_POSE_1P_POSITION = {0, 0, -5};
 
@@ -666,8 +667,9 @@ public class PlayerAnimationsGen implements DataProvider
         bones.add(RIGHT_ARM, bone(ROTATION, track(
                 "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
                 "0.2", eased(-170, -15, 15, EASE_IN_CUBIC),
-                "0.32", eased(-45, 15, -5, EASE_OUT_QUAD),
-                "0.38", vec(WHIP_HOLD_POSE[0], WHIP_HOLD_POSE[1], WHIP_HOLD_POSE[2]),
+                "0.32", eased(-45, 15, -5, EASE_IN_OUT_SINE),
+                // after the crack the arm comes up to the held pose
+                "0.5", vec(WHIP_HOLD_POSE[0], WHIP_HOLD_POSE[1], WHIP_HOLD_POSE[2]),
                 String.valueOf(CAST_HOLD), vec(WHIP_HOLD_POSE[0], WHIP_HOLD_POSE[1], WHIP_HOLD_POSE[2])
         )));
         bones.add(BODY, bone(ROTATION, track(
