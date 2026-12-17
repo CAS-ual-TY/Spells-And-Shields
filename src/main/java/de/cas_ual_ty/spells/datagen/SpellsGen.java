@@ -1324,13 +1324,13 @@ public class SpellsGen
                 // the water ran out or hit something else on the way back: interrupted (any cast still going on, no damage needed)
                 .addAction(CallFunctionAction.make("stream_lost", getFunction(SpellFunctions.INTERRUPT_CAST), Map.of("stream_lost", ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL), List.<CtxVar<?>>of(new CtxVar<>(BOOLEAN, "_interrupt_on_zero_damage", true))))
                 .addAction(CallFunctionAction.make("stream_lost", getFunction(SpellFunctions.SET_COOLDOWN_COST), Map.of("stream_lost", ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
-                .addAction(PlaySoundAction.make("stream_lost", "player", STRING.immediate("minecraft:entity.generic.splash"), ONE_D, ONE_D))
+                .addAction(PlaySoundAction.make("stream_lost", "player", SoundEvents.GLASS_BREAK, ONE_D, ONE_D))
                 .addAction(fxBurst("stream_lost", "player", new String[] {"2673F2", "66BFFF"}, 10, 0.1, 1.2, 12, 0.04))
                 // damage while the water is out (delayed run: holder, not owner); the water keeps flying, but is not caught anymore
                 .addAction(CopyTargetsAction.make(CAST_INTERRUPTED, "player", HOLDER))
                 .addAction(CallFunctionAction.make(CAST_INTERRUPTED, getFunction(SpellFunctions.INTERRUPT_CAST), Map.of(CAST_INTERRUPTED, ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
                 .addAction(CallFunctionAction.make(CAST_INTERRUPTED, getFunction(SpellFunctions.SET_COOLDOWN_COST), Map.of(CAST_INTERRUPTED, ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
-                .addAction(PlaySoundAction.make(CAST_INTERRUPTED, "player", STRING.immediate("minecraft:entity.generic.splash"), ONE_D, ONE_D))
+                .addAction(PlaySoundAction.make(CAST_INTERRUPTED, "player", SoundEvents.GLASS_BREAK, ONE_D, ONE_D))
                 .addAction(fxBurst(CAST_INTERRUPTED, "player", new String[] {"2673F2", "66BFFF"}, 10, 0.1, 1.2, 12, 0.04))
                 // safety net, the water should be back or lost by now: the cast time ran out
                 .addAction(CopyTargetsAction.make(CAST_FINISHED, "player", HOLDER))
@@ -1799,7 +1799,7 @@ public class SpellsGen
                 .addAction(CallFunctionAction.make(CAST_INTERRUPTED, getFunction(SpellFunctions.INTERRUPT_CAST), Map.of(CAST_INTERRUPTED, ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
                 .addAction(CallFunctionAction.make(ON_UNEQUIP, getFunction(SpellFunctions.INTERRUPT_CAST), Map.of(ON_UNEQUIP.toString(), ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
                 .addAction(CallFunctionAction.make(CAST_INTERRUPTED, getFunction(SpellFunctions.SET_COOLDOWN_COST), Map.of(CAST_INTERRUPTED, ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
-                .addAction(PlaySoundAction.make(CAST_INTERRUPTED, "player", SoundEvents.FIRE_EXTINGUISH, ONE_D, ONE_D))
+                .addAction(PlaySoundAction.make(CAST_INTERRUPTED, "player", SoundEvents.GLASS_BREAK, ONE_D, ONE_D))
                 .addAction(fxBurst(CAST_INTERRUPTED, "player", new String[] {"303030", "7A7A7A"}, 16, 0.12, 1.4, 14, -0.01))
 
                 // cast time over: the fireball
@@ -2621,7 +2621,7 @@ public class SpellsGen
                 // interrupted: interrupt_cast leaves "interrupted" on only if the cast really was interrupted
                 .addAction(CallFunctionAction.make(CAST_INTERRUPTED, getFunction(SpellFunctions.INTERRUPT_CAST), Map.of(CAST_INTERRUPTED, ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
                 .addAction(CallFunctionAction.make(CAST_INTERRUPTED, getFunction(SpellFunctions.SET_COOLDOWN_COST), Map.of(CAST_INTERRUPTED, ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
-                .addAction(PlaySoundAction.make(CAST_INTERRUPTED, "player", STRING.immediate("minecraft:block.fire.extinguish"), ONE_D, ONE_D))
+                .addAction(PlaySoundAction.make(CAST_INTERRUPTED, "player", STRING.immediate("minecraft:block.glass.break"), ONE_D, ONE_D))
                 // unequipped while casting: stop the cast, no cooldown
                 .addAction(CallFunctionAction.make(ON_UNEQUIP, getFunction(SpellFunctions.INTERRUPT_CAST), Map.of(ON_UNEQUIP.toString(), ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
                 // the hit, same as lesson 4

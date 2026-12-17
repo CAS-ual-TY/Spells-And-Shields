@@ -667,7 +667,7 @@
       "activation": "stream_lost",
       "d/double/pitch": 1.0,
       "d/double/volume": 1.0,
-      "d/string/sound_event": "minecraft:entity.generic.splash",
+      "d/string/sound_event": "minecraft:block.glass.break",
       "ts/targets": "player"
     },
     {
@@ -751,7 +751,7 @@
       "activation": "interrupted",
       "d/double/pitch": 1.0,
       "d/double/volume": 1.0,
-      "d/string/sound_event": "minecraft:entity.generic.splash",
+      "d/string/sound_event": "minecraft:block.glass.break",
       "ts/targets": "player"
     },
     {
