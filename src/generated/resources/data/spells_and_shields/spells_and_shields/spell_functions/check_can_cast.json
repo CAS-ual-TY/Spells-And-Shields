@@ -1,0 +1,31 @@
+{
+  "f1/parameters": [],
+  "f2/map_activations": {
+    "active": "_active"
+  },
+  "f4/map_targets": {
+    "owner": "_owner"
+  },
+  "f5/actions": [
+    {
+      "type": "spells_and_shields:has_slot_lock",
+      "activation": "_active",
+      "d/int/slot": "<<spell_slot>>",
+      "t/source": "_owner"
+    },
+    {
+      "type": "spells_and_shields:get_is_silenced",
+      "activation": "_active",
+      "t/source": "_owner",
+      "var/is_silenced": "_is_silenced"
+    },
+    {
+      "type": "spells_and_shields:boolean_activation",
+      "a/to_activate": "_active",
+      "activation": "_active",
+      "d/boolean/activate_if_true": false,
+      "d/boolean/deactivate_if_false": true,
+      "d/boolean/input": "<< !_is_silenced >>"
+    }
+  ]
+}

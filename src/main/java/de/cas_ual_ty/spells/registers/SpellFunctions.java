@@ -66,10 +66,14 @@ public class SpellFunctions
     public static final ResourceLocation FILTER_PROTECTED_TARGETS = rl("filter_protected_targets");
     public static final ResourceLocation POTION_COLOR = rl("potion_color");
 
+    // whether the spell may be cast at all: not silenced, slot not locked (eg. while casting)
+    public static final ResourceLocation CHECK_CAN_CAST = rl("check_can_cast");
+
     // casting: a cast time before the spell takes effect, interrupted by damage
     public static final ResourceLocation START_CAST = rl("start_cast");
     public static final ResourceLocation END_CAST = rl("end_cast");
     public static final ResourceLocation INTERRUPT_CAST = rl("interrupt_cast");
+    public static final ResourceLocation FINISH_CAST = rl("finish_cast");
 
     public static void register(IEventBus modEventBus)
     {

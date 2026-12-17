@@ -73,6 +73,11 @@ public class ClientMessageHandler
                     {
                         spellHolder.setCooldown(i, msg.cooldowns()[i]);
                     }
+
+                    if(i < msg.locks().length)
+                    {
+                        spellHolder.setLock(i, msg.locks()[i]);
+                    }
                 }
             });
         }

@@ -58,6 +58,14 @@
     {
       "type": "spells_and_shields:call_function",
       "activation": "active",
+      "activations": {
+        "active": "_active"
+      },
+      "function": "spells_and_shields:check_can_cast"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "active",
       "function": "spells_and_shields:has_mana_cost"
     },
     {

@@ -121,6 +121,8 @@ public class SpellsCapabilities
                 {
                     SpellHolder.getSpellHolder(event.getOriginal()).ifPresent(original ->
                             current.deserializeNBT(provider, original.serializeNBT(provider)));
+                    // a lock belongs to something going on (eg. a cast) that died with the player
+                    current.resetLocks();
                     current.sendSync();
                     current.activateAll(BuiltinEvents.ON_EQUIP.event);
                 });

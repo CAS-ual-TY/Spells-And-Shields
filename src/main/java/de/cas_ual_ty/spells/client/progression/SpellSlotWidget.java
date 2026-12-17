@@ -16,6 +16,7 @@ import net.minecraft.client.gui.screens.advancements.AdvancementWidgetType;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import javax.annotation.Nullable;
 
 import java.util.function.IntConsumer;
 
@@ -31,9 +32,9 @@ public class SpellSlotWidget extends Button
         this.font = font;
     }
     
-    protected void renderFrame(GuiGraphics guiGraphics, int mouseX, int mouseY, SpellHolder spellHolder, SpellInstance spell, int cooldown)
+    protected void renderFrame(GuiGraphics guiGraphics, int mouseX, int mouseY, SpellHolder spellHolder, SpellInstance spell, @Nullable String overlay)
     {
-        if(!active || isMouseOver(mouseX, mouseY) || cooldown > 0)
+        if(!active || isMouseOver(mouseX, mouseY) || overlay != null)
         {
             // white frame
             guiGraphics.blitSprite(AdvancementWidgetType.UNOBTAINED.frameSprite(AdvancementType.GOAL), getX(), getY(), SpellNodeWidget.FRAME_WIDTH, SpellNodeWidget.FRAME_HEIGHT);
@@ -45,9 +46,9 @@ public class SpellSlotWidget extends Button
         }
     }
 
-    protected void renderCooldownOverlay(GuiGraphics guiGraphics, SpellHolder spellHolder, SpellInstance spell, int cooldown)
+    protected void renderCooldownOverlay(GuiGraphics guiGraphics, SpellHolder spellHolder, SpellInstance spell, String overlay)
     {
-        guiGraphics.drawCenteredString(font, String.valueOf((cooldown + 20 - 1) / 20), getX() + SpellNodeWidget.FRAME_WIDTH/2, getY() + (SpellNodeWidget.FRAME_HEIGHT - font.lineHeight) / 2, -1);
+        guiGraphics.drawCenteredString(font, overlay, getX() + SpellNodeWidget.FRAME_WIDTH/2, getY() + (SpellNodeWidget.FRAME_HEIGHT - font.lineHeight) / 2, -1);
     }
 
     @Override
@@ -63,33 +64,33 @@ public class SpellSlotWidget extends Button
         {
             SpellHolder.getSpellHolder(player).ifPresent(spellHolder ->
             {
-                int cooldown = spellHolder.getCooldown(slot);
+                String overlay = spellHolder.getSlotOverlay(slot);
                 SpellInstance spell = spellHolder.getSpell(slot);
 
                 if(spell == null || spell.getSpell() == null)
                 {
                     RenderSystem.enableBlend();
-                    renderFrame(guiGraphics, mouseX, mouseY, spellHolder, spell, cooldown);
+                    renderFrame(guiGraphics, mouseX, mouseY, spellHolder, spell, overlay);
                     RenderSystem.disableBlend();
                     return;
                 }
 
-                if(cooldown > 0)
+                if(overlay != null)
                 {
                     RenderSystem.setShaderColor(0.5F, 0.5F, 0.5F, 1F);
                 }
 
                 RenderSystem.enableBlend();
-                renderFrame(guiGraphics, mouseX, mouseY, spellHolder, spell, cooldown);
+                renderFrame(guiGraphics, mouseX, mouseY, spellHolder, spell, overlay);
                 RenderSystem.disableBlend();
                 SpellIcon icon = spell.getResolvedSpell().getIcon();
                 SpellIconRegistry.render(icon, guiGraphics, SpellNodeWidget.FRAME_WIDTH, SpellNodeWidget.FRAME_HEIGHT, getX(), getY(), deltaTick);
 
-                if(cooldown > 0)
+                if(overlay != null)
                 {
                     RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
                     RenderSystem.enableBlend();
-                    renderCooldownOverlay(guiGraphics, spellHolder, spell, cooldown);
+                    renderCooldownOverlay(guiGraphics, spellHolder, spell, overlay);
                     RenderSystem.disableBlend();
                 }
             });

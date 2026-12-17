@@ -37,9 +37,17 @@ public class SpellHolder implements INBTSerializable<ListTag>
     public static final int SPELL_SLOTS = 5;
     public static final String EMPTY_SLOT = "";
     public static final String KEY_COOLDOWN = "cooldown";
+    public static final String KEY_LOCK = "lock";
+    /** shown on a slot instead of the cooldown while it is locked (unifont has the padlock) */
+    public static final String LOCK_SYMBOL = "\uD83D\uDD12";
 
     protected final SpellInstance[] slots;
     protected final int[] cooldowns;
+    /**
+     * A second counter per slot, next to the cooldown: eg. all slots while casting. Counts down by itself like the
+     * cooldown, but is shown as a lock. Spells check it themselves (has_slot_lock, check_can_cast), like cooldowns.
+     */
+    protected final int[] locks;
     protected Player player;
     private ListTag pendingNBT;
 
@@ -47,6 +55,7 @@ public class SpellHolder implements INBTSerializable<ListTag>
     {
         slots = new SpellInstance[SPELL_SLOTS];
         cooldowns = new int[SPELL_SLOTS];
+        locks = new int[SPELL_SLOTS];
         player = null;
         pendingNBT = null;
     }
@@ -93,7 +102,7 @@ public class SpellHolder implements INBTSerializable<ListTag>
         }
         if(!player.level().isClientSide)
         {
-            if(cooldowns[slot] > 0)
+            if(cooldowns[slot] > 0 || locks[slot] > 0)
             {
                 return;
             }
@@ -141,7 +150,58 @@ public class SpellHolder implements INBTSerializable<ListTag>
             {
                 --cooldowns[i];
             }
+            if(locks[i] > 0)
+            {
+                --locks[i];
+            }
         }
+    }
+
+    public int getLock(int slot)
+    {
+        return locks[slot];
+    }
+
+    public void setLock(int slot, int ticks)
+    {
+        locks[slot] = Math.max(0, ticks);
+        sendSync();
+    }
+
+    /**
+     * Changes every slot's lock at once (clamped to >= 0), with a single sync.
+     */
+    public void updateLocks(java.util.function.IntUnaryOperator update)
+    {
+        for(int i = 0; i < SPELL_SLOTS; ++i)
+        {
+            locks[i] = Math.max(0, update.applyAsInt(locks[i]));
+        }
+        sendSync();
+    }
+
+    /** without sync, eg. on respawn (synced right after) */
+    public void resetLocks()
+    {
+        Arrays.fill(locks, 0);
+    }
+
+    /**
+     * What a slot shows on top of its icon (greyed out): the cooldown in seconds, or the lock symbol if the lock is
+     * longer than the cooldown. Null if the slot is free.
+     */
+    @Nullable
+    public String getSlotOverlay(int slot)
+    {
+        if(locks[slot] > cooldowns[slot])
+        {
+            return LOCK_SYMBOL;
+        }
+        else if(cooldowns[slot] > 0)
+        {
+            return String.valueOf((cooldowns[slot] + 20 - 1) / 20);
+        }
+        return null;
     }
 
     public Player getPlayer()
@@ -196,6 +256,7 @@ public class SpellHolder implements INBTSerializable<ListTag>
                 Arrays.stream(slots).map(s -> s != null ? s.getSpell().unwrap().map(ResourceKey::location, registry::getKey) : null).toArray(ResourceLocation[]::new),
                 Arrays.stream(slots).map(s -> s != null ? s.getNodeId() : null).toArray(FullSpellNodeId[]::new),
                 cooldowns.clone(),
+                locks.clone(),
                 // copies: the packet may be encoded on the netty thread
                 Arrays.stream(slots).map(s -> s != null ? s.getOverrides().copy() : new SpellOverrides()).toList()
         );
@@ -220,6 +281,7 @@ public class SpellHolder implements INBTSerializable<ListTag>
                 slots[i].toNbt(tag, spellRegistry);
             }
             tag.putInt(KEY_COOLDOWN, cooldowns[i]);
+            tag.putInt(KEY_LOCK, locks[i]);
             list.add(i, tag);
         }
         return list;
@@ -247,6 +309,7 @@ public class SpellHolder implements INBTSerializable<ListTag>
             CompoundTag slotTag = tag.getCompound(i);
             slots[i] = SpellInstance.fromNbt(slotTag, spellTreeRegistry, spellRegistry);
             cooldowns[i] = slotTag.getInt(KEY_COOLDOWN);
+            locks[i] = slotTag.getInt(KEY_LOCK);
         }
     }
 

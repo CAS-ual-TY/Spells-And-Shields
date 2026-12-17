@@ -17,15 +17,15 @@ import java.util.List;
 /**
  * @param overrides per slot: the instance's {@link SpellOverrides} (eg. from its spell tree node), so the client shows the right title, icon, tooltip and values
  */
-public record SpellsSyncMessage(int entityId, ResourceLocation[] spells, FullSpellNodeId[] nodeIds, int[] cooldowns, List<SpellOverrides> overrides) implements CustomPacketPayload
+public record SpellsSyncMessage(int entityId, ResourceLocation[] spells, FullSpellNodeId[] nodeIds, int[] cooldowns, int[] locks, List<SpellOverrides> overrides) implements CustomPacketPayload
 {
     public static final Type<SpellsSyncMessage> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SpellsAndShields.MOD_ID, "spells_sync"));
     public static final StreamCodec<RegistryFriendlyByteBuf, SpellsSyncMessage> STREAM_CODEC = StreamCodec.of(
             (buf, msg) ->
             {
-                if(msg.spells().length != msg.nodeIds().length || msg.spells().length != msg.cooldowns().length || msg.spells().length != msg.overrides().size())
+                if(msg.spells().length != msg.nodeIds().length || msg.spells().length != msg.cooldowns().length || msg.spells().length != msg.locks().length || msg.spells().length != msg.overrides().size())
                 {
-                    throw new IllegalStateException("SpellsSyncMessage: spells/nodeIds/cooldowns/overrides length mismatch (" + msg.spells().length + " vs " + msg.nodeIds().length + " vs " + msg.cooldowns().length + " vs " + msg.overrides().size() + ")");
+                    throw new IllegalStateException("SpellsSyncMessage: spells/nodeIds/cooldowns/locks/overrides length mismatch (" + msg.spells().length + " vs " + msg.nodeIds().length + " vs " + msg.cooldowns().length + " vs " + msg.locks().length + " vs " + msg.overrides().size() + ")");
                 }
 
                 buf.writeInt(msg.entityId());
@@ -59,6 +59,10 @@ public record SpellsSyncMessage(int entityId, ResourceLocation[] spells, FullSpe
                 {
                     buf.writeVarInt(cooldown);
                 }
+                for(int lock : msg.locks())
+                {
+                    buf.writeVarInt(lock);
+                }
                 for(SpellOverrides overrides : msg.overrides())
                 {
                     SpellTreeSerializer.encodeOverrides(overrides, buf);
@@ -82,12 +86,17 @@ public record SpellsSyncMessage(int entityId, ResourceLocation[] spells, FullSpe
                 {
                     cooldowns[i] = buf.readVarInt();
                 }
+                int[] locks = new int[spells.length];
+                for(int i = 0; i < locks.length; ++i)
+                {
+                    locks[i] = buf.readVarInt();
+                }
                 List<SpellOverrides> overrides = new ArrayList<>(spells.length);
                 for(int i = 0; i < spells.length; ++i)
                 {
                     overrides.add(SpellTreeSerializer.decodeOverrides(buf));
                 }
-                return new SpellsSyncMessage(entityId, spells, ids, cooldowns, overrides);
+                return new SpellsSyncMessage(entityId, spells, ids, cooldowns, locks, overrides);
             }
     );
 

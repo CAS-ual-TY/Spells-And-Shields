@@ -692,7 +692,9 @@
         "spell:spells_and_shields:tutorial_long_shot",
         "spell:spells_and_shields:water_leap",
         "spell:spells_and_shields:water_whip",
+        "function:spells_and_shields:check_can_cast",
         "function:spells_and_shields:consume_item_with_remainder",
+        "function:spells_and_shields:end_cast",
         "function:spells_and_shields:filter_protected_targets",
         "function:spells_and_shields:filter_pvp_targets",
         "function:spells_and_shields:filter_team_targets",
@@ -805,7 +807,10 @@
       "example": {
         "type": "spells_and_shields:call_function",
         "activation": "active",
-        "function": "spells_and_shields:has_mana_cost"
+        "activations": {
+          "active": "_active"
+        },
+        "function": "spells_and_shields:check_can_cast"
       },
       "params": [
         {
@@ -895,6 +900,10 @@
         "spell:spells_and_shields:pocket_rocket",
         "spell:spells_and_shields:potion_shot",
         "spell:spells_and_shields:pressurize",
+        "spell:spells_and_shields:rainbow_test_aa",
+        "spell:spells_and_shields:rainbow_test_ar",
+        "spell:spells_and_shields:rainbow_test_ra",
+        "spell:spells_and_shields:rainbow_test_rr",
         "spell:spells_and_shields:random_teleport",
         "spell:spells_and_shields:silence_target",
         "spell:spells_and_shields:spit_metal",
@@ -1050,6 +1059,7 @@
       ],
       "used_by": [
         "function:spells_and_shields:alternate_hand_animation",
+        "function:spells_and_shields:finish_cast",
         "function:spells_and_shields:interrupt_cast",
         "function:spells_and_shields:toggle"
       ]
@@ -3035,6 +3045,42 @@
         "function:spells_and_shields:consume_item_with_remainder"
       ]
     },
+    "spells_and_shields:get_is_silenced": {
+      "category": "entity",
+      "class": "GetIsSilencedAction",
+      "example": {
+        "type": "spells_and_shields:get_is_silenced",
+        "activation": "_active",
+        "t/source": "_owner",
+        "var/is_silenced": "_is_silenced"
+      },
+      "params": [
+        {
+          "dynamic": false,
+          "key": "activation",
+          "kind": "trigger",
+          "name": "activation",
+          "required": true
+        },
+        {
+          "dynamic": false,
+          "key": "t/source",
+          "kind": "target",
+          "name": "source",
+          "required": true
+        },
+        {
+          "dynamic": false,
+          "key": "var/is_silenced",
+          "kind": "output_variable",
+          "name": "is_silenced",
+          "required": true
+        }
+      ],
+      "used_by": [
+        "function:spells_and_shields:check_can_cast"
+      ]
+    },
     "spells_and_shields:get_item_attributes": {
       "category": "item",
       "class": "GetItemAttributesAction",
@@ -3610,6 +3656,42 @@
         "function:spells_and_shields:find_teleport_position"
       ]
     },
+    "spells_and_shields:get_slot_lock": {
+      "category": "cooldown",
+      "class": "GetSlotLockAction",
+      "params": [
+        {
+          "dynamic": false,
+          "key": "activation",
+          "kind": "trigger",
+          "name": "activation",
+          "required": true
+        },
+        {
+          "dynamic": false,
+          "key": "t/source",
+          "kind": "target",
+          "name": "source",
+          "required": true
+        },
+        {
+          "dynamic": true,
+          "key": "d/int/slot",
+          "kind": "parameter",
+          "name": "slot",
+          "required": true,
+          "value_type": "int"
+        },
+        {
+          "dynamic": false,
+          "key": "var/lock",
+          "kind": "output_variable",
+          "name": "lock",
+          "required": true
+        }
+      ],
+      "used_by": []
+    },
     "spells_and_shields:get_target_group_size": {
       "category": "target",
       "class": "GetTargetGroupSizeAction",
@@ -4083,6 +4165,43 @@
         "function:spells_and_shields:tutorial_strike_target"
       ]
     },
+    "spells_and_shields:has_slot_lock": {
+      "category": "cooldown",
+      "class": "HasSlotLockAction",
+      "example": {
+        "type": "spells_and_shields:has_slot_lock",
+        "activation": "_active",
+        "d/int/slot": "<<spell_slot>>",
+        "t/source": "_owner"
+      },
+      "params": [
+        {
+          "dynamic": false,
+          "key": "activation",
+          "kind": "trigger",
+          "name": "activation",
+          "required": true
+        },
+        {
+          "dynamic": false,
+          "key": "t/source",
+          "kind": "target",
+          "name": "source",
+          "required": true
+        },
+        {
+          "dynamic": true,
+          "key": "d/int/slot",
+          "kind": "parameter",
+          "name": "slot",
+          "required": true,
+          "value_type": "int"
+        }
+      ],
+      "used_by": [
+        "function:spells_and_shields:check_can_cast"
+      ]
+    },
     "spells_and_shields:heal": {
       "category": "effect",
       "class": "HealAction",
@@ -4538,6 +4657,51 @@
         }
       ],
       "used_by": []
+    },
+    "spells_and_shields:lock_slots": {
+      "category": "cooldown",
+      "class": "LockSlotsAction",
+      "example": {
+        "type": "spells_and_shields:lock_slots",
+        "activation": "_active",
+        "d/int/amount": "<<_cast_time>>",
+        "t/target": "_owner"
+      },
+      "params": [
+        {
+          "dynamic": false,
+          "key": "activation",
+          "kind": "trigger",
+          "name": "activation",
+          "required": true
+        },
+        {
+          "dynamic": false,
+          "key": "t/target",
+          "kind": "target",
+          "name": "target",
+          "required": true
+        },
+        {
+          "dynamic": true,
+          "key": "d/int/amount",
+          "kind": "parameter",
+          "name": "amount",
+          "required": true,
+          "value_type": "int"
+        },
+        {
+          "dynamic": true,
+          "key": "d/int/slot",
+          "kind": "parameter",
+          "name": "slot",
+          "required": false,
+          "value_type": "int"
+        }
+      ],
+      "used_by": [
+        "function:spells_and_shields:start_cast"
+      ]
     },
     "spells_and_shields:look_at_target": {
       "category": "target",
@@ -5642,6 +5806,7 @@
         "spell:spells_and_shields:water_whip",
         "spell:spells_and_shields:wind_blast",
         "function:spells_and_shields:alternate_hand_animation",
+        "function:spells_and_shields:finish_cast",
         "function:spells_and_shields:interrupt_cast",
         "function:spells_and_shields:start_cast"
       ]
@@ -6501,7 +6666,8 @@
         "spell:spells_and_shields:blow_arrow",
         "spell:spells_and_shields:evoker_fangs",
         "spell:spells_and_shields:fire_charge",
-        "spell:spells_and_shields:ghast"
+        "spell:spells_and_shields:ghast",
+        "function:spells_and_shields:start_cast"
       ]
     },
     "spells_and_shields:put_vec3": {
@@ -6547,12 +6713,6 @@
     "spells_and_shields:raise_cooldowns": {
       "category": "cooldown",
       "class": "RaiseCooldownsAction",
-      "example": {
-        "type": "spells_and_shields:raise_cooldowns",
-        "activation": "_active",
-        "d/int/amount": "<<_cast_time>>",
-        "t/target": "_owner"
-      },
       "params": [
         {
           "dynamic": false,
@@ -6577,9 +6737,7 @@
           "value_type": "int"
         }
       ],
-      "used_by": [
-        "function:spells_and_shields:start_cast"
-      ]
+      "used_by": []
     },
     "spells_and_shields:ranged_entity_targets": {
       "category": "target",
@@ -6714,7 +6872,6 @@
         "spell:spells_and_shields:mana_boost",
         "spell:spells_and_shields:toggle_flight",
         "function:spells_and_shields:end_cast",
-        "function:spells_and_shields:interrupt_cast",
         "function:spells_and_shields:start_cast"
       ]
     },
@@ -6790,6 +6947,7 @@
       ],
       "used_by": [
         "function:spells_and_shields:alternate_hand_animation",
+        "function:spells_and_shields:finish_cast",
         "function:spells_and_shields:interrupt_cast",
         "function:spells_and_shields:permanent",
         "function:spells_and_shields:toggle"
@@ -7311,8 +7469,7 @@
         "spell:spells_and_shields:spit_metal",
         "spell:spells_and_shields:tutorial_charged_bolt",
         "spell:spells_and_shields:tutorial_magic_bolt",
-        "spell:spells_and_shields:tutorial_polished_bolt",
-        "spell:spells_and_shields:water_whip"
+        "spell:spells_and_shields:tutorial_polished_bolt"
       ]
     },
     "spells_and_shields:shoot_alt": {
@@ -7411,6 +7568,270 @@
           "key": "ad/hit_activation",
           "kind": "delayed_activation",
           "name": "hit_activation",
+          "required": false
+        }
+      ],
+      "used_by": []
+    },
+    "spells_and_shields:shoot_saclos": {
+      "category": "target",
+      "class": "ShootSaclosAction",
+      "example": {
+        "type": "spells_and_shields:shoot_saclos",
+        "activation": "shoot",
+        "ad/block_hit_activation": "",
+        "ad/entity_hit_activation": "on_entity_hit",
+        "ad/hit_activation": "return",
+        "ad/timeout_activation": "",
+        "captured_variables": [
+          "owner_uuid_return",
+          "refill_allowed",
+          "spell_slot",
+          "_cast_data"
+        ],
+        "d/double/max_angle": 180.0,
+        "d/double/max_range": 64.0,
+        "d/double/turn_rate": 15.0,
+        "d/double/velocity": "<<speed>>",
+        "d/int/timeout": 50,
+        "t/source": "owner",
+        "td/projectile": "projectile"
+      },
+      "params": [
+        {
+          "dynamic": false,
+          "key": "activation",
+          "kind": "trigger",
+          "name": "activation",
+          "required": true
+        },
+        {
+          "dynamic": false,
+          "key": "t/source",
+          "kind": "target",
+          "name": "source",
+          "required": true
+        },
+        {
+          "dynamic": true,
+          "key": "d/double/velocity",
+          "kind": "parameter",
+          "name": "velocity",
+          "required": true,
+          "value_type": "double"
+        },
+        {
+          "dynamic": true,
+          "key": "d/double/turn_rate",
+          "kind": "parameter",
+          "name": "turn_rate",
+          "required": true,
+          "value_type": "double"
+        },
+        {
+          "dynamic": true,
+          "key": "d/double/max_range",
+          "kind": "parameter",
+          "name": "max_range",
+          "required": true,
+          "value_type": "double"
+        },
+        {
+          "dynamic": true,
+          "key": "d/double/max_angle",
+          "kind": "parameter",
+          "name": "max_angle",
+          "required": false,
+          "value_type": "double"
+        },
+        {
+          "dynamic": true,
+          "key": "d/int/timeout",
+          "kind": "parameter",
+          "name": "timeout",
+          "required": true,
+          "value_type": "int"
+        },
+        {
+          "dynamic": false,
+          "key": "ad/block_hit_activation",
+          "kind": "delayed_activation",
+          "name": "block_hit_activation",
+          "required": true
+        },
+        {
+          "dynamic": false,
+          "key": "ad/entity_hit_activation",
+          "kind": "delayed_activation",
+          "name": "entity_hit_activation",
+          "required": true
+        },
+        {
+          "dynamic": false,
+          "key": "ad/timeout_activation",
+          "kind": "delayed_activation",
+          "name": "timeout_activation",
+          "required": true
+        },
+        {
+          "dynamic": false,
+          "key": "td/projectile",
+          "kind": "target_destination",
+          "name": "projectile",
+          "required": true
+        },
+        {
+          "dynamic": false,
+          "key": "particle",
+          "kind": "parameter",
+          "name": "particle",
+          "required": false
+        },
+        {
+          "dynamic": false,
+          "key": "captured_variables",
+          "kind": "parameter",
+          "name": "captured_variables",
+          "required": false
+        },
+        {
+          "dynamic": false,
+          "key": "ad/hit_activation",
+          "kind": "delayed_activation",
+          "name": "hit_activation",
+          "required": false
+        },
+        {
+          "dynamic": false,
+          "key": "ad/guidance_lost_activation",
+          "kind": "delayed_activation",
+          "name": "guidance_lost_activation",
+          "required": false
+        }
+      ],
+      "used_by": [
+        "spell:spells_and_shields:water_whip"
+      ]
+    },
+    "spells_and_shields:shoot_saclos_alt": {
+      "category": "target",
+      "class": "ShootSaclosAltAction",
+      "params": [
+        {
+          "dynamic": false,
+          "key": "activation",
+          "kind": "trigger",
+          "name": "activation",
+          "required": true
+        },
+        {
+          "dynamic": false,
+          "key": "t/source",
+          "kind": "target",
+          "name": "source",
+          "required": true
+        },
+        {
+          "dynamic": true,
+          "key": "d/vec3/velocity",
+          "kind": "parameter",
+          "name": "velocity",
+          "required": true,
+          "value_type": "vec3"
+        },
+        {
+          "dynamic": false,
+          "key": "t/guide",
+          "kind": "target",
+          "name": "guide",
+          "required": true
+        },
+        {
+          "dynamic": true,
+          "key": "d/double/turn_rate",
+          "kind": "parameter",
+          "name": "turn_rate",
+          "required": true,
+          "value_type": "double"
+        },
+        {
+          "dynamic": true,
+          "key": "d/double/max_range",
+          "kind": "parameter",
+          "name": "max_range",
+          "required": true,
+          "value_type": "double"
+        },
+        {
+          "dynamic": true,
+          "key": "d/double/max_angle",
+          "kind": "parameter",
+          "name": "max_angle",
+          "required": false,
+          "value_type": "double"
+        },
+        {
+          "dynamic": true,
+          "key": "d/int/timeout",
+          "kind": "parameter",
+          "name": "timeout",
+          "required": true,
+          "value_type": "int"
+        },
+        {
+          "dynamic": false,
+          "key": "ad/block_hit_activation",
+          "kind": "delayed_activation",
+          "name": "block_hit_activation",
+          "required": true
+        },
+        {
+          "dynamic": false,
+          "key": "ad/entity_hit_activation",
+          "kind": "delayed_activation",
+          "name": "entity_hit_activation",
+          "required": true
+        },
+        {
+          "dynamic": false,
+          "key": "ad/timeout_activation",
+          "kind": "delayed_activation",
+          "name": "timeout_activation",
+          "required": true
+        },
+        {
+          "dynamic": false,
+          "key": "td/projectile",
+          "kind": "target_destination",
+          "name": "projectile",
+          "required": true
+        },
+        {
+          "dynamic": false,
+          "key": "particle",
+          "kind": "parameter",
+          "name": "particle",
+          "required": false
+        },
+        {
+          "dynamic": false,
+          "key": "captured_variables",
+          "kind": "parameter",
+          "name": "captured_variables",
+          "required": false
+        },
+        {
+          "dynamic": false,
+          "key": "ad/hit_activation",
+          "kind": "delayed_activation",
+          "name": "hit_activation",
+          "required": false
+        },
+        {
+          "dynamic": false,
+          "key": "ad/guidance_lost_activation",
+          "kind": "delayed_activation",
+          "name": "guidance_lost_activation",
           "required": false
         }
       ],
@@ -8200,12 +8621,6 @@
     "spells_and_shields:unlock_cooldowns": {
       "category": "cooldown",
       "class": "UnlockCooldownsAction",
-      "example": {
-        "type": "spells_and_shields:unlock_cooldowns",
-        "activation": "_active",
-        "d/int/amount": "<< _cast_time - delay_time >>",
-        "t/target": "_owner"
-      },
       "params": [
         {
           "dynamic": false,
@@ -8230,8 +8645,42 @@
           "value_type": "int"
         }
       ],
+      "used_by": []
+    },
+    "spells_and_shields:unlock_slots": {
+      "category": "cooldown",
+      "class": "UnlockSlotsAction",
+      "example": {
+        "type": "spells_and_shields:unlock_slots",
+        "activation": "_active",
+        "t/target": "_owner"
+      },
+      "params": [
+        {
+          "dynamic": false,
+          "key": "activation",
+          "kind": "trigger",
+          "name": "activation",
+          "required": true
+        },
+        {
+          "dynamic": false,
+          "key": "t/target",
+          "kind": "target",
+          "name": "target",
+          "required": true
+        },
+        {
+          "dynamic": true,
+          "key": "d/int/slot",
+          "kind": "parameter",
+          "name": "slot",
+          "required": false,
+          "value_type": "int"
+        }
+      ],
       "used_by": [
-        "function:spells_and_shields:interrupt_cast"
+        "function:spells_and_shields:end_cast"
       ]
     },
     "spells_and_shields:unpack_tag": {

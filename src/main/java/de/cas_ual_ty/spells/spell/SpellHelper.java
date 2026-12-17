@@ -9,6 +9,7 @@ import de.cas_ual_ty.spells.registers.Spells;
 import de.cas_ual_ty.spells.spell.context.BuiltinEvents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -20,7 +21,8 @@ public class SpellHelper
         {
             PacketDistributor.sendToServer(new FireSpellMessage(slot));
         }
-        else if(player instanceof ServerPlayer serverPlayer && !isSilenced(player))
+        // silence is checked by the spell itself (get_silenced, check_can_cast), like cooldowns
+        else if(player instanceof ServerPlayer serverPlayer)
         {
             SpellHolder.getSpellHolder(player).ifPresent(spellHolder ->
             {
@@ -45,7 +47,7 @@ public class SpellHelper
         }
     }
     
-    public static boolean isSilenced(Player player)
+    public static boolean isSilenced(LivingEntity player)
     {
         return player.hasEffect(BuiltInRegisters.SILENCE_EFFECT);
     }

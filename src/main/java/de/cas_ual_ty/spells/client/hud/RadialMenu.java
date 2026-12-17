@@ -204,19 +204,19 @@ public class RadialMenu extends Screen
             if(spell != null)
             {
                 Vec2 pos = iconPositionPoints[i];
-                int cooldown = holder.getCooldown(i);
+                String overlay = holder.getSlotOverlay(i);
 
-                if(cooldown > 0)
+                if(overlay != null)
                 {
                     RenderSystem.setShaderColor(0.5F, 0.5F, 0.5F, 1F);
                 }
 
                 SpellIconRegistry.render(spell.getResolvedSpell().getIcon(), guiGraphics, iconWidth, iconHeight, Math.round(pos.x), Math.round(pos.y), pPartialTick);
 
-                if(cooldown > 0)
+                if(overlay != null)
                 {
                     RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
-                    guiGraphics.drawCenteredString(font, String.valueOf((cooldown + 20 - 1) / 20), Math.round(pos.x) + iconWidth / 2, Math.round(pos.y) + (iconHeight - font.lineHeight) / 2, -1);
+                    guiGraphics.drawCenteredString(font, overlay, Math.round(pos.x) + iconWidth / 2, Math.round(pos.y) + (iconHeight - font.lineHeight) / 2, -1);
                 }
             }
         }

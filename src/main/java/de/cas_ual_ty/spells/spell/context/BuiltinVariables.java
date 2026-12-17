@@ -4,6 +4,8 @@ public enum BuiltinVariables
 {
     DELAY_TIME("delay_time"),
     DELAY_UUID("delay_uuid"),
+    // true when a delayed spell's main activation runs because remove_delayed_spell forced it, false otherwise
+    DELAY_FORCED("delay_forced"),
     SPELL_SLOT("spell_slot"),
     SPELL_ID("spell_id"),
     TREE_ID("tree_id"),

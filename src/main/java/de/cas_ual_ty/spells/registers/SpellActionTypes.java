@@ -90,6 +90,7 @@ public class SpellActionTypes
     public static final DeferredHolder<SpellActionType<?>, SpellActionType<GetEntityTypeAction>> GET_ENTITY_TYPE = DEFERRED_REGISTER.register("get_entity_type", () -> new SpellActionType<>(GetEntityTypeAction::new, GetEntityTypeAction::makeCodec));
     public static final DeferredHolder<SpellActionType<?>, SpellActionType<GetEntityUUIDAction>> GET_ENTITY_UUID = DEFERRED_REGISTER.register("get_entity_uuid", () -> new SpellActionType<>(GetEntityUUIDAction::new, GetEntityUUIDAction::makeCodec));
     public static final DeferredHolder<SpellActionType<?>, SpellActionType<GetIsCreativeAction>> GET_IS_CREATIVE = DEFERRED_REGISTER.register("get_is_creative", () -> new SpellActionType<>(GetIsCreativeAction::new, GetIsCreativeAction::makeCodec));
+    public static final DeferredHolder<SpellActionType<?>, SpellActionType<GetIsSilencedAction>> GET_IS_SILENCED = DEFERRED_REGISTER.register("get_is_silenced", () -> new SpellActionType<>(GetIsSilencedAction::new, GetIsSilencedAction::makeCodec));
     public static final DeferredHolder<SpellActionType<?>, SpellActionType<GetPlayerNameAction>> GET_PLAYER_NAME = DEFERRED_REGISTER.register("get_player_name", () -> new SpellActionType<>(GetPlayerNameAction::new, GetPlayerNameAction::makeCodec));
     public static final DeferredHolder<SpellActionType<?>, SpellActionType<GetPositionAction>> GET_POSITION = DEFERRED_REGISTER.register("get_position", () -> new SpellActionType<>(GetPositionAction::new, GetPositionAction::makeCodec));
     
@@ -114,6 +115,10 @@ public class SpellActionTypes
     public static final DeferredHolder<SpellActionType<?>, SpellActionType<TryCooldownAction>> TRY_COOLDOWN = DEFERRED_REGISTER.register("try_cooldown", () -> new SpellActionType<>(TryCooldownAction::new, TryCooldownAction::makeCodec));
     public static final DeferredHolder<SpellActionType<?>, SpellActionType<RaiseCooldownsAction>> RAISE_COOLDOWNS = DEFERRED_REGISTER.register("raise_cooldowns", () -> new SpellActionType<>(RaiseCooldownsAction::new, RaiseCooldownsAction::makeCodec));
     public static final DeferredHolder<SpellActionType<?>, SpellActionType<UnlockCooldownsAction>> UNLOCK_COOLDOWNS = DEFERRED_REGISTER.register("unlock_cooldowns", () -> new SpellActionType<>(UnlockCooldownsAction::new, UnlockCooldownsAction::makeCodec));
+    public static final DeferredHolder<SpellActionType<?>, SpellActionType<LockSlotsAction>> LOCK_SLOTS = DEFERRED_REGISTER.register("lock_slots", () -> new SpellActionType<>(LockSlotsAction::new, LockSlotsAction::makeCodec));
+    public static final DeferredHolder<SpellActionType<?>, SpellActionType<UnlockSlotsAction>> UNLOCK_SLOTS = DEFERRED_REGISTER.register("unlock_slots", () -> new SpellActionType<>(UnlockSlotsAction::new, UnlockSlotsAction::makeCodec));
+    public static final DeferredHolder<SpellActionType<?>, SpellActionType<HasSlotLockAction>> HAS_SLOT_LOCK = DEFERRED_REGISTER.register("has_slot_lock", () -> new SpellActionType<>(HasSlotLockAction::new, HasSlotLockAction::makeCodec));
+    public static final DeferredHolder<SpellActionType<?>, SpellActionType<GetSlotLockAction>> GET_SLOT_LOCK = DEFERRED_REGISTER.register("get_slot_lock", () -> new SpellActionType<>(GetSlotLockAction::new, GetSlotLockAction::makeCodec));
 
     // delayed
     public static final DeferredHolder<SpellActionType<?>, SpellActionType<AddDelayedSpellAction>> ADD_DELAYED_SPELL = DEFERRED_REGISTER.register("add_delayed_spell", () -> new SpellActionType<>(AddDelayedSpellAction::new, AddDelayedSpellAction::makeCodec));

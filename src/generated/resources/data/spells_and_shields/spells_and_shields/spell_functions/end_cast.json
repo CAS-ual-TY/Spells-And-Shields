@@ -8,11 +8,24 @@
   },
   "f5/actions": [
     {
+      "type": "spells_and_shields:unlock_slots",
+      "activation": "_active",
+      "t/target": "_owner"
+    },
+    {
       "type": "spells_and_shields:remove_attribute_modifier",
       "activation": "_active",
       "d/string/attribute": "minecraft:generic.movement_speed",
       "d/string/id": "<< 'spells_and_shields:casting_' + spell_slot >>",
       "ts/targets": "_owner"
+    },
+    {
+      "type": "spells_and_shields:boolean_activation",
+      "a/to_activate": "_active",
+      "activation": "_active",
+      "d/boolean/activate_if_true": false,
+      "d/boolean/deactivate_if_false": true,
+      "d/boolean/input": "<< !delay_forced >>"
     }
   ]
 }

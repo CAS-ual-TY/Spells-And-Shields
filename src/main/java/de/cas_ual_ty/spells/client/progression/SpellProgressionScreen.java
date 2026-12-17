@@ -258,7 +258,7 @@ public class SpellProgressionScreen extends AbstractContainerScreen<SpellProgres
             {
                 SpellHolder.getSpellHolder(player).ifPresent(spellHolder ->
                 {
-                    if(spellHolder.getCooldown(slot) == 0)
+                    if(spellHolder.getCooldown(slot) == 0 && spellHolder.getLock(slot) == 0)
                     {
                         PacketDistributor.sendToServer(new RequestEquipSpellMessage((byte) slot, selectedSpellWidget.clickedWidget.fullSpellNodeId));
                         spellClicked(null);

@@ -50,6 +50,12 @@ public class PlayerAnimations
     public static final ResourceLocation WHIP_OFF = rl("whip_off");
     public static final ResourceLocation WHIP_1P = rl("whip_1p");
     public static final ResourceLocation WHIP_1P_OFF = rl("whip_1p_off");
+    /** casting: whip strike, then the arm stays extended (up to 30s), eg. while a whip is out */
+    public static final ResourceLocation WHIP_HOLD = rl("whip_hold");
+    public static final ResourceLocation WHIP_HOLD_1P = rl("whip_hold_1p");
+    /** casting over: the arm goes down from the whip_hold pose */
+    public static final ResourceLocation WHIP_RELEASE = rl("whip_release");
+    public static final ResourceLocation WHIP_RELEASE_1P = rl("whip_release_1p");
     
     public static final ResourceLocation THROW = rl("throw");
     public static final ResourceLocation THROW_OFF = rl("throw_off");

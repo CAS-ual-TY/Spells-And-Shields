@@ -1,11 +1,13 @@
 package de.cas_ual_ty.spells.capability;
 
 import de.cas_ual_ty.spells.progression.SpellTree;
+import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellTrees;
 import de.cas_ual_ty.spells.registers.Spells;
 import de.cas_ual_ty.spells.spell.Spell;
 import de.cas_ual_ty.spells.spell.SpellInstance;
 import de.cas_ual_ty.spells.spell.context.BuiltinEvents;
+import de.cas_ual_ty.spells.spell.context.BuiltinVariables;
 import de.cas_ual_ty.spells.spell.context.SpellContext;
 import de.cas_ual_ty.spells.spell.target.Target;
 import net.minecraft.core.BlockPos;
@@ -85,6 +87,12 @@ public class ChunkDelayedSpellHolder implements INBTSerializable<ListTag>
         activate(spell, spell.delayed().activation, ctx -> {}, ctx -> {});
     }
 
+    /** the main activation, ahead of time: removed by remove_delayed_spell with force_activate */
+    private void activateForced(PositionedDelayedSpell spell)
+    {
+        activate(spell, spell.delayed().activation, ctx -> ctx.setCtxVar(CtxVarTypes.BOOLEAN.get(), BuiltinVariables.DELAY_FORCED.name, true), ctx -> {});
+    }
+
     private void activate(PositionedDelayedSpell spell, String activation, Consumer<SpellContext> toContext, Consumer<SpellContext> fromContext)
     {
         SpellInstance s = spell.delayed().spell;
@@ -94,6 +102,7 @@ public class ChunkDelayedSpellHolder implements INBTSerializable<ListTag>
             s.runDelayed(level, Target.of(level, spell.position()), activation, spell.delayed().getTime(), spell.delayed().capturedVariables, spell.delayed().uuid, ctx ->
             {
                 ctx.setDelayedOwnerUuid(spell.delayed().ownerUuid);
+                ctx.setCtxVar(CtxVarTypes.BOOLEAN.get(), BuiltinVariables.DELAY_FORCED.name, false);
                 toContext.accept(ctx);
             }, fromContext);
         }
@@ -132,7 +141,7 @@ public class ChunkDelayedSpellHolder implements INBTSerializable<ListTag>
             {
                 if(forceActivate)
                 {
-                    activate(spell);
+                    activateForced(spell);
                 }
                 removed = true;
             }

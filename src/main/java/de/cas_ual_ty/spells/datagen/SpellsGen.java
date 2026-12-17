@@ -460,6 +460,12 @@ public class SpellsGen
         {
             spell.addParameter(INT, PARAM_COOLDOWN, DEFAULT_COOLDOWN);
         }
+        // every spell cast by key checks silence and the slot lock first (Java doesn't, spells may choose to ignore them)
+        String activeActivation = spell.getEvents().get(ACTIVE.toString());
+        if(activeActivation != null)
+        {
+            spell.getSpellActions().add(0, CallFunctionAction.make(activeActivation, getFunction(SpellFunctions.CHECK_CAN_CAST), Map.of(activeActivation, ACTIVE_INTERNAL), Map.of(), Map.of()));
+        }
         spell.getTooltip().addAll(0, makeTooltipHeader(spell, kind));
         if(debugSpells.contains(key))
         {
@@ -1281,26 +1287,56 @@ public class SpellsGen
                 .addAction(CallFunctionAction.make("shoot", getFunction(SpellFunctions.CONSUME_ITEM_WITH_REMAINDER), Map.of("shoot", ACTIVE_INTERNAL), Map.of(), Map.of(OWNER.toString(), OWNER_INTERNAL, "item", "_item"), List.<CtxVar<?>>of(new CtxVar<>(STRING, "_remainder", BuiltInRegistries.ITEM.getKey(Items.BUCKET).toString()))))
                 .addAction(GetEntityUUIDAction.make("shoot", OWNER, "owner_uuid_return"))
                 .addAction(CallFunctionAction.make("shoot", getFunction(SpellFunctions.BURN_MANA_COST), Map.of(), Map.of(), Map.of()))
-                .addAction(CallFunctionAction.make("shoot", getFunction(SpellFunctions.SET_COOLDOWN_COST), Map.of(), Map.of(), Map.of()))
+                // the whip is a cast: it lasts while the water is out (at most 50 ticks out + 100 back) and ends when it is back in the bucket
+                .addAction(CallFunctionAction.make("shoot", getFunction(SpellFunctions.START_CAST), Map.of("shoot", ACTIVE_INTERNAL), Map.of(), Map.of(), List.<CtxVar<?>>of(
+                        new CtxVar<>(INT, CAST_TIME_INTERNAL, 155),
+                        new CtxVar<>(STRING, "_cast_animation", PlayerAnimations.WHIP_HOLD.toString()),
+                        new CtxVar<>(STRING, "_cast_animation_1p", PlayerAnimations.WHIP_HOLD_1P.toString()),
+                        new CtxVar<>(STRING, "_end_animation", PlayerAnimations.WHIP_RELEASE.toString()),
+                        new CtxVar<>(STRING, "_end_animation_1p", PlayerAnimations.WHIP_RELEASE_1P.toString()))))
                 // guided by the caster's line of sight on the way out (same reach as before: 50 ticks * 2.0 = 100 blocks)
-                .addAction(ShootSaclosAction.make("shoot", OWNER, DOUBLE.reference("speed"), DOUBLE.immediate(15D), DOUBLE.immediate(64D), DOUBLE.immediate(180D), INT.immediate(50), "", "on_entity_hit", "", "projectile", null, List.of("owner_uuid_return", "refill_allowed"), "return", ""))
+                .addAction(ShootSaclosAction.make("shoot", OWNER, DOUBLE.reference("speed"), DOUBLE.immediate(15D), DOUBLE.immediate(64D), DOUBLE.immediate(180D), INT.immediate(50), "", "on_entity_hit", "", "projectile", null, List.of("owner_uuid_return", "refill_allowed", SPELL_SLOT.name, CAST_DATA_INTERNAL), "return", ""))
                 .addAction(fxTrail("shoot", "projectile", new String[] {"2673F2", "66BFFF"}, 10, 50, 0.02, 0.0, 0.01))
                 .addAction(fxCore("shoot", "projectile", new String[] {"2673F2", "66BFFF"}, 20, 0.18, 50))
                 .addAction(fxBurst("shoot", OWNER, new String[] {"2673F2", "66BFFF"}, 12, 0.12, 1.4, 14, 0.04))
                 .addAction(PlaySoundAction.make("shoot", OWNER, SoundEvents.BUCKET_EMPTY, ONE_D, ONE_D))
-                .addAction(PlayAnimationAction.make("shoot", OWNER, STRING.immediate(PlayerAnimations.WHIP.toString()), STRING.immediate(PlayerAnimations.WHIP_1P.toString())))
                 .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PROTECTED_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets", OWNER.toString(), "_source")))
                 .addAction(SourcedDamageAction.make("on_entity_hit", ENTITY_HIT, DOUBLE.reference("damage"), PROJECTILE))
                 .addAction(fxBurst("on_entity_hit", ENTITY_HIT, new String[] {"2673F2", "66BFFF"}, 18, 0.18, 1.0, 16, 0.05))
                 .addAction(CopyTargetsAction.make("return", "position", HIT_POSITION))
                 .addAction(SpawnParticlesAction.make("return", "position", ParticleTypes.SPLASH, INT.immediate(20), DOUBLE.immediate(0.3)))
                 .addAction(EntityUUIDTargetAction.make("return", "return_target", STRING.reference("owner_uuid_return")))
-                .addAction(HomeAction.make("return", "position", "return_target", DOUBLE.reference("speed"), INT.immediate(100), "dummy_block_hit", "on_entity_hit_return", "dummy_timeout", "projectile", null, List.of("owner_uuid_return", "refill_allowed")))
+                // the way back is not guided; any end other than reaching the caster loses the water
+                .addAction(HomeAction.make("return", "position", "return_target", DOUBLE.reference("speed"), INT.immediate(100), "stream_lost", "on_entity_hit_return", "stream_lost", "projectile", null, List.of("owner_uuid_return", "refill_allowed", SPELL_SLOT.name, CAST_DATA_INTERNAL)))
                 .addAction(fxTrail("return", "projectile", new String[] {"2673F2", "66BFFF"}, 10, 100, 0.02, 0.0, 0.01))
                 .addAction(fxCore("return", "projectile", new String[] {"2673F2", "66BFFF"}, 20, 0.18, 100))
                 .addAction(GetEntityTypeAction.make("on_entity_hit_return", ENTITY_HIT, "", "", "is_player"))
                 .addAction(GetEntityUUIDAction.make("on_entity_hit_return", ENTITY_HIT, "hit_uuid"))
-                .addAction(BooleanActivationAction.make("on_entity_hit_return", "refill", BOOLEAN.compile(" is_player && (hit_uuid == owner_uuid_return) && refill_allowed "), TRUE, FALSE))
+                .addAction(BooleanActivationAction.make("on_entity_hit_return", "returned", BOOLEAN.compile(" is_player && hit_uuid == owner_uuid_return "), TRUE, FALSE))
+                .addAction(BooleanActivationAction.make("on_entity_hit_return", "stream_lost", BOOLEAN.compile(" !is_player || hit_uuid != owner_uuid_return "), TRUE, FALSE))
+                // the return projectile has no owner: find the caster by UUID
+                .addAction(EntityUUIDTargetAction.make("returned", "player", STRING.reference("owner_uuid_return")))
+                .addAction(EntityUUIDTargetAction.make("stream_lost", "player", STRING.reference("owner_uuid_return")))
+                // back in the bucket: the cast is done - unless it was interrupted in the meantime, then the water is just gone
+                .addAction(CallFunctionAction.make("returned", getFunction(SpellFunctions.FINISH_CAST), Map.of("returned", ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
+                .addAction(CallFunctionAction.make("returned", getFunction(SpellFunctions.SET_COOLDOWN_COST), Map.of("returned", ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
+                .addAction(BooleanActivationAction.make("returned", "refill", BOOLEAN.compile(" refill_allowed "), TRUE, FALSE))
+                // the water ran out or hit something else on the way back: interrupted (any cast still going on, no damage needed)
+                .addAction(CallFunctionAction.make("stream_lost", getFunction(SpellFunctions.INTERRUPT_CAST), Map.of("stream_lost", ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL), List.<CtxVar<?>>of(new CtxVar<>(BOOLEAN, "_interrupt_on_zero_damage", true))))
+                .addAction(CallFunctionAction.make("stream_lost", getFunction(SpellFunctions.SET_COOLDOWN_COST), Map.of("stream_lost", ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
+                .addAction(PlaySoundAction.make("stream_lost", "player", STRING.immediate("minecraft:entity.generic.splash"), ONE_D, ONE_D))
+                .addAction(fxBurst("stream_lost", "player", new String[] {"2673F2", "66BFFF"}, 10, 0.1, 1.2, 12, 0.04))
+                // damage while the water is out (delayed run: holder, not owner); the water keeps flying, but is not caught anymore
+                .addAction(CopyTargetsAction.make(CAST_INTERRUPTED, "player", HOLDER))
+                .addAction(CallFunctionAction.make(CAST_INTERRUPTED, getFunction(SpellFunctions.INTERRUPT_CAST), Map.of(CAST_INTERRUPTED, ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
+                .addAction(CallFunctionAction.make(CAST_INTERRUPTED, getFunction(SpellFunctions.SET_COOLDOWN_COST), Map.of(CAST_INTERRUPTED, ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
+                .addAction(PlaySoundAction.make(CAST_INTERRUPTED, "player", STRING.immediate("minecraft:entity.generic.splash"), ONE_D, ONE_D))
+                .addAction(fxBurst(CAST_INTERRUPTED, "player", new String[] {"2673F2", "66BFFF"}, 10, 0.1, 1.2, 12, 0.04))
+                // safety net, the water should be back or lost by now: the cast time ran out
+                .addAction(CopyTargetsAction.make(CAST_FINISHED, "player", HOLDER))
+                .addAction(CallFunctionAction.make(CAST_FINISHED, getFunction(SpellFunctions.END_CAST), Map.of(CAST_FINISHED, ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
+                .addAction(CallFunctionAction.make(CAST_FINISHED, getFunction(SpellFunctions.SET_COOLDOWN_COST), Map.of(CAST_FINISHED, ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
+                .addAction(playAnimation(CAST_FINISHED, "player", PlayerAnimations.WHIP_RELEASE, PlayerAnimations.WHIP_RELEASE_1P))
                 .addAction(MainhandItemTargetAction.make("refill", ENTITY_HIT, "item"))
                 .addAction(ActivateAction.make("refill", "do_refill"))
                 .addAction(ItemEqualsAction.make("do_refill", "item", new ItemStack(Items.BUCKET), TRUE, ONE, INT.immediate(-1)))
@@ -1313,9 +1349,16 @@ public class SpellsGen
                 .addAction(GetItemAttributesAction.make("do_refill", "item", "item", "amount", "item_damage", "item_tag"))
                 .addAction(OverrideItemAction.make("do_refill", "item", ONE, INT.reference("amount"), TAG.immediate(new CompoundTag()), SpellsUtil.objectToString(Items.WATER_BUCKET, BuiltInRegistries.ITEM)))
                 .addAction(GiveItemAction.make("do_refill", "item", INT.compile(" amount - 1 "), INT.reference("amount"), TAG.immediate(new CompoundTag()), SpellsUtil.objectToString(Items.BUCKET, BuiltInRegistries.ITEM)))
-                .addAction(PlaySoundAction.make("do_refill", OWNER, SoundEvents.BUCKET_FILL, ONE_D, ONE_D))
-                .addAction(fxBurst("do_refill", OWNER, new String[] {"2673F2", "66BFFF"}, 10, 0.1, 1.2, 12, 0.04))
+                .addAction(PlaySoundAction.make("do_refill", "player", SoundEvents.BUCKET_FILL, ONE_D, ONE_D))
+                .addAction(fxBurst("do_refill", "player", new String[] {"2673F2", "66BFFF"}, 10, 0.1, 1.2, 12, 0.04))
+                // unequip has no cast data: hand over the end animation
+                .addAction(CallFunctionAction.make(ON_UNEQUIP, getFunction(SpellFunctions.INTERRUPT_CAST), Map.of(ON_UNEQUIP.toString(), ACTIVE_INTERNAL), Map.of(), Map.of(), List.<CtxVar<?>>of(new CtxVar<>(TAG, CAST_DATA_INTERNAL, net.minecraft.Util.make(new CompoundTag(), t ->
+                {
+                    t.putString(CAST_DATA_END_ANIMATION, PlayerAnimations.WHIP_RELEASE.toString());
+                    t.putString(CAST_DATA_END_ANIMATION_1P, PlayerAnimations.WHIP_RELEASE_1P.toString());
+                })))))
                 .addEventHook(ACTIVE)
+                .addEventHook(ON_UNEQUIP)
                 .addTooltip(Component.translatable(Spells.KEY_WATER_WHIP_DESC))
                 .addTooltip(Component.empty())
                 .addTooltip(itemCostTitle(KEY_HAND_ITEM_COST_TITLE))

@@ -1,0 +1,40 @@
+{
+  "f1/parameters": [
+    {
+      "type": "spells_and_shields:tag",
+      "value": {},
+      "var/name": "_cast_data"
+    }
+  ],
+  "f2/map_activations": {
+    "active": "_active"
+  },
+  "f3/map_variables": {
+    "_cast_data": "_cast_data"
+  },
+  "f4/map_targets": {
+    "owner": "_owner"
+  },
+  "f5/actions": [
+    {
+      "type": "spells_and_shields:check_has_delayed_spell",
+      "activation": "_active",
+      "d/string/uuid": "<< uuid_from_string('cast' + spell_slot) >>",
+      "t/target": "_owner"
+    },
+    {
+      "type": "spells_and_shields:remove_delayed_spell",
+      "activation": "_active",
+      "d/boolean/force_activate": true,
+      "d/string/uuid": "<< uuid_from_string('cast' + spell_slot) >>",
+      "ts/targets": "_owner"
+    },
+    {
+      "type": "spells_and_shields:play_animation",
+      "activation": "_active",
+      "d/string/first_person_animation": "<< nbt_contains(_cast_data, 'cast_end_animation_1p') ? get_nbt_string(_cast_data, 'cast_end_animation_1p') : 'spells_and_shields:cast_lower_1p' >>",
+      "d/string/third_person_animation": "<< nbt_contains(_cast_data, 'cast_end_animation') ? get_nbt_string(_cast_data, 'cast_end_animation') : 'spells_and_shields:cast_lower' >>",
+      "ts/targets": "_owner"
+    }
+  ]
+}

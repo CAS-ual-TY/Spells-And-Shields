@@ -106,6 +106,8 @@ public class PlayerAnimationsGen implements DataProvider
                 writePair(output, PlayerAnimations.SPREAD, PlayerAnimations.SPREAD_1P, spread(), spread1p()),
                 writePair(output, PlayerAnimations.CAST_RAISE, PlayerAnimations.CAST_RAISE_1P, castRaise(), castRaise1p()),
                 writePair(output, PlayerAnimations.CAST_LOWER, PlayerAnimations.CAST_LOWER_1P, castLower(), castLower1p()),
+                writePair(output, PlayerAnimations.WHIP_HOLD, PlayerAnimations.WHIP_HOLD_1P, whipHold(), whipHold1p()),
+                writePair(output, PlayerAnimations.WHIP_RELEASE, PlayerAnimations.WHIP_RELEASE_1P, whipRelease(), whipRelease1p()),
                 writePairWithOff(output, PlayerAnimations.WHIP, PlayerAnimations.WHIP_OFF, PlayerAnimations.WHIP_1P, PlayerAnimations.WHIP_1P_OFF, whip(), reverse(whip()), whip1p(), reverse(whip1p())),
                 writePairWithOff(output, PlayerAnimations.THROW, PlayerAnimations.THROW_OFF, PlayerAnimations.THROW_1P, PlayerAnimations.THROW_1P_OFF, throwing(), reverse(throwing()), throwing1p(), reverse(throwing1p()))
         );
@@ -644,6 +646,102 @@ public class PlayerAnimationsGen implements DataProvider
         ));
 
         animation.add("bones", bothArms(rightArm));
+        return animation;
+    }
+
+    // whip_hold: the extended pose after the strike, held; whip_release starts from it
+    protected static final double[] WHIP_HOLD_POSE = {-55, 15, -5};
+    protected static final double[] WHIP_HOLD_POSE_1P = {-75, 10, 5};
+    protected static final double[] WHIP_HOLD_POSE_1P_POSITION = {0, 0, -5};
+
+    /**
+     * Like {@link #whip()} up to the strike, but the arm then stays extended for {@link #CAST_HOLD} seconds instead of
+     * going back down: it is meant to be replaced, eg. by {@link #whipRelease()} when the cast ends.
+     */
+    protected JsonObject whipHold()
+    {
+        JsonObject animation = animation(CAST_HOLD, false);
+
+        JsonObject bones = new JsonObject();
+        bones.add(RIGHT_ARM, bone(ROTATION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.2", eased(-170, -15, 15, EASE_IN_CUBIC),
+                "0.32", eased(-45, 15, -5, EASE_OUT_QUAD),
+                "0.38", vec(WHIP_HOLD_POSE[0], WHIP_HOLD_POSE[1], WHIP_HOLD_POSE[2]),
+                String.valueOf(CAST_HOLD), vec(WHIP_HOLD_POSE[0], WHIP_HOLD_POSE[1], WHIP_HOLD_POSE[2])
+        )));
+        bones.add(BODY, bone(ROTATION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.2", eased(0, 15, 0, EASE_IN_CUBIC),
+                "0.32", eased(0, -20, 0, EASE_IN_OUT_SINE),
+                "0.6", vec(0, 0, 0),
+                String.valueOf(CAST_HOLD), vec(0, 0, 0)
+        )));
+        animation.add("bones", bones);
+
+        return animation;
+    }
+
+    protected JsonObject whipHold1p()
+    {
+        JsonObject animation = animation(CAST_HOLD, false);
+
+        JsonObject rightArm = new JsonObject();
+        rightArm.add(ROTATION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.15", eased(-150, 10, 10, EASE_IN_CUBIC),
+                "0.27", eased(-70, 10, 5, EASE_OUT_QUAD),
+                "0.4", vec(WHIP_HOLD_POSE_1P[0], WHIP_HOLD_POSE_1P[1], WHIP_HOLD_POSE_1P[2]),
+                String.valueOf(CAST_HOLD), vec(WHIP_HOLD_POSE_1P[0], WHIP_HOLD_POSE_1P[1], WHIP_HOLD_POSE_1P[2])
+        ));
+        rightArm.add(POSITION, track(
+                "0.0", eased(0, 0, 0, EASE_OUT_QUAD),
+                "0.15", eased(0, 3, 3, EASE_IN_CUBIC),
+                "0.27", eased(0, 0, -6, EASE_OUT_QUAD),
+                "0.4", vec(WHIP_HOLD_POSE_1P_POSITION[0], WHIP_HOLD_POSE_1P_POSITION[1], WHIP_HOLD_POSE_1P_POSITION[2]),
+                String.valueOf(CAST_HOLD), vec(WHIP_HOLD_POSE_1P_POSITION[0], WHIP_HOLD_POSE_1P_POSITION[1], WHIP_HOLD_POSE_1P_POSITION[2])
+        ));
+
+        JsonObject bones = new JsonObject();
+        bones.add(RIGHT_ARM, rightArm);
+        animation.add("bones", bones);
+
+        return animation;
+    }
+
+    /** From the {@link #whipHold()} pose back down. */
+    protected JsonObject whipRelease()
+    {
+        JsonObject animation = animation(0.3, false);
+
+        JsonObject bones = new JsonObject();
+        bones.add(RIGHT_ARM, bone(ROTATION, track(
+                "0.0", eased(WHIP_HOLD_POSE[0], WHIP_HOLD_POSE[1], WHIP_HOLD_POSE[2], EASE_IN_QUAD),
+                "0.3", vec(0, 0, 0)
+        )));
+        animation.add("bones", bones);
+
+        return animation;
+    }
+
+    protected JsonObject whipRelease1p()
+    {
+        JsonObject animation = animation(0.3, false);
+
+        JsonObject rightArm = new JsonObject();
+        rightArm.add(ROTATION, track(
+                "0.0", eased(WHIP_HOLD_POSE_1P[0], WHIP_HOLD_POSE_1P[1], WHIP_HOLD_POSE_1P[2], EASE_IN_QUAD),
+                "0.3", vec(0, 0, 0)
+        ));
+        rightArm.add(POSITION, track(
+                "0.0", eased(WHIP_HOLD_POSE_1P_POSITION[0], WHIP_HOLD_POSE_1P_POSITION[1], WHIP_HOLD_POSE_1P_POSITION[2], EASE_IN_QUAD),
+                "0.3", vec(0, 0, 0)
+        ));
+
+        JsonObject bones = new JsonObject();
+        bones.add(RIGHT_ARM, rightArm);
+        animation.add("bones", bones);
+
         return animation;
     }
 

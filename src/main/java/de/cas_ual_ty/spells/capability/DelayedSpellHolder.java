@@ -2,10 +2,12 @@ package de.cas_ual_ty.spells.capability;
 
 import com.google.common.collect.Lists;
 import de.cas_ual_ty.spells.progression.SpellTree;
+import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellTrees;
 import de.cas_ual_ty.spells.registers.Spells;
 import de.cas_ual_ty.spells.spell.Spell;
 import de.cas_ual_ty.spells.spell.SpellInstance;
+import de.cas_ual_ty.spells.spell.context.BuiltinVariables;
 import de.cas_ual_ty.spells.spell.context.SpellContext;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
@@ -67,6 +69,12 @@ public class DelayedSpellHolder implements INBTSerializable<ListTag>
         activate(spell, spell.activation, ctx -> {}, ctx -> {});
     }
 
+    /** the main activation, ahead of time: removed by remove_delayed_spell with force_activate */
+    private void activateForced(DelayedSpell spell)
+    {
+        activate(spell, spell.activation, ctx -> ctx.setCtxVar(CtxVarTypes.BOOLEAN.get(), BuiltinVariables.DELAY_FORCED.name, true), ctx -> {});
+    }
+
     private void activate(DelayedSpell spell, String activation, Consumer<SpellContext> toContext, Consumer<SpellContext> fromContext)
     {
         SpellInstance s = spell.spell;
@@ -75,6 +83,7 @@ public class DelayedSpellHolder implements INBTSerializable<ListTag>
             s.runDelayed(holder.level(), holder, activation, spell.getTime(), spell.capturedVariables, spell.uuid, ctx ->
             {
                 ctx.setDelayedOwnerUuid(spell.ownerUuid);
+                ctx.setCtxVar(CtxVarTypes.BOOLEAN.get(), BuiltinVariables.DELAY_FORCED.name, false);
                 toContext.accept(ctx);
             }, fromContext);
         }
@@ -107,7 +116,7 @@ public class DelayedSpellHolder implements INBTSerializable<ListTag>
             {
                 if(forceActivate)
                 {
-                    activate(spell);
+                    activateForced(spell);
                 }
                 removed = true;
             }
