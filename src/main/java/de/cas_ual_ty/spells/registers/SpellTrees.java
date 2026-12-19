@@ -152,6 +152,8 @@ public class SpellTrees
                 .add(spellGetter.apply(Spells.GROWTH)).levelCost(20).learnRequirements(bookshelves(20))
                 .add(spellGetter.apply(Spells.SUMMON_GUARDIAN)).levelCost(30).learnRequirements(bookshelves(28))
                 .leaf()
+                .add(spellGetter.apply(Spells.SUMMON_ANIMAL)).levelCost(20).learnRequirements(bookshelves(20))
+                .leaf()
                 .leaf()
                 .add(spellGetter.apply(Spells.PERMANENT_AQUA_RESISTANCE)).levelCost(20).learnRequirements(bookshelves(20))
                 .leaf()
@@ -196,6 +198,8 @@ public class SpellTrees
                 .add(spellGetter.apply(Spells.SPIT_METAL)).levelCost(10).learnRequirements(bookshelves(12))
                 .add(spellGetter.apply(Spells.TREMOR)).levelCost(15).learnRequirements(bookshelves(16))
                 .add(spellGetter.apply(Spells.MAGNETISM)).levelCost(20).learnRequirements(bookshelves(20))
+                .leaf()
+                .add(spellGetter.apply(Spells.EVOKER_FANGS)).levelCost(20).learnRequirements(bookshelves(20))
                 .leaf()
                 .leaf()
                 .finish();
