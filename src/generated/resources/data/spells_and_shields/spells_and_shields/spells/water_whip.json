@@ -245,7 +245,7 @@
         },
         {
           "type": "spells_and_shields:int",
-          "value": 50,
+          "value": 70,
           "var/name": "fx_lifetime"
         },
         {
@@ -492,7 +492,7 @@
         },
         {
           "type": "spells_and_shields:int",
-          "value": 100,
+          "value": 120,
           "var/name": "fx_lifetime"
         },
         {

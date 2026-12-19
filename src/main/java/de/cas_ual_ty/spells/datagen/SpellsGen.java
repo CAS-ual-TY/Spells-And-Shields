@@ -1296,7 +1296,7 @@ public class SpellsGen
                         new CtxVar<>(STRING, "_end_animation_1p", PlayerAnimations.WHIP_RELEASE_1P.toString()))))
                 // guided by the caster's line of sight on the way out (same reach as before: 50 ticks * 2.0 = 100 blocks)
                 .addAction(ShootSaclosAction.make("shoot", OWNER, DOUBLE.reference("speed"), DOUBLE.immediate(15D), DOUBLE.immediate(64D), DOUBLE.immediate(180D), INT.immediate(50), "", "on_entity_hit", "", "projectile", null, List.of("owner_uuid_return", "refill_allowed", SPELL_SLOT.name, CAST_DATA_INTERNAL), "return", ""))
-                .addAction(fxTrail("shoot", "projectile", new String[] {"2673F2", "66BFFF"}, 10, 50, 0.02, 0.0, 0.01))
+                .addAction(fxTrail("shoot", "projectile", new String[] {"2673F2", "66BFFF"}, 10, 70, 0.02, 0.0, 0.01))
                 .addAction(fxCore("shoot", "projectile", new String[] {"2673F2", "66BFFF"}, 20, 0.18, 50))
                 .addAction(fxBurst("shoot", OWNER, new String[] {"2673F2", "66BFFF"}, 12, 0.12, 1.4, 14, 0.04))
                 .addAction(PlaySoundAction.make("shoot", OWNER, SoundEvents.BUCKET_EMPTY, ONE_D, ONE_D))
@@ -1308,7 +1308,7 @@ public class SpellsGen
                 .addAction(EntityUUIDTargetAction.make("return", "return_target", STRING.reference("owner_uuid_return")))
                 // the way back is not guided; any end other than reaching the caster loses the water
                 .addAction(HomeAction.make("return", "position", "return_target", DOUBLE.reference("speed"), INT.immediate(100), "stream_lost", "on_entity_hit_return", "stream_lost", "projectile", null, List.of("owner_uuid_return", "refill_allowed", SPELL_SLOT.name, CAST_DATA_INTERNAL)))
-                .addAction(fxTrail("return", "projectile", new String[] {"2673F2", "66BFFF"}, 10, 100, 0.02, 0.0, 0.01))
+                .addAction(fxTrail("return", "projectile", new String[] {"2673F2", "66BFFF"}, 10, 120, 0.02, 0.0, 0.01))
                 .addAction(fxCore("return", "projectile", new String[] {"2673F2", "66BFFF"}, 20, 0.18, 100))
                 .addAction(GetEntityTypeAction.make("on_entity_hit_return", ENTITY_HIT, "", "", "is_player"))
                 .addAction(GetEntityUUIDAction.make("on_entity_hit_return", ENTITY_HIT, "hit_uuid"))
