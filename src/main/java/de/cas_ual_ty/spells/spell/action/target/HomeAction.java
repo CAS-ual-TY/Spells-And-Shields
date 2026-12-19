@@ -11,7 +11,7 @@ import de.cas_ual_ty.spells.spell.action.base.AffectSingleTypeAction;
 import de.cas_ual_ty.spells.spell.action.variable.PackTagAction;
 import de.cas_ual_ty.spells.spell.context.SpellContext;
 import de.cas_ual_ty.spells.spell.context.TargetGroup;
-import de.cas_ual_ty.spells.spell.projectile.HomingSpellProjectile;
+import de.cas_ual_ty.spells.spell.projectile.ChasingSpellProjectile;
 import de.cas_ual_ty.spells.spell.target.ITargetType;
 import de.cas_ual_ty.spells.spell.target.PositionTarget;
 import de.cas_ual_ty.spells.spell.target.Target;
@@ -171,7 +171,7 @@ public class HomeAction extends AffectSingleTypeAction<PositionTarget>
             {
                 ctx.getTargetGroup(target).forEachTypeSafe(TargetTypes.ENTITY.get(), target ->
                 {
-                    HomingSpellProjectile e = HomingSpellProjectile.home(ctx.level, source1.getPosition(), null, target.getEntity(), ctx.spell, velocity.floatValue(), timeout, blockHitActivation, entityHitActivation, timeoutActivation, particle.orElse(null));
+                    ChasingSpellProjectile e = ChasingSpellProjectile.chase(ctx.level, source1.getPosition(), null, target.getEntity(), ctx.spell, velocity.floatValue(), timeout, blockHitActivation, entityHitActivation, timeoutActivation, particle.orElse(null));
                     if(e != null)
                     {
                         e.setCapturedVariables(PackTagAction.packCapturedVariables(ctx, capturedVariables));

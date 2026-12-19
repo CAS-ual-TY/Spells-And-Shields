@@ -14,17 +14,17 @@ import net.minecraft.world.phys.Vec3;
 import javax.annotation.Nullable;
 import java.util.UUID;
 
-public class HomingSpellProjectile extends SpellProjectile
+public class ChasingSpellProjectile extends SpellProjectile
 {
     protected UUID targetUUID;
     protected Entity cachedTarget;
 
-    public HomingSpellProjectile(EntityType<? extends HomingSpellProjectile> entityType, Level level)
+    public ChasingSpellProjectile(EntityType<? extends ChasingSpellProjectile> entityType, Level level)
     {
         super(entityType, level);
     }
 
-    public HomingSpellProjectile(EntityType<? extends AbstractHurtingProjectile> pEntityType, Level pLevel, SpellInstance spell, int timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, ParticleOptions particle)
+    public ChasingSpellProjectile(EntityType<? extends AbstractHurtingProjectile> pEntityType, Level pLevel, SpellInstance spell, int timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, ParticleOptions particle)
     {
         super(pEntityType, pLevel, spell, timeout, blockHitActivation, entityHitActivation, timeoutActivation, particle);
     }
@@ -35,7 +35,7 @@ public class HomingSpellProjectile extends SpellProjectile
         setTarget(target);
     }
 
-    public void home(float velocity)
+    public void chase(float velocity)
     {
         Vec3 direction = cachedTarget.getEyePosition().subtract(position()).normalize();
         shoot(direction.x, direction.y, direction.z, velocity, 0F);
@@ -47,7 +47,7 @@ public class HomingSpellProjectile extends SpellProjectile
         if(getTarget() != null && !getTarget().isRemoved())
         {
             Vec3 movement = getDeltaMovement();
-            home((float) movement.length());
+            chase((float) movement.length());
         }
 
         super.tick();
@@ -97,13 +97,13 @@ public class HomingSpellProjectile extends SpellProjectile
         }
     }
 
-    public static HomingSpellProjectile home(Level level0, Vec3 position, @Nullable Entity source, Entity target, SpellInstance spell, float velocity, int timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, ParticleOptions particle)
+    public static ChasingSpellProjectile chase(Level level0, Vec3 position, @Nullable Entity source, Entity target, SpellInstance spell, float velocity, int timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, ParticleOptions particle)
     {
         if(level0 instanceof ServerLevel level)
         {
             Vec3 direction = target.getEyePosition().subtract(position).normalize();
 
-            HomingSpellProjectile projectile = new HomingSpellProjectile(BuiltInRegisters.HOMING_SPELL_PROJECTILE.get(), level, spell, timeout, blockHitActivation, entityHitActivation, timeoutActivation, particle);
+            ChasingSpellProjectile projectile = new ChasingSpellProjectile(BuiltInRegisters.CHASING_SPELL_PROJECTILE.get(), level, spell, timeout, blockHitActivation, entityHitActivation, timeoutActivation, particle);
             projectile.setOwnerAndTarget(source, target);
 
             projectile.moveTo(position.x, position.y, position.z, 0F, 0F);
@@ -119,8 +119,8 @@ public class HomingSpellProjectile extends SpellProjectile
         return null;
     }
 
-    public static HomingSpellProjectile home(Entity source, Entity target, SpellInstance spell, float velocity, int timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, ParticleOptions particle)
+    public static ChasingSpellProjectile chase(Entity source, Entity target, SpellInstance spell, float velocity, int timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, ParticleOptions particle)
     {
-        return home(source.level(), source.getEyePosition(), source, target, spell, velocity, timeout, blockHitActivation, entityHitActivation, timeoutActivation, particle);
+        return chase(source.level(), source.getEyePosition(), source, target, spell, velocity, timeout, blockHitActivation, entityHitActivation, timeoutActivation, particle);
     }
 }
