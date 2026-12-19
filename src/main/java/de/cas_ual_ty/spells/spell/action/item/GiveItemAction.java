@@ -29,8 +29,8 @@ public class GiveItemAction extends AffectTypeAction<PlayerTarget>
         ActionCodecBuilder<GiveItemAction> codecBuilder = new ActionCodecBuilder<>();
         var field0 = codecBuilder.field(activationCodec());
         var field1 = codecBuilder.field(multiTargetsCodec());
-        var field2 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("amount")), GiveItemAction::getAmount);
-        var field3 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("damage")), GiveItemAction::getDamage);
+        var field2 = codecBuilder.optionalField(CtxVarTypes.INT.get().refCodec(), ParamNames.paramInt("amount"), CtxVarTypes.INT.get().immediate(1), GiveItemAction::getAmount);
+        var field3 = codecBuilder.optionalField(CtxVarTypes.INT.get().refCodec(), ParamNames.paramInt("damage"), CtxVarTypes.INT.get().immediate(0), GiveItemAction::getDamage);
         var field4 = codecBuilder.field(CtxVarTypes.TAG.get().optionalRefCodec(ParamNames.paramTag("tag")), GiveItemAction::getTag);
         var field5 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("item")), GiveItemAction::getItem);
         return codecBuilder.build(values ->

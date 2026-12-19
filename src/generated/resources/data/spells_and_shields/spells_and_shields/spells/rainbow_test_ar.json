@@ -87,10 +87,6 @@
     {
       "type": "spells_and_shields:shoot",
       "activation": "active",
-      "ad/block_hit_activation": "",
-      "ad/entity_hit_activation": "",
-      "ad/timeout_activation": "",
-      "d/double/inaccuracy": 0.0,
       "d/double/velocity": "<<speed>>",
       "d/int/timeout": 200,
       "t/source": "owner",
@@ -106,7 +102,6 @@
         "h_distance"
       ],
       "d/int/count": "<<rows * columns>>",
-      "d/int/delay": 0,
       "d/int/period": 1,
       "d/int/total_lifetime": 200,
       "d/string/position_attach_mode": "absolute",
@@ -131,7 +126,6 @@
       "p1/initial_position": "vec3(0, v_distance * (r - 2.5), (c * length(source_motion)) / columns)",
       "p2/motion": "vec3(0.0, 0.0, 0.0)",
       "p3/color": "colour",
-      "p4/alpha": "1.0",
       "ts/targets": "projectile"
     }
   ]

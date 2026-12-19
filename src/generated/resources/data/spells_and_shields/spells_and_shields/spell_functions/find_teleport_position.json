@@ -117,31 +117,24 @@
       "type": "spells_and_shields:get_block",
       "activation": "_active",
       "t/target": "_below",
-      "var/block": "",
-      "var/block_state": "",
       "var/is_air": "_below_is_air"
     },
     {
       "type": "spells_and_shields:get_block",
       "activation": "_active",
       "t/target": "_feet",
-      "var/block": "",
-      "var/block_state": "",
       "var/is_air": "_feet_is_air"
     },
     {
       "type": "spells_and_shields:get_block",
       "activation": "_active",
       "t/target": "_head",
-      "var/block": "",
-      "var/block_state": "",
       "var/is_air": "_head_is_air"
     },
     {
       "type": "spells_and_shields:boolean_activation",
       "a/to_activate": "_success",
       "activation": "_active",
-      "d/boolean/activate_if_true": true,
       "d/boolean/deactivate_if_false": true,
       "d/boolean/input": "<< !_below_is_air && _feet_is_air && _head_is_air >>"
     },
@@ -158,16 +151,12 @@
     {
       "type": "spells_and_shields:pick_target",
       "activation": "_active",
-      "boolean/random": false,
-      "boolean/remove": true,
       "td/destination": "_below",
       "ts/source": "_feet"
     },
     {
       "type": "spells_and_shields:pick_target",
       "activation": "_active",
-      "boolean/random": false,
-      "boolean/remove": true,
       "td/destination": "_feet",
       "ts/source": "_head"
     },

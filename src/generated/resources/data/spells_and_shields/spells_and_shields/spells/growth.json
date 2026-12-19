@@ -153,8 +153,6 @@
     {
       "type": "spells_and_shields:use_item_on_block",
       "activation": "success",
-      "boolean/offhand": false,
-      "direction": "up",
       "item": {
         "count": 1,
         "id": "minecraft:bone_meal"
@@ -251,8 +249,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "success",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:item.bone_meal.use",
       "ts/targets": "owner"
     },

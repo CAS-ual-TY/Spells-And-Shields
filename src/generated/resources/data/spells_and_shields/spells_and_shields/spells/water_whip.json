@@ -207,19 +207,14 @@
     {
       "type": "spells_and_shields:shoot_saclos",
       "activation": "shoot",
-      "ad/block_hit_activation": "",
       "ad/entity_hit_activation": "on_entity_hit",
       "ad/hit_activation": "return",
-      "ad/timeout_activation": "",
       "captured_variables": [
         "owner_uuid_return",
         "refill_allowed",
         "spell_slot",
         "_cast_data"
       ],
-      "d/double/max_angle": 180.0,
-      "d/double/max_range": 64.0,
-      "d/double/turn_rate": 15.0,
       "d/double/velocity": "<<speed>>",
       "d/int/timeout": 50,
       "t/source": "owner",
@@ -362,8 +357,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "shoot",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:item.bucket.empty",
       "ts/targets": "owner"
     },
@@ -382,7 +375,6 @@
     {
       "type": "spells_and_shields:sourced_damage",
       "activation": "on_entity_hit",
-      "d/boolean/direct": true,
       "d/double/damage": "<<damage>>",
       "t/source": "projectile",
       "ts/targets": "entity_hit"
@@ -565,8 +557,6 @@
       "type": "spells_and_shields:get_entity_type",
       "activation": "on_entity_hit_return",
       "t/source": "entity_hit",
-      "var/entity_type": "",
-      "var/is_living": "",
       "var/is_player": "is_player"
     },
     {
@@ -579,16 +569,12 @@
       "type": "spells_and_shields:boolean_activation",
       "a/to_activate": "returned",
       "activation": "on_entity_hit_return",
-      "d/boolean/activate_if_true": true,
-      "d/boolean/deactivate_if_false": false,
       "d/boolean/input": "<< is_player && hit_uuid == owner_uuid_return >>"
     },
     {
       "type": "spells_and_shields:boolean_activation",
       "a/to_activate": "stream_lost",
       "activation": "on_entity_hit_return",
-      "d/boolean/activate_if_true": true,
-      "d/boolean/deactivate_if_false": false,
       "d/boolean/input": "<< !is_player || hit_uuid != owner_uuid_return >>"
     },
     {
@@ -629,8 +615,6 @@
       "type": "spells_and_shields:boolean_activation",
       "a/to_activate": "refill",
       "activation": "returned",
-      "d/boolean/activate_if_true": true,
-      "d/boolean/deactivate_if_false": false,
       "d/boolean/input": "<< refill_allowed >>"
     },
     {
@@ -665,8 +649,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "stream_lost",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:block.glass.break",
       "ts/targets": "player"
     },
@@ -749,8 +731,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "interrupted",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:block.glass.break",
       "ts/targets": "player"
     },
@@ -853,7 +833,6 @@
       "activation": "do_refill",
       "d/boolean/ignore_tag": true,
       "d/int/minimum_count": 1,
-      "d/int/minimum_durability": -1,
       "item": {
         "count": 1,
         "id": "minecraft:bucket"
@@ -891,7 +870,6 @@
       "activation": "do_refill",
       "d/boolean/ignore_tag": true,
       "d/int/minimum_count": 1,
-      "d/int/minimum_durability": -1,
       "item": {
         "count": 1,
         "id": "minecraft:bucket"
@@ -928,8 +906,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "do_refill",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:item.bucket.fill",
       "ts/targets": "player"
     },

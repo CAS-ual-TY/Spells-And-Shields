@@ -34,12 +34,12 @@ public class ShootAltAction extends AffectSingleTypeAction<PositionTarget>
         var field0 = codecBuilder.field(activationCodec());
         var field1 = codecBuilder.field(sourceCodec());
         var field2 = codecBuilder.field(CtxVarTypes.VEC3.get().refCodec().fieldOf(ParamNames.paramVec3("velocity")), ShootAltAction::getVelocity);
-        var field3 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("inaccuracy")), ShootAltAction::getInaccuracy);
+        var field3 = codecBuilder.optionalField(CtxVarTypes.DOUBLE.get().refCodec(), ParamNames.paramDouble("inaccuracy"), CtxVarTypes.DOUBLE.get().immediate(0D), ShootAltAction::getInaccuracy);
         var field4 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("timeout")), ShootAltAction::getTimeout);
-        var field5 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.asynchronousActivation("block_hit_activation")), ShootAltAction::getBlockHitActivation);
-        var field6 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.asynchronousActivation("entity_hit_activation")), ShootAltAction::getEntityHitActivation);
-        var field7 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.asynchronousActivation("timeout_activation")), ShootAltAction::getTimeoutActivation);
-        var field8 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.destinationTarget("projectile")), ShootAltAction::getProjectileDestination);
+        var field5 = codecBuilder.optionalField(Codec.STRING, ParamNames.asynchronousActivation("block_hit_activation"), "", ShootAltAction::getBlockHitActivation);
+        var field6 = codecBuilder.optionalField(Codec.STRING, ParamNames.asynchronousActivation("entity_hit_activation"), "", ShootAltAction::getEntityHitActivation);
+        var field7 = codecBuilder.optionalField(Codec.STRING, ParamNames.asynchronousActivation("timeout_activation"), "", ShootAltAction::getTimeoutActivation);
+        var field8 = codecBuilder.optionalField(Codec.STRING, ParamNames.destinationTarget("projectile"), "", ShootAltAction::getProjectileDestination);
         var field9 = codecBuilder.field(ParticleTypes.CODEC.optionalFieldOf("particle"), ShootAltAction::getParticle);
         var field10 = codecBuilder.field(Codec.STRING.optionalFieldOf(ParamNames.singleTarget("shooter")).xmap(o -> o.orElse(""), s -> s.isEmpty() ? Optional.empty() : Optional.of(s)), ShootAltAction::getShooter, ParamNames.singleTarget("shooter"), Codec.STRING, "");
         var field11 = codecBuilder.optionalField(Codec.STRING.listOf(), "captured_variables", List.of(), ShootAltAction::getCapturedVariables);

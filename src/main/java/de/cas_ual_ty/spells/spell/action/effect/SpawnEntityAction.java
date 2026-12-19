@@ -30,11 +30,11 @@ public class SpawnEntityAction extends SpellAction
     {
         ActionCodecBuilder<SpawnEntityAction> codecBuilder = new ActionCodecBuilder<>();
         var field0 = codecBuilder.field(activationCodec());
-        var field1 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.destinationTarget("entity")), SpawnEntityAction::getEntity);
+        var field1 = codecBuilder.optionalField(Codec.STRING, ParamNames.destinationTarget("entity"), "", SpawnEntityAction::getEntity);
         var field2 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("entity_type")), SpawnEntityAction::getEntityType);
         var field3 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.singleTarget("position")), SpawnEntityAction::getPosition);
         var field4 = codecBuilder.field(CtxVarTypes.VEC3.get().refCodec().fieldOf(ParamNames.paramVec3("direction")), SpawnEntityAction::getDirection);
-        var field5 = codecBuilder.field(CtxVarTypes.VEC3.get().refCodec().fieldOf(ParamNames.paramVec3("motion")), SpawnEntityAction::getMotion);
+        var field5 = codecBuilder.optionalField(CtxVarTypes.VEC3.get().refCodec(), ParamNames.paramVec3("motion"), CtxVarTypes.VEC3.get().immediate(Vec3.ZERO), SpawnEntityAction::getMotion);
         var field6 = codecBuilder.field(CtxVarTypes.TAG.get().optionalRefCodec(ParamNames.paramTag("tag")), SpawnEntityAction::getTag);
         return codecBuilder.build(values ->
         {

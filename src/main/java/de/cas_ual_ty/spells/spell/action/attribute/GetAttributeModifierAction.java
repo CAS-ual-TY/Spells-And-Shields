@@ -28,9 +28,9 @@ public class GetAttributeModifierAction extends AffectSingleTypeAction<LivingEnt
         var field1 = codecBuilder.field(singleTargetCodec());
         var field2 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("attribute")), GetAttributeModifierAction::getAttribute);
         var field3 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("id")), GetAttributeModifierAction::getId);
-        var field4 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("is_present")), GetAttributeModifierAction::getIsPresent);
-        var field5 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("amount")), GetAttributeModifierAction::getAmount);
-        var field6 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("operation")), GetAttributeModifierAction::getOperation);
+        var field4 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("is_present"), "", GetAttributeModifierAction::getIsPresent);
+        var field5 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("amount"), "", GetAttributeModifierAction::getAmount);
+        var field6 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("operation"), "", GetAttributeModifierAction::getOperation);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

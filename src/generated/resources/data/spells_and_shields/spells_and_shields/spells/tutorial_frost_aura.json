@@ -168,8 +168,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "remove",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:block.powder_snow.break",
       "ts/targets": "player"
     },
@@ -204,8 +202,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "started",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:entity.player.hurt_freeze",
       "ts/targets": "player"
     },
@@ -231,9 +227,6 @@
     {
       "type": "spells_and_shields:apply_mob_effect",
       "activation": "apply",
-      "d/boolean/ambient": false,
-      "d/boolean/showIcon": true,
-      "d/boolean/visible": true,
       "d/int/amplifier": 1,
       "d/int/duration": 30,
       "d/string/mob_effect": "minecraft:slowness",

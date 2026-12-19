@@ -11,43 +11,29 @@
       "type": "spells_and_shields:boolean_activation",
       "a/to_activate": "_no_pvp",
       "activation": "_active",
-      "d/boolean/activate_if_true": true,
-      "d/boolean/deactivate_if_false": false,
       "d/boolean/input": "<< !c_pvp >>"
     },
     {
       "type": "spells_and_shields:filter_player_targets",
       "activation": "_no_pvp",
-      "d/boolean/move": true,
-      "td/destination": "",
       "ts/source": "_targets"
     },
     {
       "type": "spells_and_shields:get_team",
       "activation": "_active",
       "t/source": "_source",
-      "var/allow_friendly_fire": "_allow_friendly_fire",
-      "var/collision_rule": "",
-      "var/color": "",
-      "var/death_message_visibility": "",
-      "var/name_tag_visibility": "",
-      "var/see_friendly_invisibles": "",
-      "var/team": ""
+      "var/allow_friendly_fire": "_allow_friendly_fire"
     },
     {
       "type": "spells_and_shields:boolean_activation",
       "a/to_activate": "_protect_allies",
       "activation": "_active",
-      "d/boolean/activate_if_true": true,
-      "d/boolean/deactivate_if_false": false,
       "d/boolean/input": "<< !_allow_friendly_fire >>"
     },
     {
       "type": "spells_and_shields:filter_allied_targets",
       "activation": "_protect_allies",
-      "d/boolean/move": true,
       "t/reference": "_source",
-      "td/destination": "",
       "ts/source": "_targets"
     }
   ]

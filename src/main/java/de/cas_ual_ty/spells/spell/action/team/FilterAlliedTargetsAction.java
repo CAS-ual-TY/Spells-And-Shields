@@ -18,7 +18,7 @@ public class FilterAlliedTargetsAction extends FilterTargetsAction
     {
         ActionCodecBuilder<FilterAlliedTargetsAction> codecBuilder = new ActionCodecBuilder<>();
         var field0 = codecBuilder.field(activationCodec());
-        var field1 = codecBuilder.field(dstCodec());
+        var field1 = codecBuilder.field(optionalDstCodec());
         var field2 = codecBuilder.field(srcCodec());
         var field3 = codecBuilder.field(moveCodec());
         var field4 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.singleTarget("reference")), FilterAlliedTargetsAction::getReference);

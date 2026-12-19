@@ -25,8 +25,8 @@ public class GetLocalDifficultyAction extends AffectSingleTypeAction<PositionTar
         ActionCodecBuilder<GetLocalDifficultyAction> codecBuilder = new ActionCodecBuilder<>();
         var field0 = codecBuilder.field(activationCodec());
         var field1 = codecBuilder.field(singleTargetCodec());
-        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("local_difficulty")), GetLocalDifficultyAction::getLocalDifficulty);
-        var field3 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("clamped_difficulty")), GetLocalDifficultyAction::getClampedDifficulty);
+        var field2 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("local_difficulty"), "", GetLocalDifficultyAction::getLocalDifficulty);
+        var field3 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("clamped_difficulty"), "", GetLocalDifficultyAction::getClampedDifficulty);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

@@ -25,7 +25,7 @@ public class SetBlockAction extends AffectTypeAction<PositionTarget>
         var field0 = codecBuilder.field(activationCodec());
         var field1 = codecBuilder.field(multiTargetsCodec());
         var field2 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("block")), SetBlockAction::getBlock);
-        var field3 = codecBuilder.field(CtxVarTypes.TAG.get().refCodec().fieldOf(ParamNames.paramTag("block_state")), SetBlockAction::getBlockState);
+        var field3 = codecBuilder.optionalField(CtxVarTypes.TAG.get().refCodec(), ParamNames.paramTag("block_state"), CtxVarTypes.TAG.get().immediate(new CompoundTag()), SetBlockAction::getBlockState);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

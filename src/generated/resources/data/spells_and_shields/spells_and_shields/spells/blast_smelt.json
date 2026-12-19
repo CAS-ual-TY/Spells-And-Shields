@@ -165,21 +165,16 @@
       "type": "spells_and_shields:boolean_activation",
       "a/to_activate": "consume",
       "activation": "smelt",
-      "d/boolean/activate_if_true": true,
-      "d/boolean/deactivate_if_false": false,
       "d/boolean/input": "<< c_item_costs >>"
     },
     {
       "type": "spells_and_shields:consume_item",
       "activation": "consume",
-      "d/int/amount": 1,
       "ts/targets": "item"
     },
     {
       "type": "spells_and_shields:give_item",
       "activation": "smelt",
-      "d/int/amount": 1,
-      "d/int/damage": 0,
       "d/string/item": "<< get_nbt_string(recipes, item_id) >>",
       "ts/targets": "owner"
     },
@@ -234,8 +229,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "smelt",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:block.blastfurnace.fire_crackle",
       "ts/targets": "owner"
     }

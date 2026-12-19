@@ -79,7 +79,6 @@
       "a/entity_hit_activation": "looked_at_entity",
       "a/miss_activation": "looked_at_nothing",
       "activation": "active",
-      "block_clip_context": "collider",
       "d/double/range": "<<range>>",
       "double/bb_inflation": 0.5,
       "fluid_clip_context": "source_only",
@@ -88,21 +87,16 @@
     {
       "type": "spells_and_shields:home",
       "activation": "looked_at_entity",
-      "ad/block_hit_activation": "",
       "ad/entity_hit_activation": "on_entity_hit",
       "ad/hit_activation": "fx",
-      "ad/timeout_activation": "",
       "d/double/velocity": 3.0,
       "d/int/timeout": 200,
       "t/source": "owner",
-      "td/projectile": "",
       "ts/targets": "entity_hit"
     },
     {
       "type": "spells_and_shields:play_sound",
       "activation": "looked_at_entity",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:block.bubble_column.upwards_inside",
       "ts/targets": "owner"
     },
@@ -122,8 +116,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "fx",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:block.bubble_column.upwards_inside",
       "ts/targets": "hit_position"
     },

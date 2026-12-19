@@ -95,9 +95,7 @@
       "type": "spells_and_shields:get_entity_position_direction",
       "activation": "shoot",
       "t/source": "owner",
-      "td/position": "",
-      "var/direction": "direction",
-      "var/motion": ""
+      "var/direction": "direction"
     },
     {
       "type": "spells_and_shields:put_tag",
@@ -124,8 +122,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "shoot",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:entity.blaze.shoot",
       "ts/targets": "owner"
     },

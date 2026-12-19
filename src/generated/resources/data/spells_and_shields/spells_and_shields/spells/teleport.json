@@ -195,8 +195,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "teleport",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:entity.enderman.teleport",
       "ts/targets": "owner"
     },
@@ -313,8 +311,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "teleport",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:entity.enderman.teleport",
       "ts/targets": "owner"
     }

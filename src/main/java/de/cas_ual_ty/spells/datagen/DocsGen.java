@@ -301,6 +301,12 @@ public class DocsGen implements DataProvider
 
             Boolean required = synth != null ? synth : usage;
 
+            if(required == null && defaults.containsKey(key))
+            {
+                // a recorded default means optional, even if no probe could decide (eg. no usage writes the key anymore)
+                required = false;
+            }
+
             if(required != null)
             {
                 p.addProperty("required", required);

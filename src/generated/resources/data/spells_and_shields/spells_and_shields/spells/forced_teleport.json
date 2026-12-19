@@ -125,10 +125,8 @@
       "a/entity_hit_activation": "on_entity_hit",
       "a/miss_activation": "fail",
       "activation": "active",
-      "block_clip_context": "collider",
       "d/double/range": "<<target_range>>",
       "double/bb_inflation": 0.5,
-      "fluid_clip_context": "none",
       "t/source": "owner"
     },
     {
@@ -215,8 +213,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "success",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:entity.enderman.teleport",
       "ts/targets": "player"
     },
@@ -333,16 +329,12 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "success",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:entity.enderman.teleport",
       "ts/targets": "player"
     },
     {
       "type": "spells_and_shields:play_sound",
       "activation": "fail",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:entity.enderman.scream",
       "ts/targets": "owner"
     }

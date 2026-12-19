@@ -22,7 +22,7 @@ public class UseItemAction extends AffectSingleTypeAction<PlayerTarget>
         var field0 = codecBuilder.field(activationCodec());
         var field1 = codecBuilder.field(sourceCodec());
         var field2 = codecBuilder.field(ItemStack.CODEC.fieldOf("item"), UseItemAction::getItem);
-        var field3 = codecBuilder.field(Codec.BOOL.fieldOf(ParamNames.paramBooleanImm("offhand")), UseItemAction::getOffhand);
+        var field3 = codecBuilder.optionalField(Codec.BOOL, ParamNames.paramBooleanImm("offhand"), false, UseItemAction::getOffhand);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

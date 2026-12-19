@@ -32,10 +32,10 @@ public class HomeAction extends AffectSingleTypeAction<PositionTarget>
         var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.multiTarget()), HomeAction::getTarget);
         var field3 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("velocity")), HomeAction::getVelocity);
         var field4 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("timeout")), HomeAction::getTimeout);
-        var field5 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.asynchronousActivation("block_hit_activation")), HomeAction::getBlockHitActivation);
-        var field6 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.asynchronousActivation("entity_hit_activation")), HomeAction::getEntityHitActivation);
-        var field7 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.asynchronousActivation("timeout_activation")), HomeAction::getTimeoutActivation);
-        var field8 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.destinationTarget("projectile")), HomeAction::getProjectileDestination);
+        var field5 = codecBuilder.optionalField(Codec.STRING, ParamNames.asynchronousActivation("block_hit_activation"), "", HomeAction::getBlockHitActivation);
+        var field6 = codecBuilder.optionalField(Codec.STRING, ParamNames.asynchronousActivation("entity_hit_activation"), "", HomeAction::getEntityHitActivation);
+        var field7 = codecBuilder.optionalField(Codec.STRING, ParamNames.asynchronousActivation("timeout_activation"), "", HomeAction::getTimeoutActivation);
+        var field8 = codecBuilder.optionalField(Codec.STRING, ParamNames.destinationTarget("projectile"), "", HomeAction::getProjectileDestination);
         var field9 = codecBuilder.field(ParticleTypes.CODEC.optionalFieldOf("particle"), HomeAction::getParticle);
         var field10 = codecBuilder.optionalField(Codec.STRING.listOf(), "captured_variables", List.of(), HomeAction::getCapturedVariables);
         var field11 = codecBuilder.optionalField(Codec.STRING, ParamNames.asynchronousActivation("hit_activation"), "", HomeAction::getHitActivation);

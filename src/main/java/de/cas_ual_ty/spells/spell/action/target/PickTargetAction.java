@@ -17,8 +17,8 @@ public class PickTargetAction extends CopyTargetsAction
         var field0 = codecBuilder.field(activationCodec());
         var field1 = codecBuilder.field(dstCodec());
         var field2 = codecBuilder.field(srcCodec());
-        var field3 = codecBuilder.field(Codec.BOOL.fieldOf(ParamNames.paramBooleanImm("remove")), PickTargetAction::getRemove);
-        var field4 = codecBuilder.field(Codec.BOOL.fieldOf(ParamNames.paramBooleanImm("random")), PickTargetAction::getRandom);
+        var field3 = codecBuilder.optionalField(Codec.BOOL, ParamNames.paramBooleanImm("remove"), true, PickTargetAction::getRemove);
+        var field4 = codecBuilder.optionalField(Codec.BOOL, ParamNames.paramBooleanImm("random"), false, PickTargetAction::getRandom);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

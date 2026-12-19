@@ -161,7 +161,6 @@
       "activation": "success",
       "ad/on_remove": "fire",
       "d/int/tick_time": "<< repetitions * time_delay_ticks >>",
-      "d/string/uuid": "",
       "ts/targets": "owner"
     },
     {
@@ -190,7 +189,6 @@
     {
       "type": "spells_and_shields:use_item",
       "activation": "fire",
-      "boolean/offhand": false,
       "item": {
         "count": 1,
         "id": "minecraft:firework_rocket"

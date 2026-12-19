@@ -21,7 +21,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 
-import java.util.Optional;
 
 public class LookAtTargetAction extends AffectSingleTypeAction<EntityTarget>
 {
@@ -31,12 +30,12 @@ public class LookAtTargetAction extends AffectSingleTypeAction<EntityTarget>
         var field0 = codecBuilder.field(activationCodec());
         var field1 = codecBuilder.field(sourceCodec());
         var field2 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("range")), LookAtTargetAction::getRange);
-        var field3 = codecBuilder.field(Codec.FLOAT.optionalFieldOf(ParamNames.paramDoubleImm("bb_inflation")).xmap(o -> o.orElse(0F), Optional::of), LookAtTargetAction::getBbInflation, ParamNames.paramDoubleImm("bb_inflation"), Codec.FLOAT, 0F);
-        var field4 = codecBuilder.field(SpellsUtil.namedEnumCodec(SpellsUtil::blockFromString, SpellsUtil::blockToString).optionalFieldOf("block_clip_context").xmap(o -> o.orElse(ClipContext.Block.COLLIDER), Optional::ofNullable), LookAtTargetAction::getBlock, "block_clip_context", SpellsUtil.namedEnumCodec(SpellsUtil::blockFromString, SpellsUtil::blockToString), ClipContext.Block.COLLIDER);
-        var field5 = codecBuilder.field(SpellsUtil.namedEnumCodec(SpellsUtil::fluidFromString, SpellsUtil::fluidToString).optionalFieldOf("fluid_clip_context").xmap(o -> o.orElse(ClipContext.Fluid.NONE), Optional::ofNullable), LookAtTargetAction::getFluid, "fluid_clip_context", SpellsUtil.namedEnumCodec(SpellsUtil::fluidFromString, SpellsUtil::fluidToString), ClipContext.Fluid.NONE);
-        var field6 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.interactedActivation("block_hit_activation")), LookAtTargetAction::getBlockHitActivation);
-        var field7 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.interactedActivation("entity_hit_activation")), LookAtTargetAction::getEntityHitActivation);
-        var field8 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.interactedActivation("miss_activation")), LookAtTargetAction::getMissActivation);
+        var field3 = codecBuilder.optionalField(Codec.FLOAT, ParamNames.paramDoubleImm("bb_inflation"), 0F, LookAtTargetAction::getBbInflation);
+        var field4 = codecBuilder.optionalField(SpellsUtil.namedEnumCodec(SpellsUtil::blockFromString, SpellsUtil::blockToString), "block_clip_context", ClipContext.Block.COLLIDER, LookAtTargetAction::getBlock);
+        var field5 = codecBuilder.optionalField(SpellsUtil.namedEnumCodec(SpellsUtil::fluidFromString, SpellsUtil::fluidToString), "fluid_clip_context", ClipContext.Fluid.NONE, LookAtTargetAction::getFluid);
+        var field6 = codecBuilder.optionalField(Codec.STRING, ParamNames.interactedActivation("block_hit_activation"), "", LookAtTargetAction::getBlockHitActivation);
+        var field7 = codecBuilder.optionalField(Codec.STRING, ParamNames.interactedActivation("entity_hit_activation"), "", LookAtTargetAction::getEntityHitActivation);
+        var field8 = codecBuilder.optionalField(Codec.STRING, ParamNames.interactedActivation("miss_activation"), "", LookAtTargetAction::getMissActivation);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

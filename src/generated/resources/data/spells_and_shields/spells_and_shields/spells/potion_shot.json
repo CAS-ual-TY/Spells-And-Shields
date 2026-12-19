@@ -161,15 +161,12 @@
     {
       "type": "spells_and_shields:shoot",
       "activation": "shoot",
-      "ad/block_hit_activation": "",
       "ad/entity_hit_activation": "on_entity_hit",
       "ad/hit_activation": "impact",
-      "ad/timeout_activation": "",
       "captured_variables": [
         "potion",
         "potion_color"
       ],
-      "d/double/inaccuracy": 0.0,
       "d/double/velocity": 2.0,
       "d/int/timeout": 100,
       "t/source": "owner",
@@ -182,8 +179,6 @@
         "potion_color"
       ],
       "d/int/count": 8,
-      "d/int/delay": 0,
-      "d/int/period": 0,
       "d/int/total_lifetime": 100,
       "d/string/position_attach_mode": "relative",
       "d/string/rotation_attach_mode": "relative",
@@ -199,7 +194,6 @@
         "potion_color"
       ],
       "d/int/count": 3,
-      "d/int/delay": 0,
       "d/int/period": 1,
       "d/int/total_lifetime": 100,
       "d/string/position_attach_mode": "absolute",
@@ -231,8 +225,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "shoot",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:item.bottle.empty",
       "ts/targets": "owner"
     },
@@ -268,8 +260,6 @@
         "potion_color"
       ],
       "d/int/count": 20,
-      "d/int/delay": 0,
-      "d/int/period": 0,
       "d/int/total_lifetime": 20,
       "d/string/position_attach_mode": "absolute",
       "d/string/rotation_attach_mode": "absolute",
@@ -305,8 +295,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "impact",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:entity.splash_potion.break",
       "ts/targets": "hit_position"
     }

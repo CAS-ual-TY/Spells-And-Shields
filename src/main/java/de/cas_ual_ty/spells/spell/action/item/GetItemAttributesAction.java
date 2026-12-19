@@ -20,10 +20,10 @@ public class GetItemAttributesAction extends GetTargetAttributeAction<ItemTarget
         ActionCodecBuilder<GetItemAttributesAction> codecBuilder = new ActionCodecBuilder<>();
         var field0 = codecBuilder.field(activationCodec());
         var field1 = codecBuilder.field(sourceCodec());
-        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("item")), GetItemAttributesAction::getItem);
-        var field3 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("amount")), GetItemAttributesAction::getAmount);
-        var field4 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("damage")), GetItemAttributesAction::getDamage);
-        var field5 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("tag")), GetItemAttributesAction::getTag);
+        var field2 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("item"), "", GetItemAttributesAction::getItem);
+        var field3 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("amount"), "", GetItemAttributesAction::getAmount);
+        var field4 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("damage"), "", GetItemAttributesAction::getDamage);
+        var field5 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("tag"), "", GetItemAttributesAction::getTag);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

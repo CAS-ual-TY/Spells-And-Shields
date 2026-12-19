@@ -247,7 +247,6 @@
           "repetitions"
         ],
         "d/int/tick_time": "<<repetition_delay>>",
-        "d/string/uuid": "",
         "ts/targets": "player"
       },
       "params": [
@@ -281,11 +280,12 @@
           "value_type": "int"
         },
         {
+          "default": "",
           "dynamic": true,
           "key": "d/string/uuid",
           "kind": "parameter",
           "name": "uuid",
-          "required": true,
+          "required": false,
           "value_type": "string"
         },
         {
@@ -381,10 +381,6 @@
       "example": {
         "type": "spells_and_shields:apply_mob_effect",
         "activation": "owner_hit",
-        "d/boolean/ambient": false,
-        "d/boolean/showIcon": true,
-        "d/boolean/visible": true,
-        "d/int/amplifier": 0,
         "d/int/duration": "<<replenishment_duration>>",
         "d/string/mob_effect": "spells_and_shields:replenishment",
         "ts/targets": "entity_hit"
@@ -421,35 +417,39 @@
           "value_type": "int"
         },
         {
+          "default": 0,
           "dynamic": true,
           "key": "d/int/amplifier",
           "kind": "parameter",
           "name": "amplifier",
-          "required": true,
+          "required": false,
           "value_type": "int"
         },
         {
+          "default": false,
           "dynamic": true,
           "key": "d/boolean/ambient",
           "kind": "parameter",
           "name": "ambient",
-          "required": true,
+          "required": false,
           "value_type": "boolean"
         },
         {
+          "default": true,
           "dynamic": true,
           "key": "d/boolean/visible",
           "kind": "parameter",
           "name": "visible",
-          "required": true,
+          "required": false,
           "value_type": "boolean"
         },
         {
+          "default": true,
           "dynamic": true,
           "key": "d/boolean/showIcon",
           "kind": "parameter",
           "name": "showIcon",
-          "required": true,
+          "required": false,
           "value_type": "boolean"
         }
       ],
@@ -629,8 +629,6 @@
         "type": "spells_and_shields:boolean_activation",
         "a/to_activate": "consume",
         "activation": "smelt",
-        "d/boolean/activate_if_true": true,
-        "d/boolean/deactivate_if_false": false,
         "d/boolean/input": "<< c_item_costs >>"
       },
       "params": [
@@ -657,19 +655,21 @@
           "value_type": "boolean"
         },
         {
+          "default": true,
           "dynamic": true,
           "key": "d/boolean/activate_if_true",
           "kind": "parameter",
           "name": "activate_if_true",
-          "required": true,
+          "required": false,
           "value_type": "boolean"
         },
         {
+          "default": false,
           "dynamic": true,
           "key": "d/boolean/deactivate_if_false",
           "kind": "parameter",
           "name": "deactivate_if_false",
-          "required": true,
+          "required": false,
           "value_type": "boolean"
         }
       ],
@@ -1305,7 +1305,6 @@
       "example": {
         "type": "spells_and_shields:consume_item",
         "activation": "consume",
-        "d/int/amount": 1,
         "ts/targets": "item"
       },
       "params": [
@@ -1324,11 +1323,12 @@
           "required": true
         },
         {
+          "default": 1,
           "dynamic": true,
           "key": "d/int/amount",
           "kind": "parameter",
           "name": "amount",
-          "required": true,
+          "required": false,
           "value_type": "int"
         }
       ],
@@ -1524,7 +1524,6 @@
         "type": "spells_and_shields:custom_particle_emitter_motion",
         "activation": "shoot",
         "d/int/count": 6,
-        "d/int/delay": 0,
         "d/int/period": 1,
         "d/int/total_lifetime": 200,
         "d/string/position_attach_mode": "absolute",
@@ -1585,11 +1584,12 @@
           "value_type": "int"
         },
         {
+          "default": 0,
           "dynamic": true,
           "key": "d/int/period",
           "kind": "parameter",
           "name": "period",
-          "required": true,
+          "required": false,
           "value_type": "int"
         },
         {
@@ -1650,11 +1650,12 @@
           "value_type": "p3"
         },
         {
+          "default": "1.0",
           "dynamic": false,
           "key": "p4/alpha",
           "kind": "parameter",
           "name": "alpha",
-          "required": true,
+          "required": false,
           "value_type": "p4"
         },
         {
@@ -1696,8 +1697,6 @@
         "type": "spells_and_shields:custom_particle_emitter_position",
         "activation": "shoot",
         "d/int/count": 24,
-        "d/int/delay": 0,
-        "d/int/period": 0,
         "d/int/total_lifetime": 200,
         "d/string/position_attach_mode": "relative",
         "d/string/rotation_attach_mode": "relative",
@@ -1755,11 +1754,12 @@
           "value_type": "int"
         },
         {
+          "default": 0,
           "dynamic": true,
           "key": "d/int/period",
           "kind": "parameter",
           "name": "period",
-          "required": true,
+          "required": false,
           "value_type": "int"
         },
         {
@@ -1812,11 +1812,12 @@
           "value_type": "p2"
         },
         {
+          "default": "1.0",
           "dynamic": false,
           "key": "p3/alpha",
           "kind": "parameter",
           "name": "alpha",
-          "required": true,
+          "required": false,
           "value_type": "p3"
         },
         {
@@ -2146,9 +2147,7 @@
       "example": {
         "type": "spells_and_shields:filter_allied_targets",
         "activation": "_protect_allies",
-        "d/boolean/move": true,
         "t/reference": "_source",
-        "td/destination": "",
         "ts/source": "_targets"
       },
       "params": [
@@ -2160,11 +2159,12 @@
           "required": true
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "td/destination",
           "kind": "target_destination",
           "name": "destination",
-          "required": true
+          "required": false
         },
         {
           "dynamic": false,
@@ -2174,11 +2174,12 @@
           "required": true
         },
         {
+          "default": true,
           "dynamic": true,
           "key": "d/boolean/move",
           "kind": "parameter",
           "name": "move",
-          "required": true,
+          "required": false,
           "value_type": "boolean"
         },
         {
@@ -2206,11 +2207,12 @@
           "required": true
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "td/destination",
           "kind": "target_destination",
           "name": "destination",
-          "required": true
+          "required": false
         },
         {
           "dynamic": false,
@@ -2220,11 +2222,12 @@
           "required": true
         },
         {
+          "default": true,
           "dynamic": true,
           "key": "d/boolean/move",
           "kind": "parameter",
           "name": "move",
-          "required": true,
+          "required": false,
           "value_type": "boolean"
         },
         {
@@ -2249,11 +2252,12 @@
           "required": true
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "td/destination",
           "kind": "target_destination",
           "name": "destination",
-          "required": true
+          "required": false
         },
         {
           "dynamic": false,
@@ -2263,11 +2267,12 @@
           "required": true
         },
         {
+          "default": true,
           "dynamic": true,
           "key": "d/boolean/move",
           "kind": "parameter",
           "name": "move",
-          "required": true,
+          "required": false,
           "value_type": "boolean"
         }
       ],
@@ -2279,8 +2284,6 @@
       "example": {
         "type": "spells_and_shields:filter_player_targets",
         "activation": "living_change_target",
-        "d/boolean/move": true,
-        "td/destination": "",
         "ts/source": "new_target"
       },
       "params": [
@@ -2292,11 +2295,12 @@
           "required": true
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "td/destination",
           "kind": "target_destination",
           "name": "destination",
-          "required": true
+          "required": false
         },
         {
           "dynamic": false,
@@ -2306,11 +2310,12 @@
           "required": true
         },
         {
+          "default": true,
           "dynamic": true,
           "key": "d/boolean/move",
           "kind": "parameter",
           "name": "move",
-          "required": true,
+          "required": false,
           "value_type": "boolean"
         }
       ],
@@ -2463,25 +2468,28 @@
           "value_type": "string"
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/is_present",
           "kind": "output_variable",
           "name": "is_present",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/amount",
           "kind": "output_variable",
           "name": "amount",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/operation",
           "kind": "output_variable",
           "name": "operation",
-          "required": true
+          "required": false
         }
       ],
       "used_by": []
@@ -2513,18 +2521,20 @@
           "value_type": "string"
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/amount",
           "kind": "output_variable",
           "name": "amount",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/default_amount",
           "kind": "output_variable",
           "name": "default_amount",
-          "required": true
+          "required": false
         }
       ],
       "used_by": []
@@ -2564,9 +2574,7 @@
         "type": "spells_and_shields:get_block",
         "activation": "on_block_hit",
         "t/target": "block_to_check",
-        "var/block": "block_type",
-        "var/block_state": "",
-        "var/is_air": ""
+        "var/block": "block_type"
       },
       "params": [
         {
@@ -2584,25 +2592,28 @@
           "required": true
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/block",
           "kind": "output_variable",
           "name": "block",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/block_state",
           "kind": "output_variable",
           "name": "block_state",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/is_air",
           "kind": "output_variable",
           "name": "is_air",
-          "required": true
+          "required": false
         }
       ],
       "used_by": [
@@ -2625,9 +2636,7 @@
         "type": "spells_and_shields:get_block_attributes",
         "activation": "active",
         "t/target": "block",
-        "var/has_collider": "has_collider",
-        "var/is_air": "",
-        "var/is_fluid": ""
+        "var/has_collider": "has_collider"
       },
       "params": [
         {
@@ -2645,25 +2654,28 @@
           "required": true
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/is_air",
           "kind": "output_variable",
           "name": "is_air",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/is_fluid",
           "kind": "output_variable",
           "name": "is_fluid",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/has_collider",
           "kind": "output_variable",
           "name": "has_collider",
-          "required": true
+          "required": false
         }
       ],
       "used_by": [
@@ -2783,9 +2795,7 @@
         "type": "spells_and_shields:get_entity_position_direction",
         "activation": "active",
         "t/source": "owner",
-        "td/position": "",
-        "var/direction": "direction",
-        "var/motion": ""
+        "var/direction": "direction"
       },
       "params": [
         {
@@ -2803,25 +2813,28 @@
           "required": true
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "td/position",
           "kind": "target_destination",
           "name": "position",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/direction",
           "kind": "output_variable",
           "name": "direction",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/motion",
           "kind": "output_variable",
           "name": "motion",
-          "required": true
+          "required": false
         }
       ],
       "used_by": [
@@ -2871,9 +2884,7 @@
         "type": "spells_and_shields:get_entity_type",
         "activation": "on_entity_hit",
         "t/source": "to_check",
-        "var/entity_type": "type",
-        "var/is_living": "",
-        "var/is_player": ""
+        "var/entity_type": "type"
       },
       "params": [
         {
@@ -2891,25 +2902,28 @@
           "required": true
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/entity_type",
           "kind": "output_variable",
           "name": "entity_type",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/is_living",
           "kind": "output_variable",
           "name": "is_living",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/is_player",
           "kind": "output_variable",
           "name": "is_player",
-          "required": true
+          "required": false
         }
       ],
       "used_by": [
@@ -2965,10 +2979,7 @@
         "type": "spells_and_shields:get_fluid",
         "activation": "living_incoming_damage_victim",
         "t/target": "eye_pos",
-        "var/fluid": "fluid_type",
-        "var/fluid_state": "",
-        "var/is_fluid": "",
-        "var/is_source": ""
+        "var/fluid": "fluid_type"
       },
       "params": [
         {
@@ -2986,32 +2997,36 @@
           "required": true
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/fluid",
           "kind": "output_variable",
           "name": "fluid",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/fluid_state",
           "kind": "output_variable",
           "name": "fluid_state",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/is_fluid",
           "kind": "output_variable",
           "name": "is_fluid",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/is_source",
           "kind": "output_variable",
           "name": "is_source",
-          "required": true
+          "required": false
         }
       ],
       "used_by": [
@@ -3125,32 +3140,36 @@
           "required": true
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/item",
           "kind": "output_variable",
           "name": "item",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/amount",
           "kind": "output_variable",
           "name": "amount",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/damage",
           "kind": "output_variable",
           "name": "damage",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/tag",
           "kind": "output_variable",
           "name": "tag",
-          "required": true
+          "required": false
         }
       ],
       "used_by": [
@@ -3215,25 +3234,28 @@
           "required": true
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/light",
           "kind": "output_variable",
           "name": "light",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/block_light",
           "kind": "output_variable",
           "name": "block_light",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/sky_light",
           "kind": "output_variable",
           "name": "sky_light",
-          "required": true
+          "required": false
         }
       ],
       "used_by": []
@@ -3257,18 +3279,20 @@
           "required": true
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/local_difficulty",
           "kind": "output_variable",
           "name": "local_difficulty",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/clamped_difficulty",
           "kind": "output_variable",
           "name": "clamped_difficulty",
-          "required": true
+          "required": false
         }
       ],
       "used_by": []
@@ -3280,9 +3304,7 @@
         "type": "spells_and_shields:get_mana",
         "activation": "reduce",
         "t/target": "owner",
-        "var/extra_mana": "",
-        "var/mana": "mana",
-        "var/max_mana": ""
+        "var/mana": "mana"
       },
       "params": [
         {
@@ -3300,25 +3322,28 @@
           "required": true
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/mana",
           "kind": "output_variable",
           "name": "mana",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/extra_mana",
           "kind": "output_variable",
           "name": "extra_mana",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/max_mana",
           "kind": "output_variable",
           "name": "max_mana",
-          "required": true
+          "required": false
         }
       ],
       "used_by": [
@@ -3344,18 +3369,20 @@
           "required": true
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "td/target",
           "kind": "target_destination",
           "name": "target",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/has_target",
           "kind": "output_variable",
           "name": "has_target",
-          "required": true
+          "required": false
         }
       ],
       "used_by": []
@@ -3764,13 +3791,7 @@
         "type": "spells_and_shields:get_team",
         "activation": "_active",
         "t/source": "_source",
-        "var/allow_friendly_fire": "_allow_friendly_fire",
-        "var/collision_rule": "",
-        "var/color": "",
-        "var/death_message_visibility": "",
-        "var/name_tag_visibility": "",
-        "var/see_friendly_invisibles": "",
-        "var/team": ""
+        "var/allow_friendly_fire": "_allow_friendly_fire"
       },
       "params": [
         {
@@ -3788,53 +3809,60 @@
           "required": true
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/team",
           "kind": "output_variable",
           "name": "team",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/color",
           "kind": "output_variable",
           "name": "color",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/allow_friendly_fire",
           "kind": "output_variable",
           "name": "allow_friendly_fire",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/see_friendly_invisibles",
           "kind": "output_variable",
           "name": "see_friendly_invisibles",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/collision_rule",
           "kind": "output_variable",
           "name": "collision_rule",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/name_tag_visibility",
           "kind": "output_variable",
           "name": "name_tag_visibility",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "var/death_message_visibility",
           "kind": "output_variable",
           "name": "death_message_visibility",
-          "required": true
+          "required": false
         }
       ],
       "used_by": [
@@ -3960,8 +3988,6 @@
       "example": {
         "type": "spells_and_shields:give_item",
         "activation": "smelt",
-        "d/int/amount": 1,
-        "d/int/damage": 0,
         "d/string/item": "<< get_nbt_string(recipes, item_id) >>",
         "ts/targets": "owner"
       },
@@ -3981,19 +4007,21 @@
           "required": true
         },
         {
+          "default": 1,
           "dynamic": true,
           "key": "d/int/amount",
           "kind": "parameter",
           "name": "amount",
-          "required": true,
+          "required": false,
           "value_type": "int"
         },
         {
+          "default": 0,
           "dynamic": true,
           "key": "d/int/damage",
           "kind": "parameter",
           "name": "damage",
-          "required": true,
+          "required": false,
           "value_type": "int"
         },
         {
@@ -4253,9 +4281,7 @@
       "example": {
         "type": "spells_and_shields:home",
         "activation": "success",
-        "ad/block_hit_activation": "",
         "ad/entity_hit_activation": "owner_hit",
-        "ad/timeout_activation": "",
         "d/double/velocity": 1.0,
         "d/int/timeout": 100,
         "t/source": "block_to_check",
@@ -4301,32 +4327,36 @@
           "value_type": "int"
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "ad/block_hit_activation",
           "kind": "delayed_activation",
           "name": "block_hit_activation",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "ad/entity_hit_activation",
           "kind": "delayed_activation",
           "name": "entity_hit_activation",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "ad/timeout_activation",
           "kind": "delayed_activation",
           "name": "timeout_activation",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "td/projectile",
           "kind": "target_destination",
           "name": "projectile",
-          "required": true
+          "required": false
         },
         {
           "dynamic": false,
@@ -4367,7 +4397,6 @@
         "activation": "shoot",
         "d/boolean/ignore_tag": true,
         "d/int/minimum_count": 1,
-        "d/int/minimum_durability": -1,
         "item": {
           "count": 1,
           "id": "minecraft:arrow"
@@ -4405,19 +4434,21 @@
           "value_type": "boolean"
         },
         {
+          "default": -1,
           "dynamic": true,
           "key": "d/int/minimum_count",
           "kind": "parameter",
           "name": "minimum_count",
-          "required": true,
+          "required": false,
           "value_type": "int"
         },
         {
+          "default": -1,
           "dynamic": true,
           "key": "d/int/minimum_durability",
           "kind": "parameter",
           "name": "minimum_durability",
-          "required": true,
+          "required": false,
           "value_type": "int"
         }
       ],
@@ -4452,19 +4483,21 @@
           "required": true
         },
         {
+          "default": -1,
           "dynamic": true,
           "key": "d/int/minimum_count",
           "kind": "parameter",
           "name": "minimum_count",
-          "required": true,
+          "required": false,
           "value_type": "int"
         },
         {
+          "default": -1,
           "dynamic": true,
           "key": "d/int/minimum_durability",
           "kind": "parameter",
           "name": "minimum_durability",
-          "required": true,
+          "required": false,
           "value_type": "int"
         }
       ],
@@ -4727,13 +4760,9 @@
       "example": {
         "type": "spells_and_shields:look_at_target",
         "a/block_hit_activation": "on_block_hit",
-        "a/entity_hit_activation": "",
-        "a/miss_activation": "",
         "activation": "active",
         "block_clip_context": "outline",
         "d/double/range": "<<range>>",
-        "double/bb_inflation": 0.0,
-        "fluid_clip_context": "none",
         "t/source": "owner"
       },
       "params": [
@@ -4785,25 +4814,28 @@
           "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "a/block_hit_activation",
           "kind": "activation",
           "name": "block_hit_activation",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "a/entity_hit_activation",
           "kind": "activation",
           "name": "entity_hit_activation",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "a/miss_activation",
           "kind": "activation",
           "name": "miss_activation",
-          "required": true
+          "required": false
         }
       ],
       "used_by": [
@@ -5561,16 +5593,10 @@
       "example": {
         "type": "spells_and_shields:particle_emitter",
         "activation": "shoot",
-        "d/boolean/motion_spread": true,
         "d/double/spread": 0.2,
         "d/int/amount": 3,
         "d/int/delay": 2,
         "d/int/duration": 200,
-        "d/vec3/offset": [
-          0.0,
-          0.0,
-          0.0
-        ],
         "particle": {
           "type": "minecraft:large_smoke"
         },
@@ -5624,19 +5650,25 @@
           "value_type": "double"
         },
         {
+          "default": true,
           "dynamic": true,
           "key": "d/boolean/motion_spread",
           "kind": "parameter",
           "name": "motion_spread",
-          "required": true,
+          "required": false,
           "value_type": "boolean"
         },
         {
+          "default": [
+            0.0,
+            0.0,
+            0.0
+          ],
           "dynamic": true,
           "key": "d/vec3/offset",
           "kind": "parameter",
           "name": "offset",
-          "required": true,
+          "required": false,
           "value_type": "vec3"
         },
         {
@@ -5659,7 +5691,6 @@
         "type": "spells_and_shields:pick_target",
         "activation": "on_block_hit",
         "boolean/random": true,
-        "boolean/remove": true,
         "td/destination": "block_to_check",
         "ts/source": "blocks"
       },
@@ -5686,19 +5717,21 @@
           "required": true
         },
         {
+          "default": true,
           "dynamic": false,
           "key": "boolean/remove",
           "kind": "parameter",
           "name": "remove",
-          "required": true,
+          "required": false,
           "value_type": "boolean"
         },
         {
+          "default": false,
           "dynamic": false,
           "key": "boolean/random",
           "kind": "parameter",
           "name": "random",
-          "required": true,
+          "required": false,
           "value_type": "boolean"
         }
       ],
@@ -5838,8 +5871,6 @@
       "example": {
         "type": "spells_and_shields:play_sound",
         "activation": "smelt",
-        "d/double/pitch": 1.0,
-        "d/double/volume": 1.0,
         "d/string/sound_event": "minecraft:block.blastfurnace.fire_crackle",
         "ts/targets": "owner"
       },
@@ -5867,19 +5898,21 @@
           "value_type": "string"
         },
         {
+          "default": 1.0,
           "dynamic": true,
           "key": "d/double/volume",
           "kind": "parameter",
           "name": "volume",
-          "required": true,
+          "required": false,
           "value_type": "double"
         },
         {
+          "default": 1.0,
           "dynamic": true,
           "key": "d/double/pitch",
           "kind": "parameter",
           "name": "pitch",
-          "required": true,
+          "required": false,
           "value_type": "double"
         }
       ],
@@ -5972,7 +6005,6 @@
       "example": {
         "type": "spells_and_shields:player_harvest_block",
         "activation": "on_block_hit",
-        "direction": "up",
         "t/source": "owner",
         "ts/blocks": "block_hit"
       },
@@ -5999,11 +6031,12 @@
           "required": true
         },
         {
+          "default": "up",
           "dynamic": false,
           "key": "direction",
           "kind": "parameter",
           "name": "direction",
-          "required": true
+          "required": false
         }
       ],
       "used_by": [
@@ -6930,7 +6963,6 @@
       "example": {
         "type": "spells_and_shields:remove_delayed_spell",
         "activation": "_animation_offhand",
-        "d/boolean/force_activate": false,
         "d/string/uuid": "<<_animation_uuid>>",
         "ts/targets": "_owner"
       },
@@ -6958,11 +6990,12 @@
           "value_type": "string"
         },
         {
+          "default": false,
           "dynamic": true,
           "key": "d/boolean/force_activate",
           "kind": "parameter",
           "name": "force_activate",
-          "required": true,
+          "required": false,
           "value_type": "boolean"
         }
       ],
@@ -7161,11 +7194,12 @@
           "value_type": "string"
         },
         {
+          "default": {},
           "dynamic": true,
           "key": "d/tag/block_state",
           "kind": "parameter",
           "name": "block_state",
-          "required": true,
+          "required": false,
           "value_type": "tag"
         }
       ],
@@ -7379,11 +7413,8 @@
       "example": {
         "type": "spells_and_shields:shoot",
         "activation": "shoot",
-        "ad/block_hit_activation": "",
         "ad/entity_hit_activation": "on_entity_hit",
         "ad/hit_activation": "fx",
-        "ad/timeout_activation": "",
-        "d/double/inaccuracy": 0.0,
         "d/double/velocity": "<<speed>>",
         "d/int/timeout": 200,
         "t/source": "owner",
@@ -7413,11 +7444,12 @@
           "value_type": "double"
         },
         {
+          "default": 0.0,
           "dynamic": true,
           "key": "d/double/inaccuracy",
           "kind": "parameter",
           "name": "inaccuracy",
-          "required": true,
+          "required": false,
           "value_type": "double"
         },
         {
@@ -7429,32 +7461,36 @@
           "value_type": "int"
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "ad/block_hit_activation",
           "kind": "delayed_activation",
           "name": "block_hit_activation",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "ad/entity_hit_activation",
           "kind": "delayed_activation",
           "name": "entity_hit_activation",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "ad/timeout_activation",
           "kind": "delayed_activation",
           "name": "timeout_activation",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "td/projectile",
           "kind": "target_destination",
           "name": "projectile",
-          "required": true
+          "required": false
         },
         {
           "dynamic": false,
@@ -7522,11 +7558,12 @@
           "value_type": "vec3"
         },
         {
+          "default": 0.0,
           "dynamic": true,
           "key": "d/double/inaccuracy",
           "kind": "parameter",
           "name": "inaccuracy",
-          "required": true,
+          "required": false,
           "value_type": "double"
         },
         {
@@ -7538,32 +7575,36 @@
           "value_type": "int"
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "ad/block_hit_activation",
           "kind": "delayed_activation",
           "name": "block_hit_activation",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "ad/entity_hit_activation",
           "kind": "delayed_activation",
           "name": "entity_hit_activation",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "ad/timeout_activation",
           "kind": "delayed_activation",
           "name": "timeout_activation",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "td/projectile",
           "kind": "target_destination",
           "name": "projectile",
-          "required": true
+          "required": false
         },
         {
           "dynamic": false,
@@ -7605,19 +7646,14 @@
       "example": {
         "type": "spells_and_shields:shoot_saclos",
         "activation": "shoot",
-        "ad/block_hit_activation": "",
         "ad/entity_hit_activation": "on_entity_hit",
         "ad/hit_activation": "return",
-        "ad/timeout_activation": "",
         "captured_variables": [
           "owner_uuid_return",
           "refill_allowed",
           "spell_slot",
           "_cast_data"
         ],
-        "d/double/max_angle": 180.0,
-        "d/double/max_range": 64.0,
-        "d/double/turn_rate": 15.0,
         "d/double/velocity": "<<speed>>",
         "d/int/timeout": 50,
         "t/source": "owner",
@@ -7647,19 +7683,21 @@
           "value_type": "double"
         },
         {
+          "default": 15.0,
           "dynamic": true,
           "key": "d/double/turn_rate",
           "kind": "parameter",
           "name": "turn_rate",
-          "required": true,
+          "required": false,
           "value_type": "double"
         },
         {
+          "default": 64.0,
           "dynamic": true,
           "key": "d/double/max_range",
           "kind": "parameter",
           "name": "max_range",
-          "required": true,
+          "required": false,
           "value_type": "double"
         },
         {
@@ -7680,32 +7718,36 @@
           "value_type": "int"
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "ad/block_hit_activation",
           "kind": "delayed_activation",
           "name": "block_hit_activation",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "ad/entity_hit_activation",
           "kind": "delayed_activation",
           "name": "entity_hit_activation",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "ad/timeout_activation",
           "kind": "delayed_activation",
           "name": "timeout_activation",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "td/projectile",
           "kind": "target_destination",
           "name": "projectile",
-          "required": true
+          "required": false
         },
         {
           "dynamic": false,
@@ -7777,19 +7819,21 @@
           "required": true
         },
         {
+          "default": 15.0,
           "dynamic": true,
           "key": "d/double/turn_rate",
           "kind": "parameter",
           "name": "turn_rate",
-          "required": true,
+          "required": false,
           "value_type": "double"
         },
         {
+          "default": 64.0,
           "dynamic": true,
           "key": "d/double/max_range",
           "kind": "parameter",
           "name": "max_range",
-          "required": true,
+          "required": false,
           "value_type": "double"
         },
         {
@@ -7810,32 +7854,36 @@
           "value_type": "int"
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "ad/block_hit_activation",
           "kind": "delayed_activation",
           "name": "block_hit_activation",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "ad/entity_hit_activation",
           "kind": "delayed_activation",
           "name": "entity_hit_activation",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "ad/timeout_activation",
           "kind": "delayed_activation",
           "name": "timeout_activation",
-          "required": true
+          "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "td/projectile",
           "kind": "target_destination",
           "name": "projectile",
-          "required": true
+          "required": false
         },
         {
           "dynamic": false,
@@ -7905,7 +7953,6 @@
       "example": {
         "type": "spells_and_shields:sourced_damage",
         "activation": "on_entity_hit",
-        "d/boolean/direct": true,
         "d/double/damage": 2.0,
         "t/source": "projectile",
         "ts/targets": "entity_hit"
@@ -8032,11 +8079,12 @@
           "required": true
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "td/entity",
           "kind": "target_destination",
           "name": "entity",
-          "required": true
+          "required": false
         },
         {
           "dynamic": true,
@@ -8062,11 +8110,16 @@
           "value_type": "vec3"
         },
         {
+          "default": [
+            0.0,
+            0.0,
+            0.0
+          ],
           "dynamic": true,
           "key": "d/vec3/motion",
           "kind": "parameter",
           "name": "motion",
-          "required": true,
+          "required": false,
           "value_type": "vec3"
         },
         {
@@ -8749,7 +8802,6 @@
       "example": {
         "type": "spells_and_shields:use_item",
         "activation": "fire",
-        "boolean/offhand": false,
         "item": {
           "count": 1,
           "id": "minecraft:firework_rocket"
@@ -8779,11 +8831,12 @@
           "required": true
         },
         {
+          "default": false,
           "dynamic": false,
           "key": "boolean/offhand",
           "kind": "parameter",
           "name": "offhand",
-          "required": true,
+          "required": false,
           "value_type": "boolean"
         }
       ],
@@ -8797,8 +8850,6 @@
       "example": {
         "type": "spells_and_shields:use_item_on_block",
         "activation": "success",
-        "boolean/offhand": false,
-        "direction": "up",
         "item": {
           "count": 1,
           "id": "minecraft:bone_meal"
@@ -8836,19 +8887,21 @@
           "required": true
         },
         {
+          "default": false,
           "dynamic": false,
           "key": "boolean/offhand",
           "kind": "parameter",
           "name": "offhand",
-          "required": true,
+          "required": false,
           "value_type": "boolean"
         },
         {
+          "default": "up",
           "dynamic": false,
           "key": "direction",
           "kind": "parameter",
           "name": "direction",
-          "required": true
+          "required": false
         }
       ],
       "used_by": [

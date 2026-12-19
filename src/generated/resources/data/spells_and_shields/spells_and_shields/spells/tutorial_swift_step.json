@@ -75,9 +75,6 @@
     {
       "type": "spells_and_shields:apply_mob_effect",
       "activation": "active",
-      "d/boolean/ambient": false,
-      "d/boolean/showIcon": true,
-      "d/boolean/visible": true,
       "d/int/amplifier": 1,
       "d/int/duration": 200,
       "d/string/mob_effect": "minecraft:speed",
@@ -86,8 +83,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "active",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:entity.breeze.jump",
       "ts/targets": "owner"
     },

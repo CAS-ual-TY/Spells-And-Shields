@@ -25,9 +25,9 @@ public class GetLightLevelAction extends AffectSingleTypeAction<PositionTarget>
         ActionCodecBuilder<GetLightLevelAction> codecBuilder = new ActionCodecBuilder<>();
         var field0 = codecBuilder.field(activationCodec());
         var field1 = codecBuilder.field(singleTargetCodec());
-        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("light")), GetLightLevelAction::getLight);
-        var field3 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("block_light")), GetLightLevelAction::getBlockLight);
-        var field4 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("sky_light")), GetLightLevelAction::getSkyLight);
+        var field2 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("light"), "", GetLightLevelAction::getLight);
+        var field3 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("block_light"), "", GetLightLevelAction::getBlockLight);
+        var field4 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("sky_light"), "", GetLightLevelAction::getSkyLight);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

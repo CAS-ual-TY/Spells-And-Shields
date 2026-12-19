@@ -76,7 +76,6 @@
     {
       "type": "spells_and_shields:remove_delayed_spell",
       "activation": "_animation_offhand",
-      "d/boolean/force_activate": false,
       "d/string/uuid": "<<_animation_uuid>>",
       "ts/targets": "_owner"
     },

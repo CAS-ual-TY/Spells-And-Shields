@@ -15,6 +15,12 @@ public abstract class DstTargetAction extends SpellAction
         return dstCodec("destination");
     }
     
+    /** Like {@link #dstCodec()}, but optional: left out = "" (don't store). */
+    public static <T extends DstTargetAction> ActionField<T, String> optionalDstCodec()
+    {
+        return ActionField.optional(Codec.STRING, ParamNames.destinationTarget("destination"), "", DstTargetAction::getDst);
+    }
+    
     public static <T extends DstTargetAction> ActionField<T, String> dstCodec(String key)
     {
         return ActionField.of(Codec.STRING.fieldOf(ParamNames.destinationTarget(key)), DstTargetAction::getDst);

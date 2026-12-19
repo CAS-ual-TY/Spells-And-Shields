@@ -19,13 +19,13 @@ public class GetTeamAction extends GetTargetAttributeAction<EntityTarget>
         ActionCodecBuilder<GetTeamAction> codecBuilder = new ActionCodecBuilder<>();
         var field0 = codecBuilder.field(activationCodec());
         var field1 = codecBuilder.field(sourceCodec());
-        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("team")), GetTeamAction::getTeam);
-        var field3 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("color")), GetTeamAction::getColor);
-        var field4 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("allow_friendly_fire")), GetTeamAction::getAllowFriendlyFire);
-        var field5 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("see_friendly_invisibles")), GetTeamAction::getSeeFriendlyInvisibles);
-        var field6 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("collision_rule")), GetTeamAction::getCollisionRule);
-        var field7 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("name_tag_visibility")), GetTeamAction::getNameTagVisibility);
-        var field8 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("death_message_visibility")), GetTeamAction::getDeathMessageVisibility);
+        var field2 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("team"), "", GetTeamAction::getTeam);
+        var field3 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("color"), "", GetTeamAction::getColor);
+        var field4 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("allow_friendly_fire"), "", GetTeamAction::getAllowFriendlyFire);
+        var field5 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("see_friendly_invisibles"), "", GetTeamAction::getSeeFriendlyInvisibles);
+        var field6 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("collision_rule"), "", GetTeamAction::getCollisionRule);
+        var field7 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("name_tag_visibility"), "", GetTeamAction::getNameTagVisibility);
+        var field8 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("death_message_visibility"), "", GetTeamAction::getDeathMessageVisibility);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

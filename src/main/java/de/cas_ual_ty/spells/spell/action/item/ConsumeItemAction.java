@@ -21,7 +21,7 @@ public class ConsumeItemAction extends AffectTypeAction<ItemTarget>
         ActionCodecBuilder<ConsumeItemAction> codecBuilder = new ActionCodecBuilder<>();
         var field0 = codecBuilder.field(activationCodec());
         var field1 = codecBuilder.field(multiTargetsCodec());
-        var field2 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("amount")), ConsumeItemAction::getAmount);
+        var field2 = codecBuilder.optionalField(CtxVarTypes.INT.get().refCodec(), ParamNames.paramInt("amount"), CtxVarTypes.INT.get().immediate(1), ConsumeItemAction::getAmount);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

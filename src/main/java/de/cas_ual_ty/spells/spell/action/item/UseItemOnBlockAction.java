@@ -27,8 +27,8 @@ public class UseItemOnBlockAction extends AffectSingleTypeAction<PlayerTarget>
         var field1 = codecBuilder.field(sourceCodec());
         var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.multiTarget("blocks")), UseItemOnBlockAction::getBlocks);
         var field3 = codecBuilder.field(ItemStack.CODEC.fieldOf("item"), UseItemOnBlockAction::getItem);
-        var field4 = codecBuilder.field(Codec.BOOL.fieldOf(ParamNames.paramBooleanImm("offhand")), UseItemOnBlockAction::getOffhand);
-        var field5 = codecBuilder.field(SpellsUtil.namedEnumCodec(Direction::byName, Direction::getName).fieldOf("direction"), UseItemOnBlockAction::getDirection);
+        var field4 = codecBuilder.optionalField(Codec.BOOL, ParamNames.paramBooleanImm("offhand"), false, UseItemOnBlockAction::getOffhand);
+        var field5 = codecBuilder.optionalField(SpellsUtil.namedEnumCodec(Direction::byName, Direction::getName), "direction", Direction.UP, UseItemOnBlockAction::getDirection);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

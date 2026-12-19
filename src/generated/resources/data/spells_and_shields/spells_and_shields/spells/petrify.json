@@ -196,8 +196,6 @@
     {
       "type": "spells_and_shields:apply_mob_effect",
       "activation": "apply",
-      "d/boolean/ambient": false,
-      "d/boolean/showIcon": true,
       "d/boolean/visible": false,
       "d/int/amplifier": 1,
       "d/int/duration": "<< duration + 1 >>",
@@ -207,10 +205,7 @@
     {
       "type": "spells_and_shields:apply_mob_effect",
       "activation": "apply",
-      "d/boolean/ambient": false,
-      "d/boolean/showIcon": true,
       "d/boolean/visible": false,
-      "d/int/amplifier": 0,
       "d/int/duration": "<< duration + 1 >>",
       "d/string/mob_effect": "minecraft:slowness",
       "ts/targets": "player"

@@ -18,8 +18,8 @@ public class BooleanActivationAction extends SpellAction
         var field0 = codecBuilder.field(activationCodec());
         var field1 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.interactedActivation("to_activate")), BooleanActivationAction::getToActivate);
         var field2 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("input")), BooleanActivationAction::getOperant);
-        var field3 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("activate_if_true")), BooleanActivationAction::getActivateIfTrue);
-        var field4 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("deactivate_if_false")), BooleanActivationAction::getDeactivateIfFalse);
+        var field3 = codecBuilder.optionalField(CtxVarTypes.BOOLEAN.get().refCodec(), ParamNames.paramBoolean("activate_if_true"), CtxVarTypes.BOOLEAN.get().immediate(true), BooleanActivationAction::getActivateIfTrue);
+        var field4 = codecBuilder.optionalField(CtxVarTypes.BOOLEAN.get().refCodec(), ParamNames.paramBoolean("deactivate_if_false"), CtxVarTypes.BOOLEAN.get().immediate(false), BooleanActivationAction::getDeactivateIfFalse);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

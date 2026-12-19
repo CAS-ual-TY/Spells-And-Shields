@@ -127,8 +127,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "remove",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:entity.splash_potion.break",
       "ts/targets": "player"
     },
@@ -163,8 +161,6 @@
       "type": "spells_and_shields:get_block",
       "activation": "apply",
       "t/target": "above",
-      "var/block": "",
-      "var/block_state": "",
       "var/is_air": "is_air"
     },
     {
@@ -207,8 +203,6 @@
     {
       "type": "spells_and_shields:pick_target",
       "activation": "apply",
-      "boolean/random": false,
-      "boolean/remove": true,
       "td/destination": "block",
       "ts/source": "blocks"
     },
@@ -217,15 +211,12 @@
       "activation": "apply",
       "t/target": "block",
       "var/fluid": "fluid_id",
-      "var/fluid_state": "",
-      "var/is_fluid": "",
       "var/is_source": "is_source"
     },
     {
       "type": "spells_and_shields:boolean_activation",
       "a/to_activate": "do_apply",
       "activation": "apply",
-      "d/boolean/activate_if_true": true,
       "d/boolean/deactivate_if_false": true,
       "d/boolean/input": "<< is_source && fluid_id == fluid_from >>"
     },
@@ -257,8 +248,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "sound",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:entity.generic.drink",
       "ts/targets": "player"
     },

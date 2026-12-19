@@ -16,7 +16,7 @@ public abstract class FilterTargetsAction extends SrcDstTargetAction
 {
     public static <T extends FilterTargetsAction> ActionField<T, DynamicCtxVar<Boolean>> moveCodec()
     {
-        return ActionField.of(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("move")), FilterTargetsAction::getMove);
+        return ActionField.optional(CtxVarTypes.BOOLEAN.get().refCodec(), ParamNames.paramBoolean("move"), CtxVarTypes.BOOLEAN.get().immediate(true), FilterTargetsAction::getMove);
     }
 
     protected DynamicCtxVar<Boolean> move;

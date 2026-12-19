@@ -17,8 +17,6 @@
       "type": "spells_and_shields:boolean_activation",
       "a/to_activate": "_fail",
       "activation": "_active",
-      "d/boolean/activate_if_true": true,
-      "d/boolean/deactivate_if_false": false,
       "d/boolean/input": "<< _target_count <= 0 >>"
     },
     {

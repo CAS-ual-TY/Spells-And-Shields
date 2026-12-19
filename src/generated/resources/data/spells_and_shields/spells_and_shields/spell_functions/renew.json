@@ -54,8 +54,6 @@
       "type": "spells_and_shields:boolean_activation",
       "a/to_activate": "_schedule",
       "activation": "_active",
-      "d/boolean/activate_if_true": true,
-      "d/boolean/deactivate_if_false": false,
       "d/boolean/input": "<< _duration < 0 || _time < _duration >>"
     },
     {

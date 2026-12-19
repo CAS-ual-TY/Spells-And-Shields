@@ -24,10 +24,10 @@ public class GetFluidAction extends AffectSingleTypeAction<PositionTarget>
         ActionCodecBuilder<GetFluidAction> codecBuilder = new ActionCodecBuilder<>();
         var field0 = codecBuilder.field(activationCodec());
         var field1 = codecBuilder.field(singleTargetCodec());
-        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("fluid")), GetFluidAction::getFluid);
-        var field3 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("fluid_state")), GetFluidAction::getFluidState);
-        var field4 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("is_fluid")), GetFluidAction::getIsFluid);
-        var field5 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("is_source")), GetFluidAction::getIsSource);
+        var field2 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("fluid"), "", GetFluidAction::getFluid);
+        var field3 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("fluid_state"), "", GetFluidAction::getFluidState);
+        var field4 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("is_fluid"), "", GetFluidAction::getIsFluid);
+        var field5 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("is_source"), "", GetFluidAction::getIsSource);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

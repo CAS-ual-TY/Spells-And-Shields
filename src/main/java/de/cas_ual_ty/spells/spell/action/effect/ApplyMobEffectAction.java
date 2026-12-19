@@ -26,10 +26,10 @@ public class ApplyMobEffectAction extends AffectTypeAction<LivingEntityTarget>
         var field1 = codecBuilder.field(multiTargetsCodec());
         var field2 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("mob_effect")), ApplyMobEffectAction::getMobEffect);
         var field3 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("duration")), ApplyMobEffectAction::getDuration);
-        var field4 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("amplifier")), ApplyMobEffectAction::getAmplifier);
-        var field5 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("ambient")), ApplyMobEffectAction::getAmbient);
-        var field6 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("visible")), ApplyMobEffectAction::getVisible);
-        var field7 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("showIcon")), ApplyMobEffectAction::getShowIcon);
+        var field4 = codecBuilder.optionalField(CtxVarTypes.INT.get().refCodec(), ParamNames.paramInt("amplifier"), CtxVarTypes.INT.get().immediate(0), ApplyMobEffectAction::getAmplifier);
+        var field5 = codecBuilder.optionalField(CtxVarTypes.BOOLEAN.get().refCodec(), ParamNames.paramBoolean("ambient"), CtxVarTypes.BOOLEAN.get().immediate(false), ApplyMobEffectAction::getAmbient);
+        var field6 = codecBuilder.optionalField(CtxVarTypes.BOOLEAN.get().refCodec(), ParamNames.paramBoolean("visible"), CtxVarTypes.BOOLEAN.get().immediate(true), ApplyMobEffectAction::getVisible);
+        var field7 = codecBuilder.optionalField(CtxVarTypes.BOOLEAN.get().refCodec(), ParamNames.paramBoolean("showIcon"), CtxVarTypes.BOOLEAN.get().immediate(true), ApplyMobEffectAction::getShowIcon);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

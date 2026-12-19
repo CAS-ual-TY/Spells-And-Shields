@@ -23,8 +23,6 @@
       "type": "spells_and_shields:boolean_activation",
       "a/to_activate": "_consume",
       "activation": "_active",
-      "d/boolean/activate_if_true": true,
-      "d/boolean/deactivate_if_false": false,
       "d/boolean/input": "<< c_item_costs && !_is_creative >>"
     },
     {
@@ -32,9 +30,7 @@
       "activation": "_consume",
       "t/source": "_item",
       "var/amount": "_amount",
-      "var/damage": "_damage",
-      "var/item": "",
-      "var/tag": ""
+      "var/damage": "_damage"
     },
     {
       "type": "spells_and_shields:override_item",

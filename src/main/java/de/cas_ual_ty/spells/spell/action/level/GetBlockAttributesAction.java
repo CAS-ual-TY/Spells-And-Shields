@@ -22,9 +22,9 @@ public class GetBlockAttributesAction extends AffectSingleTypeAction<PositionTar
         ActionCodecBuilder<GetBlockAttributesAction> codecBuilder = new ActionCodecBuilder<>();
         var field0 = codecBuilder.field(activationCodec());
         var field1 = codecBuilder.field(singleTargetCodec());
-        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("is_air")), GetBlockAttributesAction::getIsAir);
-        var field3 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("is_fluid")), GetBlockAttributesAction::getIsFluid);
-        var field4 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("has_collider")), GetBlockAttributesAction::getHasCollider);
+        var field2 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("is_air"), "", GetBlockAttributesAction::getIsAir);
+        var field3 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("is_fluid"), "", GetBlockAttributesAction::getIsFluid);
+        var field4 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("has_collider"), "", GetBlockAttributesAction::getHasCollider);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

@@ -93,9 +93,7 @@
       "type": "spells_and_shields:get_entity_position_direction",
       "activation": "active",
       "t/source": "owner",
-      "td/position": "",
-      "var/direction": "look_dir",
-      "var/motion": ""
+      "var/direction": "look_dir"
     },
     {
       "type": "spells_and_shields:offset_block",
@@ -154,8 +152,6 @@
         "look_dir"
       ],
       "d/int/count": 30,
-      "d/int/delay": 0,
-      "d/int/period": 0,
       "d/int/total_lifetime": 20,
       "d/string/position_attach_mode": "absolute",
       "d/string/rotation_attach_mode": "absolute",
@@ -229,8 +225,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "active",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:entity.player.breath",
       "ts/targets": "owner"
     }

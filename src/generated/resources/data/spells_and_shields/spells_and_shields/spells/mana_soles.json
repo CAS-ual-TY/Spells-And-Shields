@@ -24,7 +24,6 @@
       "type": "spells_and_shields:boolean_activation",
       "a/to_activate": "reduce",
       "activation": "living_incoming_damage_victim",
-      "d/boolean/activate_if_true": true,
       "d/boolean/deactivate_if_false": true,
       "d/boolean/input": "<< damage_type == 'minecraft:fall' >>"
     },
@@ -32,9 +31,7 @@
       "type": "spells_and_shields:get_mana",
       "activation": "reduce",
       "t/target": "owner",
-      "var/extra_mana": "",
-      "var/mana": "mana",
-      "var/max_mana": ""
+      "var/mana": "mana"
     },
     {
       "type": "spells_and_shields:put_double",

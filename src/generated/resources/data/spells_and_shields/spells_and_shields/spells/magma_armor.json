@@ -47,8 +47,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "living_damage_post_victim",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:entity.generic.extinguish_fire",
       "ts/targets": "attacker"
     },

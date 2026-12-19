@@ -19,9 +19,9 @@ public class GetManaAction extends GetTargetAttributeAction<LivingEntityTarget>
         ActionCodecBuilder<GetManaAction> codecBuilder = new ActionCodecBuilder<>();
         var field0 = codecBuilder.field(activationCodec());
         var field1 = codecBuilder.field(singleTargetCodec());
-        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("mana")), GetManaAction::getMana);
-        var field3 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("extra_mana")), GetManaAction::getExtraMana);
-        var field4 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("max_mana")), GetManaAction::getMaxMana);
+        var field2 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("mana"), "", GetManaAction::getMana);
+        var field3 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("extra_mana"), "", GetManaAction::getExtraMana);
+        var field4 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("max_mana"), "", GetManaAction::getMaxMana);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

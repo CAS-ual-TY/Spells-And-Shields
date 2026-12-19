@@ -19,9 +19,9 @@ public class GetEntityPositionDirectionMotionAction extends GetTargetAttributeAc
         ActionCodecBuilder<GetEntityPositionDirectionMotionAction> codecBuilder = new ActionCodecBuilder<>();
         var field0 = codecBuilder.field(activationCodec());
         var field1 = codecBuilder.field(sourceCodec());
-        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.destinationTarget("position")), GetEntityPositionDirectionMotionAction::getPosition);
-        var field3 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("direction")), GetEntityPositionDirectionMotionAction::getDirection);
-        var field4 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("motion")), GetEntityPositionDirectionMotionAction::getMotion);
+        var field2 = codecBuilder.optionalField(Codec.STRING, ParamNames.destinationTarget("position"), "", GetEntityPositionDirectionMotionAction::getPosition);
+        var field3 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("direction"), "", GetEntityPositionDirectionMotionAction::getDirection);
+        var field4 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("motion"), "", GetEntityPositionDirectionMotionAction::getMotion);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

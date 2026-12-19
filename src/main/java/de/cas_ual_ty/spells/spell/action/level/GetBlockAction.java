@@ -24,9 +24,9 @@ public class GetBlockAction extends AffectSingleTypeAction<PositionTarget>
         ActionCodecBuilder<GetBlockAction> codecBuilder = new ActionCodecBuilder<>();
         var field0 = codecBuilder.field(activationCodec());
         var field1 = codecBuilder.field(singleTargetCodec());
-        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("block")), GetBlockAction::getBlock);
-        var field3 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("block_state")), GetBlockAction::getBlockState);
-        var field4 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("is_air")), GetBlockAction::getIsAir);
+        var field2 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("block"), "", GetBlockAction::getBlock);
+        var field3 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("block_state"), "", GetBlockAction::getBlockState);
+        var field4 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("is_air"), "", GetBlockAction::getIsAir);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

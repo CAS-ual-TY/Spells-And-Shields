@@ -50,10 +50,7 @@
       "type": "spells_and_shields:get_fluid",
       "activation": "living_incoming_damage_victim",
       "t/target": "eye_pos",
-      "var/fluid": "fluid_type",
-      "var/fluid_state": "",
-      "var/is_fluid": "",
-      "var/is_source": ""
+      "var/fluid": "fluid_type"
     },
     {
       "type": "spells_and_shields:conditional_deactivation",

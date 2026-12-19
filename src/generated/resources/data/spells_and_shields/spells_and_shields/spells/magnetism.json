@@ -90,7 +90,6 @@
       "activation": "active",
       "ad/on_remove": "pull",
       "d/int/tick_time": "<<pull_delay>>",
-      "d/string/uuid": "",
       "ts/targets": "owner"
     },
     {
@@ -119,8 +118,6 @@
     {
       "type": "spells_and_shields:pick_target",
       "activation": "pull",
-      "boolean/random": false,
-      "boolean/remove": true,
       "td/destination": "current",
       "ts/source": "pool"
     },
@@ -128,16 +125,12 @@
       "type": "spells_and_shields:get_entity_type",
       "activation": "pull",
       "t/source": "current",
-      "var/entity_type": "cur_type",
-      "var/is_living": "",
-      "var/is_player": ""
+      "var/entity_type": "cur_type"
     },
     {
       "type": "spells_and_shields:boolean_activation",
       "a/to_activate": "do_pull",
       "activation": "pull",
-      "d/boolean/activate_if_true": true,
-      "d/boolean/deactivate_if_false": false,
       "d/boolean/input": "<< cur_type == 'minecraft:item' >>"
     },
     {
@@ -167,8 +160,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "pull",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:block.anvil.land",
       "ts/targets": "holder"
     },

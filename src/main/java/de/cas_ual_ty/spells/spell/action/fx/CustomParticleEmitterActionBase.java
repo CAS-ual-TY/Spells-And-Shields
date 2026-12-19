@@ -46,7 +46,7 @@ public abstract class CustomParticleEmitterActionBase extends AffectTypeAction<P
     /** {@code <= 0} means one-shot. */
     public static <T extends CustomParticleEmitterActionBase> ActionField<T, DynamicCtxVar<Integer>> periodCodec()
     {
-        return ActionField.of(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("period")), CustomParticleEmitterActionBase::getPeriod);
+        return ActionField.optional(CtxVarTypes.INT.get().refCodec(), ParamNames.paramInt("period"), CtxVarTypes.INT.get().immediate(0), CustomParticleEmitterActionBase::getPeriod);
     }
 
     /** Ticks before the first batch spawns; {@code <= 0} means immediately. */
@@ -118,7 +118,7 @@ public abstract class CustomParticleEmitterActionBase extends AffectTypeAction<P
 
     public static <T extends CustomParticleEmitterActionBase> ActionField<T, String> alphaCodec(String key)
     {
-        return ActionField.of(Codec.STRING.fieldOf(key), CustomParticleEmitterActionBase::getAlpha);
+        return ActionField.optional(Codec.STRING, key, "1.0", CustomParticleEmitterActionBase::getAlpha);
     }
 
     public static <T extends CustomParticleEmitterActionBase> ActionField<T, List<CustomParticleInitEntry>> initializeCodec()

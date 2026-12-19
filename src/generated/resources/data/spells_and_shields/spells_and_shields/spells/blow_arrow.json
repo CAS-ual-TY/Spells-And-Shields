@@ -125,9 +125,7 @@
       "type": "spells_and_shields:get_entity_position_direction",
       "activation": "active",
       "t/source": "owner",
-      "td/position": "",
-      "var/direction": "direction",
-      "var/motion": ""
+      "var/direction": "direction"
     },
     {
       "type": "spells_and_shields:get_entity_eye_position",
@@ -161,7 +159,6 @@
       "activation": "shoot",
       "d/boolean/ignore_tag": true,
       "d/int/minimum_count": 1,
-      "d/int/minimum_durability": -1,
       "item": {
         "count": 1,
         "id": "minecraft:arrow"
@@ -173,7 +170,6 @@
       "activation": "potion",
       "d/boolean/ignore_tag": true,
       "d/int/minimum_count": 1,
-      "d/int/minimum_durability": -1,
       "item": {
         "count": 1,
         "id": "minecraft:tipped_arrow"
@@ -220,8 +216,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "shoot",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:entity.arrow.shoot",
       "ts/targets": "owner"
     },
@@ -326,7 +320,6 @@
       "activation": "spectral",
       "d/boolean/ignore_tag": true,
       "d/int/minimum_count": 1,
-      "d/int/minimum_durability": -1,
       "item": {
         "count": 1,
         "id": "minecraft:spectral_arrow"
@@ -356,8 +349,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "spectral",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:entity.arrow.shoot",
       "ts/targets": "owner"
     },
@@ -485,7 +476,6 @@
     {
       "type": "spells_and_shields:consume_item",
       "activation": "consume",
-      "d/int/amount": 1,
       "ts/targets": "item"
     }
   ]

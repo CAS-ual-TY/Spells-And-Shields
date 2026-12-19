@@ -16,7 +16,7 @@ public class FilterPlayerTargetsAction extends FilterTargetsAction
     {
         ActionCodecBuilder<FilterPlayerTargetsAction> codecBuilder = new ActionCodecBuilder<>();
         var field0 = codecBuilder.field(activationCodec());
-        var field1 = codecBuilder.field(dstCodec());
+        var field1 = codecBuilder.field(optionalDstCodec());
         var field2 = codecBuilder.field(srcCodec());
         var field3 = codecBuilder.field(moveCodec());
         return codecBuilder.build(values ->

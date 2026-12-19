@@ -200,7 +200,6 @@
       "type": "spells_and_shields:boolean_activation",
       "a/to_activate": "do_shoot",
       "activation": "shoot",
-      "d/boolean/activate_if_true": true,
       "d/boolean/deactivate_if_false": true,
       "d/boolean/input": "<< shots_per_repetition > 0 >>"
     },
@@ -209,7 +208,6 @@
       "activation": "do_shoot",
       "ad/block_hit_activation": "on_block_hit",
       "ad/entity_hit_activation": "on_entity_hit",
-      "ad/timeout_activation": "",
       "d/double/inaccuracy": "<<inaccuracy>>",
       "d/double/velocity": 2.0,
       "d/int/timeout": 20,
@@ -219,16 +217,10 @@
     {
       "type": "spells_and_shields:particle_emitter",
       "activation": "do_shoot",
-      "d/boolean/motion_spread": true,
       "d/double/spread": 0.0,
       "d/int/amount": 1,
       "d/int/delay": 4,
       "d/int/duration": 20,
-      "d/vec3/offset": [
-        0.0,
-        0.0,
-        0.0
-      ],
       "particle": {
         "type": "minecraft:lava"
       },
@@ -237,16 +229,10 @@
     {
       "type": "spells_and_shields:particle_emitter",
       "activation": "do_shoot",
-      "d/boolean/motion_spread": true,
       "d/double/spread": 0.0,
       "d/int/amount": 1,
       "d/int/delay": 1,
       "d/int/duration": 20,
-      "d/vec3/offset": [
-        0.0,
-        0.0,
-        0.0
-      ],
       "particle": {
         "type": "minecraft:smoke"
       },
@@ -315,15 +301,11 @@
       "type": "spells_and_shields:boolean_activation",
       "a/to_activate": "repeat",
       "activation": "shoot",
-      "d/boolean/activate_if_true": true,
-      "d/boolean/deactivate_if_false": false,
       "d/boolean/input": "<< repetitions > 1 >>"
     },
     {
       "type": "spells_and_shields:play_sound",
       "activation": "shoot",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:entity.blaze.shoot",
       "ts/targets": "player"
     },
@@ -341,7 +323,6 @@
         "repetitions"
       ],
       "d/int/tick_time": "<<repetition_delay>>",
-      "d/string/uuid": "",
       "ts/targets": "player"
     },
     {

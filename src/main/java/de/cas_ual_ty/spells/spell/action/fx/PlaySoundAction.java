@@ -27,8 +27,8 @@ public class PlaySoundAction extends AffectTypeAction<PositionTarget>
         var field0 = codecBuilder.field(activationCodec());
         var field1 = codecBuilder.field(multiTargetsCodec());
         var field2 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("sound_event")), PlaySoundAction::getSoundEvent);
-        var field3 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("volume")), PlaySoundAction::getVolume);
-        var field4 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("pitch")), PlaySoundAction::getPitch);
+        var field3 = codecBuilder.optionalField(CtxVarTypes.DOUBLE.get().refCodec(), ParamNames.paramDouble("volume"), CtxVarTypes.DOUBLE.get().immediate(1D), PlaySoundAction::getVolume);
+        var field4 = codecBuilder.optionalField(CtxVarTypes.DOUBLE.get().refCodec(), ParamNames.paramDouble("pitch"), CtxVarTypes.DOUBLE.get().immediate(1D), PlaySoundAction::getPitch);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

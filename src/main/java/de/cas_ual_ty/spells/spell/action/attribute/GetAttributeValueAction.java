@@ -25,8 +25,8 @@ public class GetAttributeValueAction extends AffectSingleTypeAction<LivingEntity
         var field0 = codecBuilder.field(activationCodec());
         var field1 = codecBuilder.field(singleTargetCodec());
         var field2 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("attribute")), GetAttributeValueAction::getAttribute);
-        var field3 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("amount")), GetAttributeValueAction::getAmount);
-        var field4 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("default_amount")), GetAttributeValueAction::getDefaultAmount);
+        var field3 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("amount"), "", GetAttributeValueAction::getAmount);
+        var field4 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("default_amount"), "", GetAttributeValueAction::getDefaultAmount);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

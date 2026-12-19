@@ -41,7 +41,6 @@
     {
       "type": "spells_and_shields:remove_delayed_spell",
       "activation": "_remove",
-      "d/boolean/force_activate": false,
       "d/string/uuid": "<<_loop_uuid>>",
       "ts/targets": "_owner"
     },
@@ -49,8 +48,6 @@
       "type": "spells_and_shields:boolean_activation",
       "a/to_activate": "_apply",
       "activation": "_active",
-      "d/boolean/activate_if_true": true,
-      "d/boolean/deactivate_if_false": false,
       "d/boolean/input": "<<_can_apply>>"
     },
     {

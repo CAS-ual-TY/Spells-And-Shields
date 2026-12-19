@@ -59,8 +59,6 @@
         "fx_lifetime"
       ],
       "d/int/count": "<<fx_count>>",
-      "d/int/delay": 0,
-      "d/int/period": 0,
       "d/int/total_lifetime": "<<fx_lifetime>>",
       "d/string/position_attach_mode": "<<fx_position_attach_mode>>",
       "d/string/rotation_attach_mode": "<<fx_rotation_attach_mode>>",

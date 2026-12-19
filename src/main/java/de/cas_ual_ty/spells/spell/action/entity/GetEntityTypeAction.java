@@ -21,9 +21,9 @@ public class GetEntityTypeAction extends GetTargetAttributeAction<EntityTarget>
         ActionCodecBuilder<GetEntityTypeAction> codecBuilder = new ActionCodecBuilder<>();
         var field0 = codecBuilder.field(activationCodec());
         var field1 = codecBuilder.field(sourceCodec());
-        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("entity_type")), GetEntityTypeAction::getEntityType);
-        var field3 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("is_living")), GetEntityTypeAction::isLiving);
-        var field4 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("is_player")), GetEntityTypeAction::isPlayer);
+        var field2 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("entity_type"), "", GetEntityTypeAction::getEntityType);
+        var field3 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("is_living"), "", GetEntityTypeAction::isLiving);
+        var field4 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("is_player"), "", GetEntityTypeAction::isPlayer);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

@@ -17,7 +17,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
-import java.util.Optional;
 
 public class ExecutePlayerCommandAction extends AffectTypeAction<PlayerTarget>
 {
@@ -29,7 +28,7 @@ public class ExecutePlayerCommandAction extends AffectTypeAction<PlayerTarget>
         var field0 = codecBuilder.field(activationCodec());
         var field1 = codecBuilder.field(multiTargetsCodec());
         var field2 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("command")), ExecutePlayerCommandAction::getCommand);
-        var field3 = codecBuilder.field(Codec.INT.optionalFieldOf(ParamNames.paramIntImm("permission_level")).xmap(o -> o.orElse(MAX_PERMISSION_LEVEL), Optional::ofNullable), ExecutePlayerCommandAction::getPermissionLevel, ParamNames.paramIntImm("permission_level"), Codec.INT, MAX_PERMISSION_LEVEL);
+        var field3 = codecBuilder.optionalField(Codec.INT, ParamNames.paramIntImm("permission_level"), MAX_PERMISSION_LEVEL, ExecutePlayerCommandAction::getPermissionLevel);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

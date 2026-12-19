@@ -90,19 +90,14 @@
     {
       "type": "spells_and_shields:look_at_target",
       "a/block_hit_activation": "on_block_hit",
-      "a/entity_hit_activation": "",
-      "a/miss_activation": "",
       "activation": "active",
       "block_clip_context": "outline",
       "d/double/range": "<<range>>",
-      "double/bb_inflation": 0.0,
-      "fluid_clip_context": "none",
       "t/source": "owner"
     },
     {
       "type": "spells_and_shields:player_harvest_block",
       "activation": "on_block_hit",
-      "direction": "up",
       "t/source": "owner",
       "ts/blocks": "block_hit"
     },
@@ -110,16 +105,12 @@
       "type": "spells_and_shields:get_block",
       "activation": "on_block_hit",
       "t/target": "block_hit",
-      "var/block": "",
-      "var/block_state": "",
       "var/is_air": "is_air"
     },
     {
       "type": "spells_and_shields:boolean_activation",
       "a/to_activate": "burn_mana",
       "activation": "on_block_hit",
-      "d/boolean/activate_if_true": true,
-      "d/boolean/deactivate_if_false": false,
       "d/boolean/input": "<<is_air>>"
     },
     {

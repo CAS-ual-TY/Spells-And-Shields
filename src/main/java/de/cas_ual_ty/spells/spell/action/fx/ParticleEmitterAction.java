@@ -29,8 +29,8 @@ public class ParticleEmitterAction extends AffectTypeAction<EntityTarget>
         var field3 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("delay")), ParticleEmitterAction::getDelay);
         var field4 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("amount")), ParticleEmitterAction::getAmount);
         var field5 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("spread")), ParticleEmitterAction::getSpread);
-        var field6 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("motion_spread")), ParticleEmitterAction::getMotionSpread);
-        var field7 = codecBuilder.field(CtxVarTypes.VEC3.get().refCodec().fieldOf(ParamNames.paramVec3("offset")), ParticleEmitterAction::getOffset);
+        var field6 = codecBuilder.optionalField(CtxVarTypes.BOOLEAN.get().refCodec(), ParamNames.paramBoolean("motion_spread"), CtxVarTypes.BOOLEAN.get().immediate(true), ParticleEmitterAction::getMotionSpread);
+        var field7 = codecBuilder.optionalField(CtxVarTypes.VEC3.get().refCodec(), ParamNames.paramVec3("offset"), CtxVarTypes.VEC3.get().immediate(Vec3.ZERO), ParticleEmitterAction::getOffset);
         var field8 = codecBuilder.field(ParticleTypes.CODEC.fieldOf("particle"), ParticleEmitterAction::getParticle);
         return codecBuilder.build(values ->
         {

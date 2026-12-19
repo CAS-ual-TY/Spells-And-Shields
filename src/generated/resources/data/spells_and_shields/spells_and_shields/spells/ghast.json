@@ -169,8 +169,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "success",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:entity.ghast.warn",
       "ts/targets": "owner"
     },
@@ -281,8 +279,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "interrupted",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:block.glass.break",
       "ts/targets": "player"
     },
@@ -366,9 +362,7 @@
       "type": "spells_and_shields:get_entity_position_direction",
       "activation": "cast",
       "t/source": "player",
-      "td/position": "",
-      "var/direction": "direction",
-      "var/motion": ""
+      "var/direction": "direction"
     },
     {
       "type": "spells_and_shields:put_tag",
@@ -395,8 +389,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "cast",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:entity.ghast.shoot",
       "ts/targets": "player"
     },

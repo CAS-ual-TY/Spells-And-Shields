@@ -76,11 +76,8 @@
     {
       "type": "spells_and_shields:shoot",
       "activation": "active",
-      "ad/block_hit_activation": "",
       "ad/entity_hit_activation": "on_entity_hit",
       "ad/hit_activation": "impact",
-      "ad/timeout_activation": "",
-      "d/double/inaccuracy": 0.0,
       "d/double/velocity": 2.5,
       "d/int/timeout": 80,
       "t/source": "owner",
@@ -89,8 +86,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "active",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:entity.arrow.shoot",
       "ts/targets": "owner"
     },
@@ -136,8 +131,6 @@
       "type": "spells_and_shields:custom_particle_emitter_position",
       "activation": "active",
       "d/int/count": 28,
-      "d/int/delay": 0,
-      "d/int/period": 0,
       "d/int/total_lifetime": 80,
       "d/string/position_attach_mode": "relative",
       "d/string/rotation_attach_mode": "relative",
@@ -236,9 +229,6 @@
     {
       "type": "spells_and_shields:apply_mob_effect",
       "activation": "on_entity_hit",
-      "d/boolean/ambient": false,
-      "d/boolean/showIcon": true,
-      "d/boolean/visible": true,
       "d/int/amplifier": "<<slow_amplifier>>",
       "d/int/duration": "<<slow_duration>>",
       "d/string/mob_effect": "minecraft:slowness",
@@ -305,8 +295,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "impact",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:block.fire.extinguish",
       "ts/targets": "hit_position"
     }

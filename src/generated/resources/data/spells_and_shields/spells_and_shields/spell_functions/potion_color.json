@@ -103,8 +103,6 @@
       "type": "spells_and_shields:boolean_activation",
       "a/to_activate": "_has_custom_color",
       "activation": "_active",
-      "d/boolean/activate_if_true": true,
-      "d/boolean/deactivate_if_false": false,
       "d/boolean/input": "<< nbt_contains( get_nbt_tag(get_nbt_tag(_item_tag, 'components'), 'minecraft:potion_contents') , 'custom_color') >>"
     },
     {

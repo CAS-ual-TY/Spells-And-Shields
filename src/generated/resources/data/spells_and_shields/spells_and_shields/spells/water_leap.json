@@ -73,17 +73,13 @@
       "type": "spells_and_shields:get_block",
       "activation": "active",
       "t/target": "owner",
-      "var/block": "feet_block",
-      "var/block_state": "",
-      "var/is_air": ""
+      "var/block": "feet_block"
     },
     {
       "type": "spells_and_shields:get_block",
       "activation": "active",
       "t/target": "eye_pos",
-      "var/block": "eye_block",
-      "var/block_state": "",
-      "var/is_air": ""
+      "var/block": "eye_block"
     },
     {
       "type": "spells_and_shields:boolean_activation",
@@ -107,9 +103,7 @@
       "type": "spells_and_shields:get_entity_position_direction",
       "activation": "active",
       "t/source": "owner",
-      "td/position": "",
-      "var/direction": "look",
-      "var/motion": ""
+      "var/direction": "look"
     },
     {
       "type": "spells_and_shields:put_vec3",
@@ -212,8 +206,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "active",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:entity.ender_dragon.flap",
       "ts/targets": "owner"
     },

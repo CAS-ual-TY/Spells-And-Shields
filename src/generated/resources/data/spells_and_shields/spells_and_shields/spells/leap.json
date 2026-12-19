@@ -77,9 +77,7 @@
       "type": "spells_and_shields:get_entity_position_direction",
       "activation": "active",
       "t/source": "owner",
-      "td/position": "",
-      "var/direction": "look",
-      "var/motion": ""
+      "var/direction": "look"
     },
     {
       "type": "spells_and_shields:put_vec3",
@@ -182,8 +180,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "active",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:entity.ender_dragon.flap",
       "ts/targets": "owner"
     },

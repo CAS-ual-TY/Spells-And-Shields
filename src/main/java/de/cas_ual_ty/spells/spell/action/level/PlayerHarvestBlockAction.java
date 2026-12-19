@@ -29,7 +29,7 @@ public class PlayerHarvestBlockAction extends AffectSingleTypeAction<PlayerTarge
         var field0 = codecBuilder.field(activationCodec());
         var field1 = codecBuilder.field(sourceCodec());
         var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.multiTarget("blocks")), PlayerHarvestBlockAction::getBlocks);
-        var field3 = codecBuilder.field(SpellsUtil.namedEnumCodec(Direction::byName, Direction::getName).fieldOf("direction"), PlayerHarvestBlockAction::getDirection);
+        var field3 = codecBuilder.optionalField(SpellsUtil.namedEnumCodec(Direction::byName, Direction::getName), "direction", Direction.UP, PlayerHarvestBlockAction::getDirection);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

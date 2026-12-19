@@ -74,19 +74,12 @@
         0.0,
         0.0
       ],
-      "d/vec3/motion": [
-        0.0,
-        0.0,
-        0.0
-      ],
       "t/position": "owner",
       "td/entity": "summoned"
     },
     {
       "type": "spells_and_shields:play_sound",
       "activation": "active",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:block.respawn_anchor.set_spawn",
       "ts/targets": "summoned"
     },
@@ -133,7 +126,6 @@
       "activation": "active",
       "ad/on_remove": "on_remove",
       "d/int/tick_time": 1200,
-      "d/string/uuid": "",
       "events_map": {
         "living_change_target": "living_change_target",
         "owner_left_dimension": "on_remove"
@@ -149,8 +141,6 @@
     {
       "type": "spells_and_shields:filter_player_targets",
       "activation": "living_change_target",
-      "d/boolean/move": true,
-      "td/destination": "",
       "ts/source": "new_target"
     },
     {

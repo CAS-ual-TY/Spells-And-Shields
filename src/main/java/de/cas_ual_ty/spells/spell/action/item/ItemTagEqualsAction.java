@@ -25,8 +25,8 @@ public class ItemTagEqualsAction extends AffectSingleTypeAction<ItemTarget>
         var field0 = codecBuilder.field(activationCodec());
         var field1 = codecBuilder.field(singleTargetCodec());
         var field2 = codecBuilder.field(TagKey.codec(BuiltInRegistries.ITEM.key()).fieldOf("item_tag"), ItemTagEqualsAction::getItemTag);
-        var field3 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("minimum_count")), ItemTagEqualsAction::getMinimumCount);
-        var field4 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("minimum_durability")), ItemTagEqualsAction::getMinimumDurability);
+        var field3 = codecBuilder.optionalField(CtxVarTypes.INT.get().refCodec(), ParamNames.paramInt("minimum_count"), CtxVarTypes.INT.get().immediate(-1), ItemTagEqualsAction::getMinimumCount);
+        var field4 = codecBuilder.optionalField(CtxVarTypes.INT.get().refCodec(), ParamNames.paramInt("minimum_durability"), CtxVarTypes.INT.get().immediate(-1), ItemTagEqualsAction::getMinimumDurability);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

@@ -20,8 +20,8 @@ public class GetMobTargetAction extends GetTargetAttributeAction<LivingEntityTar
         ActionCodecBuilder<GetMobTargetAction> codecBuilder = new ActionCodecBuilder<>();
         var field0 = codecBuilder.field(activationCodec());
         var field1 = codecBuilder.field(sourceCodec());
-        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.destinationTarget("target")), GetMobTargetAction::getTarget);
-        var field3 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("has_target")), GetMobTargetAction::getHasTarget);
+        var field2 = codecBuilder.optionalField(Codec.STRING, ParamNames.destinationTarget("target"), "", GetMobTargetAction::getTarget);
+        var field3 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("has_target"), "", GetMobTargetAction::getHasTarget);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

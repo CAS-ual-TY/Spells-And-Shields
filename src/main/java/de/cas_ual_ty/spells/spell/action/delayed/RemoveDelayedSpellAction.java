@@ -26,7 +26,7 @@ public class RemoveDelayedSpellAction extends AffectTypeAction<PositionTarget>
         var field0 = codecBuilder.field(activationCodec());
         var field1 = codecBuilder.field(multiTargetsCodec());
         var field2 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("uuid")), RemoveDelayedSpellAction::getUuid);
-        var field3 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("force_activate")), RemoveDelayedSpellAction::getForceActivate);
+        var field3 = codecBuilder.optionalField(CtxVarTypes.BOOLEAN.get().refCodec(), ParamNames.paramBoolean("force_activate"), CtxVarTypes.BOOLEAN.get().immediate(false), RemoveDelayedSpellAction::getForceActivate);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

@@ -127,8 +127,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "active",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:entity.evoker.prepare_attack",
       "ts/targets": "owner"
     },
@@ -157,11 +155,8 @@
     {
       "type": "spells_and_shields:shoot",
       "activation": "cast",
-      "ad/block_hit_activation": "",
       "ad/entity_hit_activation": "on_entity_hit",
       "ad/hit_activation": "impact",
-      "ad/timeout_activation": "",
-      "d/double/inaccuracy": 0.0,
       "d/double/velocity": "<<speed>>",
       "d/int/timeout": 100,
       "t/source": "player",
@@ -170,8 +165,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "cast",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:entity.shulker.shoot",
       "ts/targets": "player"
     },
@@ -293,8 +286,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "interrupted",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:block.glass.break",
       "ts/targets": "player"
     },
@@ -324,7 +315,6 @@
     {
       "type": "spells_and_shields:sourced_damage",
       "activation": "on_entity_hit",
-      "d/boolean/direct": true,
       "d/double/damage": "<<damage>>",
       "t/source": "projectile",
       "ts/targets": "entity_hit"
@@ -332,8 +322,6 @@
     {
       "type": "spells_and_shields:play_sound",
       "activation": "impact",
-      "d/double/pitch": 1.0,
-      "d/double/volume": 1.0,
       "d/string/sound_event": "minecraft:entity.shulker_bullet.hit",
       "ts/targets": "hit_position"
     },
