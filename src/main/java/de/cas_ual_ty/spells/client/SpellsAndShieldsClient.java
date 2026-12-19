@@ -18,7 +18,7 @@ import de.cas_ual_ty.spells.registers.BuiltInRegisters;
 import de.cas_ual_ty.spells.registers.SpellIconTypes;
 import de.cas_ual_ty.spells.spell.projectile.ChasingSpellProjectile;
 import de.cas_ual_ty.spells.spell.projectile.HomingSpellProjectile;
-import de.cas_ual_ty.spells.spell.projectile.SaclosSpellProjectile;
+import de.cas_ual_ty.spells.spell.projectile.LosSpellProjectile;
 import de.cas_ual_ty.spells.spell.projectile.SpellProjectile;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -105,10 +105,10 @@ public class SpellsAndShieldsClient
                 return null;
             }
         });
-        event.registerEntityRenderer(BuiltInRegisters.SACLOS_SPELL_PROJECTILE.get(), (context) -> new EntityRenderer<>(context)
+        event.registerEntityRenderer(BuiltInRegisters.LOS_SPELL_PROJECTILE.get(), (context) -> new EntityRenderer<>(context)
         {
             @Override
-            public ResourceLocation getTextureLocation(SaclosSpellProjectile pEntity)
+            public ResourceLocation getTextureLocation(LosSpellProjectile pEntity)
             {
                 return null;
             }

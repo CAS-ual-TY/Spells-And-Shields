@@ -7775,11 +7775,11 @@
       ],
       "used_by": []
     },
-    "spells_and_shields:shoot_saclos": {
+    "spells_and_shields:shoot_los": {
       "category": "target",
-      "class": "ShootSaclosAction",
+      "class": "ShootLosAction",
       "example": {
-        "type": "spells_and_shields:shoot_saclos",
+        "type": "spells_and_shields:shoot_los",
         "activation": "shoot",
         "ad/entity_hit_activation": "on_entity_hit",
         "ad/hit_activation": "return",
@@ -7920,9 +7920,9 @@
         "spell:spells_and_shields:water_whip"
       ]
     },
-    "spells_and_shields:shoot_saclos_alt": {
+    "spells_and_shields:shoot_los_alt": {
       "category": "target",
-      "class": "ShootSaclosAltAction",
+      "class": "ShootLosAltAction",
       "params": [
         {
           "dynamic": false,

@@ -205,7 +205,7 @@
       ]
     },
     {
-      "type": "spells_and_shields:shoot_saclos",
+      "type": "spells_and_shields:shoot_los",
       "activation": "shoot",
       "ad/entity_hit_activation": "on_entity_hit",
       "ad/hit_activation": "return",

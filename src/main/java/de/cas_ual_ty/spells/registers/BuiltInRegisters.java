@@ -14,7 +14,7 @@ import de.cas_ual_ty.spells.network.SpellProgressionSyncMessage;
 import de.cas_ual_ty.spells.progression.*;
 import de.cas_ual_ty.spells.spell.projectile.ChasingSpellProjectile;
 import de.cas_ual_ty.spells.spell.projectile.HomingSpellProjectile;
-import de.cas_ual_ty.spells.spell.projectile.SaclosSpellProjectile;
+import de.cas_ual_ty.spells.spell.projectile.LosSpellProjectile;
 import de.cas_ual_ty.spells.spell.projectile.SpellProjectile;
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.commands.synchronization.ArgumentTypeInfos;
@@ -112,7 +112,7 @@ public class BuiltInRegisters
     public static final DeferredHolder<EntityType<?>, EntityType<SpellProjectile>> SPELL_PROJECTILE = ENTITY_TYPES.register("spell_projectile", () -> EntityType.Builder.<SpellProjectile>of(SpellProjectile::new, MobCategory.MISC).clientTrackingRange(20).updateInterval(10).setShouldReceiveVelocityUpdates(true).sized(0.5F, 0.5F).build("spell_projectile"));
     public static final DeferredHolder<EntityType<?>, EntityType<ChasingSpellProjectile>> CHASING_SPELL_PROJECTILE = ENTITY_TYPES.register("chasing_spell_projectile", () -> EntityType.Builder.<ChasingSpellProjectile>of(ChasingSpellProjectile::new, MobCategory.MISC).clientTrackingRange(20).updateInterval(2).setShouldReceiveVelocityUpdates(true).sized(0.5F, 0.5F).build("chasing_spell_projectile"));
     // updates every tick: it turns while flying, and the client only predicts straight flight
-    public static final DeferredHolder<EntityType<?>, EntityType<SaclosSpellProjectile>> SACLOS_SPELL_PROJECTILE = ENTITY_TYPES.register("saclos_spell_projectile", () -> EntityType.Builder.<SaclosSpellProjectile>of(SaclosSpellProjectile::new, MobCategory.MISC).clientTrackingRange(20).updateInterval(1).setShouldReceiveVelocityUpdates(true).sized(0.5F, 0.5F).build("saclos_spell_projectile"));
+    public static final DeferredHolder<EntityType<?>, EntityType<LosSpellProjectile>> LOS_SPELL_PROJECTILE = ENTITY_TYPES.register("los_spell_projectile", () -> EntityType.Builder.<LosSpellProjectile>of(LosSpellProjectile::new, MobCategory.MISC).clientTrackingRange(20).updateInterval(1).setShouldReceiveVelocityUpdates(true).sized(0.5F, 0.5F).build("los_spell_projectile"));
     public static final DeferredHolder<EntityType<?>, EntityType<HomingSpellProjectile>> HOMING_SPELL_PROJECTILE = ENTITY_TYPES.register("homing_spell_projectile", () -> EntityType.Builder.<HomingSpellProjectile>of(HomingSpellProjectile::new, MobCategory.MISC).clientTrackingRange(20).updateInterval(1).setShouldReceiveVelocityUpdates(true).sized(0.5F, 0.5F).build("homing_spell_projectile"));
 
     private static final DeferredRegister<ArgumentTypeInfo<?, ?>> ARGUMENT_TYPES = DeferredRegister.create(Registries.COMMAND_ARGUMENT_TYPE, MOD_ID);

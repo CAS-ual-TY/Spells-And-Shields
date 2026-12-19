@@ -20,7 +20,7 @@ import javax.annotation.Nullable;
 import java.util.UUID;
 
 /**
- * A projectile guided by SACLOS (semi-automatic command to line of sight): it steers itself onto the line of sight of
+ * A projectile guided by LOS (line of sight): it steers itself onto the line of sight of
  * its guide (from the guide's eyes along its look direction), so it flies wherever the guide looks.
  * <p>
  * Every tick (server side) the projectile aims at a point on the line of sight a bit ahead of its own projection onto
@@ -31,7 +31,7 @@ import java.util.UUID;
  * dimension, further away than {@link #maxRange}, or looks away from the projectile by more than {@link #maxAngle}
  * degrees.
  */
-public class SaclosSpellProjectile extends SpellProjectile
+public class LosSpellProjectile extends SpellProjectile
 {
     protected UUID guideUUID;
     protected Entity cachedGuide;
@@ -44,12 +44,12 @@ public class SaclosSpellProjectile extends SpellProjectile
     protected String guidanceLostActivation = "";
     protected boolean guided = true;
 
-    public SaclosSpellProjectile(EntityType<? extends SaclosSpellProjectile> entityType, Level level)
+    public LosSpellProjectile(EntityType<? extends LosSpellProjectile> entityType, Level level)
     {
         super(entityType, level);
     }
 
-    public SaclosSpellProjectile(EntityType<? extends AbstractHurtingProjectile> entityType, Level level, SpellInstance spell, int timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, ParticleOptions particle)
+    public LosSpellProjectile(EntityType<? extends AbstractHurtingProjectile> entityType, Level level, SpellInstance spell, int timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, ParticleOptions particle)
     {
         super(entityType, level, spell, timeout, blockHitActivation, entityHitActivation, timeoutActivation, particle);
     }
@@ -204,11 +204,11 @@ public class SaclosSpellProjectile extends SpellProjectile
         guided = nbt.getBoolean("Guided");
     }
 
-    public static SaclosSpellProjectile shoot(Level level0, Vec3 position, Vec3 direction, Entity guide, SpellInstance spell, float velocity, int timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, ParticleOptions particle, float turnRate, double maxRange, double maxAngle, String guidanceLostActivation)
+    public static LosSpellProjectile shoot(Level level0, Vec3 position, Vec3 direction, Entity guide, SpellInstance spell, float velocity, int timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, ParticleOptions particle, float turnRate, double maxRange, double maxAngle, String guidanceLostActivation)
     {
         if(level0 instanceof ServerLevel level)
         {
-            SaclosSpellProjectile projectile = new SaclosSpellProjectile(BuiltInRegisters.SACLOS_SPELL_PROJECTILE.get(), level, spell, timeout, blockHitActivation, entityHitActivation, timeoutActivation, particle);
+            LosSpellProjectile projectile = new LosSpellProjectile(BuiltInRegisters.LOS_SPELL_PROJECTILE.get(), level, spell, timeout, blockHitActivation, entityHitActivation, timeoutActivation, particle);
             projectile.setOwner(guide);
             projectile.setGuidance(guide, turnRate, maxRange, maxAngle, guidanceLostActivation);
 
@@ -225,7 +225,7 @@ public class SaclosSpellProjectile extends SpellProjectile
         return null;
     }
 
-    public static SaclosSpellProjectile shoot(Entity guide, SpellInstance spell, float velocity, int timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, ParticleOptions particle, float turnRate, double maxRange, double maxAngle, String guidanceLostActivation)
+    public static LosSpellProjectile shoot(Entity guide, SpellInstance spell, float velocity, int timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, ParticleOptions particle, float turnRate, double maxRange, double maxAngle, String guidanceLostActivation)
     {
         return shoot(guide.level(), guide.getEyePosition(), guide.getLookAngle().normalize(), guide, spell, velocity, timeout, blockHitActivation, entityHitActivation, timeoutActivation, particle, turnRate, maxRange, maxAngle, guidanceLostActivation);
     }
