@@ -29,7 +29,7 @@ public class ExecutePlayerCommandAction extends AffectTypeAction<PlayerTarget>
         var field0 = codecBuilder.field(activationCodec());
         var field1 = codecBuilder.field(multiTargetsCodec());
         var field2 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("command")), ExecutePlayerCommandAction::getCommand);
-        var field3 = codecBuilder.field(Codec.INT.optionalFieldOf(ParamNames.paramIntImm("permission_level")).xmap(o -> o.orElse(MAX_PERMISSION_LEVEL), Optional::ofNullable), ExecutePlayerCommandAction::getPermissionLevel);
+        var field3 = codecBuilder.field(Codec.INT.optionalFieldOf(ParamNames.paramIntImm("permission_level")).xmap(o -> o.orElse(MAX_PERMISSION_LEVEL), Optional::ofNullable), ExecutePlayerCommandAction::getPermissionLevel, ParamNames.paramIntImm("permission_level"), Codec.INT, MAX_PERMISSION_LEVEL);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

@@ -15,6 +15,8 @@ import de.cas_ual_ty.spells.registers.SpellFunctions;
 import de.cas_ual_ty.spells.registers.SpellTrees;
 import de.cas_ual_ty.spells.registers.Spells;
 import de.cas_ual_ty.spells.registers.SpellsCodecs;
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
+import de.cas_ual_ty.spells.spell.action.ActionField;
 import de.cas_ual_ty.spells.spell.action.SpellAction;
 import de.cas_ual_ty.spells.spell.action.SpellActionType;
 import net.minecraft.core.HolderLookup;
@@ -49,9 +51,11 @@ import java.util.stream.Stream;
  *     synthetic dummy instance built from the key conventions ({@link #probeSynthetic}), fallback (and cross-check,
  *     disagreements are logged) is the same probe on every real usage in the generated spells/functions.
  *     {@code null} only if neither could decide.</li>
+ *     <li>{@code default} of optional keys: read from the action's {@link ActionCodecBuilder} fields (only where
+ *     the action records one, see {@link ActionField#optional}), encoded like in the data pack.</li>
  *     <li>{@code used_by} and one real {@code example} (encoded exactly as it appears in the data pack).</li>
  * </ul>
- * Defaults of optional keys and descriptions are not derivable from codecs; those are hand-written in the wiki.
+ * Descriptions are not derivable from codecs; those are hand-written in the wiki.
  */
 public class DocsGen implements DataProvider
 {
@@ -275,6 +279,7 @@ public class DocsGen implements DataProvider
         Set<String> synthRequired = new HashSet<>();
         Set<String> synthOptional = new HashSet<>();
         probeSynthetic(type, keys, ops, synthRequired, synthOptional);
+        Map<String, JsonElement> defaults = defaultsOf(type.getCodec(), ops);
 
         for(String key : keys)
         {
@@ -303,6 +308,11 @@ public class DocsGen implements DataProvider
             else
             {
                 p.add("required", null);
+            }
+
+            if(defaults.containsKey(key))
+            {
+                p.add("default", defaults.get(key));
             }
 
             params.add(p);
@@ -482,11 +492,35 @@ public class DocsGen implements DataProvider
         }
     }
 
+    /**
+     * The defaults of the optional keys, by key, if the codec is an {@link ActionCodecBuilder} one.
+     */
+    protected static Map<String, JsonElement> defaultsOf(Codec<?> codec, DynamicOps<JsonElement> ops)
+    {
+        Map<String, JsonElement> defaults = new LinkedHashMap<>();
+
+        for(ActionField<?, ?> field : ActionCodecBuilder.fieldsOf(codec))
+        {
+            if(field.defaultValue() != null)
+            {
+                encodeDefault(field.defaultValue(), ops).ifPresent(json -> defaults.put(field.defaultValue().key(), json));
+            }
+        }
+
+        return defaults;
+    }
+
+    protected static <F> Optional<JsonElement> encodeDefault(ActionField.Default<F> defaultValue, DynamicOps<JsonElement> ops)
+    {
+        return defaultValue.valueCodec().encodeStart(ops, defaultValue.value()).result();
+    }
+
     protected static List<String> keysOf(Codec<?> codec, DynamicOps<JsonElement> ops)
     {
         if(codec instanceof MapCodec.MapCodecCodec<?> mapCodecCodec)
         {
-            // keys() of a record codec concatenates encoder + decoder keys -> every key twice, dedupe keeping order
+            // keys() of a RecordCodecBuilder codec concatenates encoder + decoder keys -> every key twice, dedupe keeping
+            // order (ActionCodecBuilder lists each key once, the dedupe is harmless there)
             Set<String> keys = new LinkedHashSet<>();
             mapCodecCodec.codec().keys(ops).forEach(k -> keys.add(k.getAsString()));
             return new ArrayList<>(keys);

@@ -37,8 +37,8 @@ public class AddDelayedSpellAction extends AffectTypeAction<PositionTarget>
         var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.asynchronousActivation("on_remove")), AddDelayedSpellAction::getRemoveActivation);
         var field3 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("tick_time")), AddDelayedSpellAction::getTickTime);
         var field4 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("uuid")), AddDelayedSpellAction::getUuid);
-        var field5 = codecBuilder.field(Codec.lazyInitialized(() -> SpellsCodecs.STRING_MAP).optionalFieldOf("events_map").xmap(o -> o.orElse(new HashMap<>()), m -> m.isEmpty() ? Optional.empty() : Optional.of(m)), AddDelayedSpellAction::getEventsMap);
-        var field6 = codecBuilder.field(Codec.STRING.listOf().optionalFieldOf("captured_variables", List.of()), AddDelayedSpellAction::getCapturedVariables);
+        var field5 = codecBuilder.field(Codec.lazyInitialized(() -> SpellsCodecs.STRING_MAP).optionalFieldOf("events_map").xmap(o -> o.orElse(new HashMap<>()), m -> m.isEmpty() ? Optional.empty() : Optional.of(m)), AddDelayedSpellAction::getEventsMap, "events_map", Codec.lazyInitialized(() -> SpellsCodecs.STRING_MAP), new HashMap<>());
+        var field6 = codecBuilder.optionalField(Codec.STRING.listOf(), "captured_variables", List.of(), AddDelayedSpellAction::getCapturedVariables);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

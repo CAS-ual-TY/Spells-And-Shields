@@ -37,8 +37,8 @@ public class HomeAction extends AffectSingleTypeAction<PositionTarget>
         var field7 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.asynchronousActivation("timeout_activation")), HomeAction::getTimeoutActivation);
         var field8 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.destinationTarget("projectile")), HomeAction::getProjectileDestination);
         var field9 = codecBuilder.field(ParticleTypes.CODEC.optionalFieldOf("particle"), HomeAction::getParticle);
-        var field10 = codecBuilder.field(Codec.STRING.listOf().optionalFieldOf("captured_variables", List.of()), HomeAction::getCapturedVariables);
-        var field11 = codecBuilder.field(Codec.STRING.optionalFieldOf(ParamNames.asynchronousActivation("hit_activation"), ""), HomeAction::getHitActivation);
+        var field10 = codecBuilder.optionalField(Codec.STRING.listOf(), "captured_variables", List.of(), HomeAction::getCapturedVariables);
+        var field11 = codecBuilder.optionalField(Codec.STRING, ParamNames.asynchronousActivation("hit_activation"), "", HomeAction::getHitActivation);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

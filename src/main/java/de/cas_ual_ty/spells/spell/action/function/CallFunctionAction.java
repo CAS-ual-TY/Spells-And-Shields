@@ -37,10 +37,10 @@ public class CallFunctionAction extends SpellAction
         ActionCodecBuilder<CallFunctionAction> codecBuilder = new ActionCodecBuilder<>();
         var field0 = codecBuilder.field(activationCodec());
         var field1 = codecBuilder.field(SpellsCodecs.SPELL_FUNCTION.fieldOf("function"), CallFunctionAction::getFunction);
-        var field2 = codecBuilder.field(Codec.lazyInitialized(() -> SpellsCodecs.STRING_MAP).optionalFieldOf("activations").xmap(o -> o.orElse(new HashMap<>()), m -> m.isEmpty() ? Optional.empty() : Optional.of(m)), CallFunctionAction::getActivations);
-        var field3 = codecBuilder.field(Codec.lazyInitialized(() -> SpellsCodecs.STRING_MAP).optionalFieldOf("variables").xmap(o -> o.orElse(new HashMap<>()), m -> m.isEmpty() ? Optional.empty() : Optional.of(m)), CallFunctionAction::getVariables);
-        var field4 = codecBuilder.field(Codec.lazyInitialized(() -> SpellsCodecs.STRING_MAP).optionalFieldOf("targets").xmap(o -> o.orElse(new HashMap<>()), m -> m.isEmpty() ? Optional.empty() : Optional.of(m)), CallFunctionAction::getTargets);
-        var field5 = codecBuilder.field(Codec.lazyInitialized(() -> SpellsCodecs.CTX_VAR).listOf().optionalFieldOf("parameters").xmap(o -> o.orElse(new LinkedList<>()), p -> p.isEmpty() ? Optional.empty() : Optional.of(p)), CallFunctionAction::getParameters);
+        var field2 = codecBuilder.field(Codec.lazyInitialized(() -> SpellsCodecs.STRING_MAP).optionalFieldOf("activations").xmap(o -> o.orElse(new HashMap<>()), m -> m.isEmpty() ? Optional.empty() : Optional.of(m)), CallFunctionAction::getActivations, "activations", Codec.lazyInitialized(() -> SpellsCodecs.STRING_MAP), new HashMap<>());
+        var field3 = codecBuilder.field(Codec.lazyInitialized(() -> SpellsCodecs.STRING_MAP).optionalFieldOf("variables").xmap(o -> o.orElse(new HashMap<>()), m -> m.isEmpty() ? Optional.empty() : Optional.of(m)), CallFunctionAction::getVariables, "variables", Codec.lazyInitialized(() -> SpellsCodecs.STRING_MAP), new HashMap<>());
+        var field4 = codecBuilder.field(Codec.lazyInitialized(() -> SpellsCodecs.STRING_MAP).optionalFieldOf("targets").xmap(o -> o.orElse(new HashMap<>()), m -> m.isEmpty() ? Optional.empty() : Optional.of(m)), CallFunctionAction::getTargets, "targets", Codec.lazyInitialized(() -> SpellsCodecs.STRING_MAP), new HashMap<>());
+        var field5 = codecBuilder.field(Codec.lazyInitialized(() -> SpellsCodecs.CTX_VAR).listOf().optionalFieldOf("parameters").xmap(o -> o.orElse(new LinkedList<>()), p -> p.isEmpty() ? Optional.empty() : Optional.of(p)), CallFunctionAction::getParameters, "parameters", Codec.lazyInitialized(() -> SpellsCodecs.CTX_VAR).listOf(), new LinkedList<>());
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

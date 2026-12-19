@@ -25,7 +25,7 @@ public class SourcedDamageAction extends AffectTypeAction<LivingEntityTarget>
         var field1 = codecBuilder.field(multiTargetsCodec());
         var field2 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("damage")), SourcedDamageAction::getDamage);
         var field3 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.singleTarget("source")), SourcedDamageAction::getSource);
-        var field4 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().optionalFieldOf(ParamNames.paramBoolean("direct"), CtxVarTypes.BOOLEAN.get().immediate(true)), SourcedDamageAction::getDirect);
+        var field4 = codecBuilder.optionalField(CtxVarTypes.BOOLEAN.get().refCodec(), ParamNames.paramBoolean("direct"), CtxVarTypes.BOOLEAN.get().immediate(true), SourcedDamageAction::getDirect);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

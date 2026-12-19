@@ -36,16 +36,16 @@ public class ShootSaclosAction extends AffectSingleTypeAction<EntityTarget>
         var field2 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("velocity")), ShootSaclosAction::getVelocity);
         var field3 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("turn_rate")), ShootSaclosAction::getTurnRate);
         var field4 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("max_range")), ShootSaclosAction::getMaxRange);
-        var field5 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().optionalFieldOf(ParamNames.paramDouble("max_angle"), CtxVarTypes.DOUBLE.get().immediate(180D)), ShootSaclosAction::getMaxAngle);
+        var field5 = codecBuilder.optionalField(CtxVarTypes.DOUBLE.get().refCodec(), ParamNames.paramDouble("max_angle"), CtxVarTypes.DOUBLE.get().immediate(180D), ShootSaclosAction::getMaxAngle);
         var field6 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("timeout")), ShootSaclosAction::getTimeout);
         var field7 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.asynchronousActivation("block_hit_activation")), ShootSaclosAction::getBlockHitActivation);
         var field8 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.asynchronousActivation("entity_hit_activation")), ShootSaclosAction::getEntityHitActivation);
         var field9 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.asynchronousActivation("timeout_activation")), ShootSaclosAction::getTimeoutActivation);
         var field10 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.destinationTarget("projectile")), ShootSaclosAction::getProjectileDestination);
         var field11 = codecBuilder.field(ParticleTypes.CODEC.optionalFieldOf("particle"), ShootSaclosAction::getParticle);
-        var field12 = codecBuilder.field(Codec.STRING.listOf().optionalFieldOf("captured_variables", List.of()), ShootSaclosAction::getCapturedVariables);
-        var field13 = codecBuilder.field(Codec.STRING.optionalFieldOf(ParamNames.asynchronousActivation("hit_activation"), ""), ShootSaclosAction::getHitActivation);
-        var field14 = codecBuilder.field(Codec.STRING.optionalFieldOf(ParamNames.asynchronousActivation("guidance_lost_activation"), ""), ShootSaclosAction::getGuidanceLostActivation);
+        var field12 = codecBuilder.optionalField(Codec.STRING.listOf(), "captured_variables", List.of(), ShootSaclosAction::getCapturedVariables);
+        var field13 = codecBuilder.optionalField(Codec.STRING, ParamNames.asynchronousActivation("hit_activation"), "", ShootSaclosAction::getHitActivation);
+        var field14 = codecBuilder.optionalField(Codec.STRING, ParamNames.asynchronousActivation("guidance_lost_activation"), "", ShootSaclosAction::getGuidanceLostActivation);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

@@ -37,8 +37,8 @@ public class ShootAction extends AffectSingleTypeAction<EntityTarget>
         var field7 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.asynchronousActivation("timeout_activation")), ShootAction::getTimeoutActivation);
         var field8 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.destinationTarget("projectile")), ShootAction::getProjectileDestination);
         var field9 = codecBuilder.field(ParticleTypes.CODEC.optionalFieldOf("particle"), ShootAction::getParticle);
-        var field10 = codecBuilder.field(Codec.STRING.listOf().optionalFieldOf("captured_variables", List.of()), ShootAction::getCapturedVariables);
-        var field11 = codecBuilder.field(Codec.STRING.optionalFieldOf(ParamNames.asynchronousActivation("hit_activation"), ""), ShootAction::getHitActivation);
+        var field10 = codecBuilder.optionalField(Codec.STRING.listOf(), "captured_variables", List.of(), ShootAction::getCapturedVariables);
+        var field11 = codecBuilder.optionalField(Codec.STRING, ParamNames.asynchronousActivation("hit_activation"), "", ShootAction::getHitActivation);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

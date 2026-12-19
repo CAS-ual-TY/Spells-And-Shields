@@ -52,7 +52,7 @@ public abstract class CustomParticleEmitterActionBase extends AffectTypeAction<P
     /** Ticks before the first batch spawns; {@code <= 0} means immediately. */
     public static <T extends CustomParticleEmitterActionBase> ActionField<T, DynamicCtxVar<Integer>> delayCodec()
     {
-        return ActionField.of(CtxVarTypes.INT.get().refCodec().optionalFieldOf(ParamNames.paramInt("delay"), CtxVarTypes.INT.get().immediate(0)), CustomParticleEmitterActionBase::getDelay);
+        return ActionField.optional(CtxVarTypes.INT.get().refCodec(), ParamNames.paramInt("delay"), CtxVarTypes.INT.get().immediate(0), CustomParticleEmitterActionBase::getDelay);
     }
 
     public static <T extends CustomParticleEmitterActionBase> ActionField<T, DynamicCtxVar<String>> positionAttachModeCodec()
@@ -107,7 +107,7 @@ public abstract class CustomParticleEmitterActionBase extends AffectTypeAction<P
 
     public static <T extends CustomParticleEmitterActionBase> ActionField<T, List<String>> capturedVariablesCodec()
     {
-        return ActionField.of(Codec.STRING.listOf().optionalFieldOf("captured_variables", new LinkedList<>()), CustomParticleEmitterActionBase::getCapturedVariables);
+        return ActionField.optional(Codec.STRING.listOf(), "captured_variables", new LinkedList<>(), CustomParticleEmitterActionBase::getCapturedVariables);
     }
 
     /** {@code key}: callers pick their own {@code p1}/{@code p2}/... slot, field count differs per subclass. */
@@ -123,13 +123,13 @@ public abstract class CustomParticleEmitterActionBase extends AffectTypeAction<P
 
     public static <T extends CustomParticleEmitterActionBase> ActionField<T, List<CustomParticleInitEntry>> initializeCodec()
     {
-        return ActionField.of(CustomParticleInitEntry.CODEC.listOf().optionalFieldOf("initialize", new LinkedList<>()), CustomParticleEmitterActionBase::getInitialize);
+        return ActionField.optional(CustomParticleInitEntry.CODEC.listOf(), "initialize", new LinkedList<>(), CustomParticleEmitterActionBase::getInitialize);
     }
 
     /** Empty means no per-particle limit. */
     public static <T extends CustomParticleEmitterActionBase> ActionField<T, String> particleLifetimeCodec(String key)
     {
-        return ActionField.of(Codec.STRING.optionalFieldOf(key, ""), CustomParticleEmitterActionBase::getParticleLifetime);
+        return ActionField.optional(Codec.STRING, key, "", CustomParticleEmitterActionBase::getParticleLifetime);
     }
 
     protected DynamicCtxVar<Integer> count;

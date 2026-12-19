@@ -41,9 +41,9 @@ public class ShootAltAction extends AffectSingleTypeAction<PositionTarget>
         var field7 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.asynchronousActivation("timeout_activation")), ShootAltAction::getTimeoutActivation);
         var field8 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.destinationTarget("projectile")), ShootAltAction::getProjectileDestination);
         var field9 = codecBuilder.field(ParticleTypes.CODEC.optionalFieldOf("particle"), ShootAltAction::getParticle);
-        var field10 = codecBuilder.field(Codec.STRING.optionalFieldOf(ParamNames.singleTarget("shooter")).xmap(o -> o.orElse(""), s -> s.isEmpty() ? Optional.empty() : Optional.of(s)), ShootAltAction::getShooter);
-        var field11 = codecBuilder.field(Codec.STRING.listOf().optionalFieldOf("captured_variables", List.of()), ShootAltAction::getCapturedVariables);
-        var field12 = codecBuilder.field(Codec.STRING.optionalFieldOf(ParamNames.asynchronousActivation("hit_activation"), ""), ShootAltAction::getHitActivation);
+        var field10 = codecBuilder.field(Codec.STRING.optionalFieldOf(ParamNames.singleTarget("shooter")).xmap(o -> o.orElse(""), s -> s.isEmpty() ? Optional.empty() : Optional.of(s)), ShootAltAction::getShooter, ParamNames.singleTarget("shooter"), Codec.STRING, "");
+        var field11 = codecBuilder.optionalField(Codec.STRING.listOf(), "captured_variables", List.of(), ShootAltAction::getCapturedVariables);
+        var field12 = codecBuilder.optionalField(Codec.STRING, ParamNames.asynchronousActivation("hit_activation"), "", ShootAltAction::getHitActivation);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

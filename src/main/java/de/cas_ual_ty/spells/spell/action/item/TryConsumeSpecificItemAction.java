@@ -28,7 +28,7 @@ public class TryConsumeSpecificItemAction extends AffectSingleTypeAction<PlayerT
         var field1 = codecBuilder.field(singleTargetCodec());
         var field2 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("must_be_in_hand")), TryConsumeSpecificItemAction::getMustBeInHand);
         var field3 = codecBuilder.field(ItemStack.CODEC.fieldOf("item"), TryConsumeSpecificItemAction::getItem);
-        var field4 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().optionalRefCodec(ParamNames.paramBoolean("creative_bypass"), true), TryConsumeSpecificItemAction::getCreativeBypass);
+        var field4 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().optionalRefCodec(ParamNames.paramBoolean("creative_bypass"), true), TryConsumeSpecificItemAction::getCreativeBypass, ParamNames.paramBoolean("creative_bypass"), CtxVarTypes.BOOLEAN.get().refCodec(), CtxVarTypes.BOOLEAN.get().immediate(true));
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

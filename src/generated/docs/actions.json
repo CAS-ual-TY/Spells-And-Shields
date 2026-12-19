@@ -289,6 +289,7 @@
           "value_type": "string"
         },
         {
+          "default": {},
           "dynamic": false,
           "key": "events_map",
           "kind": "parameter",
@@ -296,6 +297,7 @@
           "required": false
         },
         {
+          "default": [],
           "dynamic": false,
           "key": "captured_variables",
           "kind": "parameter",
@@ -828,6 +830,7 @@
           "required": true
         },
         {
+          "default": {},
           "dynamic": false,
           "key": "activations",
           "kind": "parameter",
@@ -835,6 +838,7 @@
           "required": false
         },
         {
+          "default": {},
           "dynamic": false,
           "key": "variables",
           "kind": "parameter",
@@ -842,6 +846,7 @@
           "required": false
         },
         {
+          "default": {},
           "dynamic": false,
           "key": "targets",
           "kind": "parameter",
@@ -849,6 +854,7 @@
           "required": false
         },
         {
+          "default": [],
           "dynamic": false,
           "key": "parameters",
           "kind": "parameter",
@@ -1587,6 +1593,7 @@
           "value_type": "int"
         },
         {
+          "default": 0,
           "dynamic": true,
           "key": "d/int/delay",
           "kind": "parameter",
@@ -1611,6 +1618,7 @@
           "value_type": "string"
         },
         {
+          "default": [],
           "dynamic": false,
           "key": "captured_variables",
           "kind": "parameter",
@@ -1650,6 +1658,7 @@
           "value_type": "p4"
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "p5/particle_lifetime",
           "kind": "parameter",
@@ -1658,6 +1667,7 @@
           "value_type": "p5"
         },
         {
+          "default": [],
           "dynamic": false,
           "key": "initialize",
           "kind": "parameter",
@@ -1753,6 +1763,7 @@
           "value_type": "int"
         },
         {
+          "default": 0,
           "dynamic": true,
           "key": "d/int/delay",
           "kind": "parameter",
@@ -1777,6 +1788,7 @@
           "value_type": "string"
         },
         {
+          "default": [],
           "dynamic": false,
           "key": "captured_variables",
           "kind": "parameter",
@@ -1808,6 +1820,7 @@
           "value_type": "p3"
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "p4/particle_lifetime",
           "kind": "parameter",
@@ -1816,6 +1829,7 @@
           "value_type": "p4"
         },
         {
+          "default": [],
           "dynamic": false,
           "key": "initialize",
           "kind": "parameter",
@@ -1860,6 +1874,7 @@
           "value_type": "double"
         },
         {
+          "default": true,
           "dynamic": true,
           "key": "d/boolean/direct",
           "kind": "parameter",
@@ -2114,6 +2129,7 @@
           "value_type": "string"
         },
         {
+          "default": 4,
           "dynamic": false,
           "key": "int/permission_level",
           "kind": "parameter",
@@ -4320,6 +4336,7 @@
           "required": false
         },
         {
+          "default": [],
           "dynamic": false,
           "key": "captured_variables",
           "kind": "parameter",
@@ -4327,6 +4344,7 @@
           "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "ad/hit_activation",
           "kind": "delayed_activation",
@@ -4742,6 +4760,7 @@
           "value_type": "double"
         },
         {
+          "default": 0.0,
           "dynamic": false,
           "key": "double/bb_inflation",
           "kind": "parameter",
@@ -4750,6 +4769,7 @@
           "value_type": "double"
         },
         {
+          "default": "collider",
           "dynamic": false,
           "key": "block_clip_context",
           "kind": "parameter",
@@ -4757,6 +4777,7 @@
           "required": false
         },
         {
+          "default": "none",
           "dynamic": false,
           "key": "fluid_clip_context",
           "kind": "parameter",
@@ -7443,6 +7464,7 @@
           "required": false
         },
         {
+          "default": [],
           "dynamic": false,
           "key": "captured_variables",
           "kind": "parameter",
@@ -7450,6 +7472,7 @@
           "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "ad/hit_activation",
           "kind": "delayed_activation",
@@ -7550,6 +7573,7 @@
           "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "t/shooter",
           "kind": "target",
@@ -7557,6 +7581,7 @@
           "required": false
         },
         {
+          "default": [],
           "dynamic": false,
           "key": "captured_variables",
           "kind": "parameter",
@@ -7564,6 +7589,7 @@
           "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "ad/hit_activation",
           "kind": "delayed_activation",
@@ -7637,6 +7663,7 @@
           "value_type": "double"
         },
         {
+          "default": 180.0,
           "dynamic": true,
           "key": "d/double/max_angle",
           "kind": "parameter",
@@ -7688,6 +7715,7 @@
           "required": false
         },
         {
+          "default": [],
           "dynamic": false,
           "key": "captured_variables",
           "kind": "parameter",
@@ -7695,6 +7723,7 @@
           "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "ad/hit_activation",
           "kind": "delayed_activation",
@@ -7702,6 +7731,7 @@
           "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "ad/guidance_lost_activation",
           "kind": "delayed_activation",
@@ -7763,6 +7793,7 @@
           "value_type": "double"
         },
         {
+          "default": 180.0,
           "dynamic": true,
           "key": "d/double/max_angle",
           "kind": "parameter",
@@ -7814,6 +7845,7 @@
           "required": false
         },
         {
+          "default": [],
           "dynamic": false,
           "key": "captured_variables",
           "kind": "parameter",
@@ -7821,6 +7853,7 @@
           "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "ad/hit_activation",
           "kind": "delayed_activation",
@@ -7828,6 +7861,7 @@
           "required": false
         },
         {
+          "default": "",
           "dynamic": false,
           "key": "ad/guidance_lost_activation",
           "kind": "delayed_activation",
@@ -7907,6 +7941,7 @@
           "required": true
         },
         {
+          "default": true,
           "dynamic": true,
           "key": "d/boolean/direct",
           "kind": "parameter",
@@ -8436,6 +8471,7 @@
           "value_type": "int"
         },
         {
+          "default": true,
           "dynamic": true,
           "key": "d/boolean/creative_bypass",
           "kind": "parameter",
@@ -8506,6 +8542,7 @@
           "value_type": "boolean"
         },
         {
+          "default": true,
           "dynamic": true,
           "key": "d/boolean/creative_bypass",
           "kind": "parameter",
@@ -8557,6 +8594,7 @@
           "required": true
         },
         {
+          "default": true,
           "dynamic": true,
           "key": "d/boolean/creative_bypass",
           "kind": "parameter",

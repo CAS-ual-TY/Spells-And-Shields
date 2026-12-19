@@ -23,7 +23,7 @@ public class DamageAction extends AffectTypeAction<LivingEntityTarget>
         var field0 = codecBuilder.field(activationCodec());
         var field1 = codecBuilder.field(multiTargetsCodec());
         var field2 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("damage")), DamageAction::getDamage);
-        var field3 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().optionalFieldOf(ParamNames.paramBoolean("direct"), CtxVarTypes.BOOLEAN.get().immediate(true)), DamageAction::getDirect);
+        var field3 = codecBuilder.optionalField(CtxVarTypes.BOOLEAN.get().refCodec(), ParamNames.paramBoolean("direct"), CtxVarTypes.BOOLEAN.get().immediate(true), DamageAction::getDirect);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

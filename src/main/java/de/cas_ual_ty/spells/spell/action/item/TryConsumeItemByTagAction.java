@@ -32,7 +32,7 @@ public class TryConsumeItemByTagAction extends AffectTypeAction<PlayerTarget>
         var field2 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("must_be_in_hand")), TryConsumeItemByTagAction::getMustBeInHand);
         var field3 = codecBuilder.field(TagKey.codec(BuiltInRegistries.ITEM.key()).fieldOf("item_tag"), TryConsumeItemByTagAction::getItemTag);
         var field4 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("count")), TryConsumeItemByTagAction::getCount);
-        var field5 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().optionalRefCodec(ParamNames.paramBoolean("creative_bypass"), true), TryConsumeItemByTagAction::getCreativeBypass);
+        var field5 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().optionalRefCodec(ParamNames.paramBoolean("creative_bypass"), true), TryConsumeItemByTagAction::getCreativeBypass, ParamNames.paramBoolean("creative_bypass"), CtxVarTypes.BOOLEAN.get().refCodec(), CtxVarTypes.BOOLEAN.get().immediate(true));
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);

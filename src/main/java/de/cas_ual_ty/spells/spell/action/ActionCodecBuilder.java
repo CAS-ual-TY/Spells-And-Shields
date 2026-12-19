@@ -69,6 +69,21 @@ public class ActionCodecBuilder<A>
         return field(ActionField.of(codec, getter));
     }
 
+    /**
+     * An optional field with its own handling (eg. an xmap that always writes the value): the codec is used as it is,
+     * the default is only recorded, eg. for the docs. Prefer {@link #optionalField} where it fits.
+     */
+    public <F> Handle<F> field(MapCodec<F> codec, Function<? super A, F> getter, String key, Codec<F> valueCodec, F defaultValue)
+    {
+        return field(new ActionField<>(codec, getter, new ActionField.Default<>(key, valueCodec, defaultValue)));
+    }
+
+    /** Same as {@code valueCodec.optionalFieldOf(key, defaultValue)}, but the default stays readable, see {@link ActionField#optional}. */
+    public <F> Handle<F> optionalField(Codec<F> valueCodec, String key, F defaultValue, Function<? super A, F> getter)
+    {
+        return field(ActionField.optional(valueCodec, key, defaultValue, getter));
+    }
+
     public Codec<A> build(Function<Values, A> factory)
     {
         return buildMap(factory).codec();
@@ -76,57 +91,79 @@ public class ActionCodecBuilder<A>
 
     public MapCodec<A> buildMap(Function<Values, A> factory)
     {
-        List<ActionField<? super A, ?>> fields = List.copyOf(this.fields);
+        return new ActionMapCodec<>(List.copyOf(fields), factory);
+    }
 
-        return new MapCodec<>()
+    /**
+     * The fields of a codec made by this builder, eg. for the docs (DocsGen). Empty for any other codec.
+     */
+    public static List<ActionField<?, ?>> fieldsOf(Codec<?> codec)
+    {
+        if(codec instanceof MapCodec.MapCodecCodec<?> mapCodecCodec && mapCodecCodec.codec() instanceof ActionMapCodec<?> actionMapCodec)
         {
-            @Override
-            public <T> Stream<T> keys(DynamicOps<T> ops)
-            {
-                return fields.stream().flatMap(field -> field.codec().keys(ops));
-            }
+            return List.copyOf(actionMapCodec.fields);
+        }
 
-            @Override
-            public <T> DataResult<A> decode(DynamicOps<T> ops, MapLike<T> input)
-            {
-                Object[] values = new Object[fields.size()];
-                DataResult<Object[]> result = DataResult.success(values);
+        return List.of();
+    }
 
-                for(int i = 0; i < fields.size(); i++)
+    protected static class ActionMapCodec<A> extends MapCodec<A>
+    {
+        protected final List<ActionField<? super A, ?>> fields;
+        protected final Function<Values, A> factory;
+
+        protected ActionMapCodec(List<ActionField<? super A, ?>> fields, Function<Values, A> factory)
+        {
+            this.fields = fields;
+            this.factory = factory;
+        }
+
+        @Override
+        public <T> Stream<T> keys(DynamicOps<T> ops)
+        {
+            return fields.stream().flatMap(field -> field.codec().keys(ops));
+        }
+
+        @Override
+        public <T> DataResult<A> decode(DynamicOps<T> ops, MapLike<T> input)
+        {
+            Object[] values = new Object[fields.size()];
+            DataResult<Object[]> result = DataResult.success(values);
+
+            for(int i = 0; i < fields.size(); i++)
+            {
+                int index = i;
+                // like RecordCodecBuilder: errors of all fields are combined, partial results are kept
+                result = result.apply2stable((array, value) ->
                 {
-                    int index = i;
-                    // like RecordCodecBuilder: errors of all fields are combined, partial results are kept
-                    result = result.apply2stable((array, value) ->
-                    {
-                        array[index] = value;
-                        return array;
-                    }, fields.get(i).codec().decode(ops, input));
-                }
-
-                return result.map(array -> factory.apply(new Values(array)));
+                    array[index] = value;
+                    return array;
+                }, fields.get(i).codec().decode(ops, input));
             }
 
-            @Override
-            public <T> RecordBuilder<T> encode(A input, DynamicOps<T> ops, RecordBuilder<T> prefix)
+            return result.map(array -> factory.apply(new Values(array)));
+        }
+
+        @Override
+        public <T> RecordBuilder<T> encode(A input, DynamicOps<T> ops, RecordBuilder<T> prefix)
+        {
+            for(ActionField<? super A, ?> field : fields)
             {
-                for(ActionField<? super A, ?> field : fields)
-                {
-                    prefix = encodeField(field, input, ops, prefix);
-                }
-
-                return prefix;
+                prefix = encodeField(field, input, ops, prefix);
             }
 
-            private <T, F> RecordBuilder<T> encodeField(ActionField<? super A, F> field, A input, DynamicOps<T> ops, RecordBuilder<T> prefix)
-            {
-                return field.codec().encode(field.getter().apply(input), ops, prefix);
-            }
+            return prefix;
+        }
 
-            @Override
-            public String toString()
-            {
-                return "ActionCodec[" + fields.stream().map(field -> field.codec().toString()).collect(Collectors.joining(", ")) + "]";
-            }
-        };
+        private <T, F> RecordBuilder<T> encodeField(ActionField<? super A, F> field, A input, DynamicOps<T> ops, RecordBuilder<T> prefix)
+        {
+            return field.codec().encode(field.getter().apply(input), ops, prefix);
+        }
+
+        @Override
+        public String toString()
+        {
+            return "ActionCodec[" + fields.stream().map(field -> field.codec().toString()).collect(Collectors.joining(", ")) + "]";
+        }
     }
 }
