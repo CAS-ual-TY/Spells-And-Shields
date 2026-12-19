@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.item;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -16,11 +16,17 @@ public class GetItemTagAction extends GetTargetAttributeAction<ItemTarget>
 {
     public static Codec<GetItemTagAction> makeCodec(SpellActionType<GetItemTagAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                sourceCodec(),
-                Codec.STRING.fieldOf(ParamNames.var("tag")).forGetter(GetItemTagAction::getTag)
-        ).apply(instance, (activation, source, tag) -> new GetItemTagAction(type, activation, source, tag)));
+        ActionCodecBuilder<GetItemTagAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(sourceCodec());
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("tag")), GetItemTagAction::getTag);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var source = values.get(field1);
+            var tag = values.get(field2);
+            return new GetItemTagAction(type, activation, source, tag);
+        });
     }
     
     public static GetItemTagAction make(Object activation, Object source, String tag)

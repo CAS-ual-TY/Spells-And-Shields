@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.level;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.SpellsUtil;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -21,13 +21,21 @@ public class GetBlockAction extends AffectSingleTypeAction<PositionTarget>
 {
     public static Codec<GetBlockAction> makeCodec(SpellActionType<GetBlockAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                singleTargetCodec(),
-                Codec.STRING.fieldOf(ParamNames.var("block")).forGetter(GetBlockAction::getBlock),
-                Codec.STRING.fieldOf(ParamNames.var("block_state")).forGetter(GetBlockAction::getBlockState),
-                Codec.STRING.fieldOf(ParamNames.var("is_air")).forGetter(GetBlockAction::getIsAir)
-        ).apply(instance, (activation, singleTarget, block, blockState, isAir) -> new GetBlockAction(type, activation, singleTarget, block, blockState, isAir)));
+        ActionCodecBuilder<GetBlockAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(singleTargetCodec());
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("block")), GetBlockAction::getBlock);
+        var field3 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("block_state")), GetBlockAction::getBlockState);
+        var field4 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("is_air")), GetBlockAction::getIsAir);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var singleTarget = values.get(field1);
+            var block = values.get(field2);
+            var blockState = values.get(field3);
+            var isAir = values.get(field4);
+            return new GetBlockAction(type, activation, singleTarget, block, blockState, isAir);
+        });
     }
     
     public static GetBlockAction make(Object activation, Object singleTarget, String block, String blockState, String isAir)

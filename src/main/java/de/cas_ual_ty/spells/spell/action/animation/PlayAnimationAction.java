@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.animation;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.compat.ModCompat;
 import de.cas_ual_ty.spells.compat.playeranimator.PlayerAnimatorHooks;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
@@ -42,12 +42,19 @@ public class PlayAnimationAction extends AffectTypeAction<PlayerTarget>
 {
     public static Codec<PlayAnimationAction> makeCodec(SpellActionType<PlayAnimationAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                multiTargetsCodec(),
-                CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("third_person_animation")).forGetter(PlayAnimationAction::getThirdPersonAnimation),
-                CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("first_person_animation")).forGetter(PlayAnimationAction::getFirstPersonAnimation)
-        ).apply(instance, (activation, multiTargets, thirdPerson, firstPerson) -> new PlayAnimationAction(type, activation, multiTargets, thirdPerson, firstPerson)));
+        ActionCodecBuilder<PlayAnimationAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(multiTargetsCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("third_person_animation")), PlayAnimationAction::getThirdPersonAnimation);
+        var field3 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("first_person_animation")), PlayAnimationAction::getFirstPersonAnimation);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var multiTargets = values.get(field1);
+            var thirdPerson = values.get(field2);
+            var firstPerson = values.get(field3);
+            return new PlayAnimationAction(type, activation, multiTargets, thirdPerson, firstPerson);
+        });
     }
 
     public static PlayAnimationAction make(Object activation, Object multiTargets, DynamicCtxVar<String> thirdPersonAnimation, DynamicCtxVar<String> firstPersonAnimation)

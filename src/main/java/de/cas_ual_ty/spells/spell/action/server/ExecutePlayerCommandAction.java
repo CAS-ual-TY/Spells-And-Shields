@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.server;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -25,12 +25,19 @@ public class ExecutePlayerCommandAction extends AffectTypeAction<PlayerTarget>
     
     public static Codec<ExecutePlayerCommandAction> makeCodec(SpellActionType<ExecutePlayerCommandAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                multiTargetsCodec(),
-                CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("command")).forGetter(ExecutePlayerCommandAction::getCommand),
-                Codec.INT.optionalFieldOf(ParamNames.paramIntImm("permission_level")).xmap(o -> o.orElse(MAX_PERMISSION_LEVEL), Optional::ofNullable).forGetter(ExecutePlayerCommandAction::getPermissionLevel)
-        ).apply(instance, (activation, multiTargets, command, permissionLevel) -> new ExecutePlayerCommandAction(type, activation, multiTargets, command, permissionLevel)));
+        ActionCodecBuilder<ExecutePlayerCommandAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(multiTargetsCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("command")), ExecutePlayerCommandAction::getCommand);
+        var field3 = codecBuilder.field(Codec.INT.optionalFieldOf(ParamNames.paramIntImm("permission_level")).xmap(o -> o.orElse(MAX_PERMISSION_LEVEL), Optional::ofNullable), ExecutePlayerCommandAction::getPermissionLevel);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var multiTargets = values.get(field1);
+            var command = values.get(field2);
+            var permissionLevel = values.get(field3);
+            return new ExecutePlayerCommandAction(type, activation, multiTargets, command, permissionLevel);
+        });
     }
     
     public static ExecutePlayerCommandAction make(Object activation, Object multiTargets, DynamicCtxVar<String> command, int permissionLevel)

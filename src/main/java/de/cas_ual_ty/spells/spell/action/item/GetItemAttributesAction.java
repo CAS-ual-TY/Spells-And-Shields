@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.item;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -17,14 +17,23 @@ public class GetItemAttributesAction extends GetTargetAttributeAction<ItemTarget
 {
     public static Codec<GetItemAttributesAction> makeCodec(SpellActionType<GetItemAttributesAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                sourceCodec(),
-                Codec.STRING.fieldOf(ParamNames.var("item")).forGetter(GetItemAttributesAction::getItem),
-                Codec.STRING.fieldOf(ParamNames.var("amount")).forGetter(GetItemAttributesAction::getAmount),
-                Codec.STRING.fieldOf(ParamNames.var("damage")).forGetter(GetItemAttributesAction::getDamage),
-                Codec.STRING.fieldOf(ParamNames.var("tag")).forGetter(GetItemAttributesAction::getTag)
-        ).apply(instance, (activation, source, item, amount, damage, tag) -> new GetItemAttributesAction(type, activation, source, item, amount, damage, tag)));
+        ActionCodecBuilder<GetItemAttributesAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(sourceCodec());
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("item")), GetItemAttributesAction::getItem);
+        var field3 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("amount")), GetItemAttributesAction::getAmount);
+        var field4 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("damage")), GetItemAttributesAction::getDamage);
+        var field5 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("tag")), GetItemAttributesAction::getTag);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var source = values.get(field1);
+            var item = values.get(field2);
+            var amount = values.get(field3);
+            var damage = values.get(field4);
+            var tag = values.get(field5);
+            return new GetItemAttributesAction(type, activation, source, item, amount, damage, tag);
+        });
     }
     
     public static GetItemAttributesAction make(Object activation, Object source, String item, String amount, String damage, String tag)

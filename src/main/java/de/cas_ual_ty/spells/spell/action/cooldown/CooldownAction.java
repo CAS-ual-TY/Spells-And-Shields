@@ -1,6 +1,6 @@
 package de.cas_ual_ty.spells.spell.action.cooldown;
 
-import com.mojang.serialization.codecs.RecordCodecBuilder;
+import de.cas_ual_ty.spells.spell.action.ActionField;
 import de.cas_ual_ty.spells.capability.SpellHolder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -15,9 +15,9 @@ import de.cas_ual_ty.spells.spell.variable.DynamicCtxVar;
 
 public abstract class CooldownAction extends AffectSingleTypeAction<PlayerTarget>
 {
-    public static <T extends CooldownAction> RecordCodecBuilder<T, DynamicCtxVar<Integer>> slotCodec()
+    public static <T extends CooldownAction> ActionField<T, DynamicCtxVar<Integer>> slotCodec()
     {
-        return CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("slot")).forGetter(CooldownAction::getSlot);
+        return ActionField.of(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("slot")), CooldownAction::getSlot);
     }
 
     protected DynamicCtxVar<Integer> slot;

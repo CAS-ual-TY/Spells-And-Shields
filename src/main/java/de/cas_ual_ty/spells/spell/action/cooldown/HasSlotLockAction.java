@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.cooldown;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.capability.SpellHolder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -23,11 +23,17 @@ public class HasSlotLockAction extends AffectSingleTypeAction<PlayerTarget>
 {
     public static Codec<HasSlotLockAction> makeCodec(SpellActionType<HasSlotLockAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                sourceCodec(),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("slot")).forGetter(HasSlotLockAction::getSlot)
-        ).apply(instance, (activation, source, slot) -> new HasSlotLockAction(type, activation, source, slot)));
+        ActionCodecBuilder<HasSlotLockAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(sourceCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("slot")), HasSlotLockAction::getSlot);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var source = values.get(field1);
+            var slot = values.get(field2);
+            return new HasSlotLockAction(type, activation, source, slot);
+        });
     }
 
     public static HasSlotLockAction make(Object activation, Object source, DynamicCtxVar<Integer> slot)

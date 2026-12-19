@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.control;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.spell.action.SpellAction;
 import de.cas_ual_ty.spells.spell.action.SpellActionType;
@@ -11,9 +11,13 @@ public class TerminateAction extends SpellAction
 {
     public static Codec<TerminateAction> makeCodec(SpellActionType<TerminateAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec()
-        ).apply(instance, (activation) -> new TerminateAction(type, activation)));
+        ActionCodecBuilder<TerminateAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            return new TerminateAction(type, activation);
+        });
     }
     
     public static TerminateAction make(Object activation)

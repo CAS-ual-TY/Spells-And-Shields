@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.level;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.SpellsUtil;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -21,12 +21,19 @@ public class SetBlockAction extends AffectTypeAction<PositionTarget>
 {
     public static Codec<SetBlockAction> makeCodec(SpellActionType<SetBlockAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                multiTargetsCodec(),
-                CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("block")).forGetter(SetBlockAction::getBlock),
-                CtxVarTypes.TAG.get().refCodec().fieldOf(ParamNames.paramTag("block_state")).forGetter(SetBlockAction::getBlockState)
-        ).apply(instance, (activation, multiTargets, block, blockState) -> new SetBlockAction(type, activation, multiTargets, block, blockState)));
+        ActionCodecBuilder<SetBlockAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(multiTargetsCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("block")), SetBlockAction::getBlock);
+        var field3 = codecBuilder.field(CtxVarTypes.TAG.get().refCodec().fieldOf(ParamNames.paramTag("block_state")), SetBlockAction::getBlockState);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var multiTargets = values.get(field1);
+            var block = values.get(field2);
+            var blockState = values.get(field3);
+            return new SetBlockAction(type, activation, multiTargets, block, blockState);
+        });
     }
     
     public static SetBlockAction make(Object activation, Object multiTargets, DynamicCtxVar<String> block, DynamicCtxVar<CompoundTag> blockState)

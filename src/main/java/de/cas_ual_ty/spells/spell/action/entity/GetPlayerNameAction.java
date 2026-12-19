@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.entity;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -15,11 +15,17 @@ public class GetPlayerNameAction extends GetTargetAttributeAction<PlayerTarget>
 {
     public static Codec<GetPlayerNameAction> makeCodec(SpellActionType<GetPlayerNameAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                sourceCodec(),
-                Codec.STRING.fieldOf(ParamNames.var("player_name")).forGetter(GetPlayerNameAction::getPlayerName)
-        ).apply(instance, (activation, source, playerName) -> new GetPlayerNameAction(type, activation, source, playerName)));
+        ActionCodecBuilder<GetPlayerNameAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(sourceCodec());
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("player_name")), GetPlayerNameAction::getPlayerName);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var source = values.get(field1);
+            var playerName = values.get(field2);
+            return new GetPlayerNameAction(type, activation, source, playerName);
+        });
     }
     
     public static GetPlayerNameAction make(Object activation, Object source, String playerName)

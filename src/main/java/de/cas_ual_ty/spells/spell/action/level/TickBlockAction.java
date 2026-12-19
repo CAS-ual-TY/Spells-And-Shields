@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.level;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -19,11 +19,17 @@ public class TickBlockAction extends AffectTypeAction<PositionTarget>
 {
     public static Codec<TickBlockAction> makeCodec(SpellActionType<TickBlockAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                multiTargetsCodec(),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("duration")).forGetter(TickBlockAction::getDuration)
-        ).apply(instance, (activation, multiTargets, duration) -> new TickBlockAction(type, activation, multiTargets, duration)));
+        ActionCodecBuilder<TickBlockAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(multiTargetsCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("duration")), TickBlockAction::getDuration);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var multiTargets = values.get(field1);
+            var duration = values.get(field2);
+            return new TickBlockAction(type, activation, multiTargets, duration);
+        });
     }
     
     public static TickBlockAction make(Object activation, Object multiTargets, DynamicCtxVar<Integer> duration)

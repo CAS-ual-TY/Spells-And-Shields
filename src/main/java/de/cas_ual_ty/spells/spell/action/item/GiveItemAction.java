@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.item;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.SpellsUtil;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -26,14 +26,23 @@ public class GiveItemAction extends AffectTypeAction<PlayerTarget>
 {
     public static Codec<GiveItemAction> makeCodec(SpellActionType<GiveItemAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                multiTargetsCodec(),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("amount")).forGetter(GiveItemAction::getAmount),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("damage")).forGetter(GiveItemAction::getDamage),
-                CtxVarTypes.TAG.get().optionalRefCodec(ParamNames.paramTag("tag")).forGetter(GiveItemAction::getTag),
-                CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("item")).forGetter(GiveItemAction::getItem)
-        ).apply(instance, (activation, multiTargets, amount, damage, tag, item) -> new GiveItemAction(type, activation, multiTargets, amount, damage, tag, item)));
+        ActionCodecBuilder<GiveItemAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(multiTargetsCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("amount")), GiveItemAction::getAmount);
+        var field3 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("damage")), GiveItemAction::getDamage);
+        var field4 = codecBuilder.field(CtxVarTypes.TAG.get().optionalRefCodec(ParamNames.paramTag("tag")), GiveItemAction::getTag);
+        var field5 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("item")), GiveItemAction::getItem);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var multiTargets = values.get(field1);
+            var amount = values.get(field2);
+            var damage = values.get(field3);
+            var tag = values.get(field4);
+            var item = values.get(field5);
+            return new GiveItemAction(type, activation, multiTargets, amount, damage, tag, item);
+        });
     }
     
     public static GiveItemAction make(Object activation, Object multiTargets, DynamicCtxVar<Integer> amount, DynamicCtxVar<Integer> damage, @Nullable DynamicCtxVar<CompoundTag> tag, DynamicCtxVar<String> item)

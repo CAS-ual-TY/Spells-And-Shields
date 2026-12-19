@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.level;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.spell.action.ParamNames;
@@ -17,11 +17,17 @@ public class PositionToTargetAction extends SpellAction
 {
     public static Codec<PositionToTargetAction> makeCodec(SpellActionType<PositionToTargetAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                Codec.STRING.fieldOf(ParamNames.destinationTarget("result")).forGetter(PositionToTargetAction::getResult),
-                CtxVarTypes.VEC3.get().refCodec().fieldOf(ParamNames.paramVec3("position")).forGetter(PositionToTargetAction::getPosition)
-        ).apply(instance, (activation, result, position) -> new PositionToTargetAction(type, activation, result, position)));
+        ActionCodecBuilder<PositionToTargetAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.destinationTarget("result")), PositionToTargetAction::getResult);
+        var field2 = codecBuilder.field(CtxVarTypes.VEC3.get().refCodec().fieldOf(ParamNames.paramVec3("position")), PositionToTargetAction::getPosition);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var result = values.get(field1);
+            var position = values.get(field2);
+            return new PositionToTargetAction(type, activation, result, position);
+        });
     }
     
     public static PositionToTargetAction make(Object activation, String result, DynamicCtxVar<Vec3> position)

@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.effect;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -18,13 +18,21 @@ public class KnockbackAction extends AffectTypeAction<LivingEntityTarget>
 {
     public static Codec<KnockbackAction> makeCodec(SpellActionType<KnockbackAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                multiTargetsCodec(),
-                CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("strength")).forGetter(KnockbackAction::getStrength),
-                CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("dx")).forGetter(KnockbackAction::getDx),
-                CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("dz")).forGetter(KnockbackAction::getDz)
-        ).apply(instance, (activation, multiTargets, strength, dx, dz) -> new KnockbackAction(type, activation, multiTargets, strength, dx, dz)));
+        ActionCodecBuilder<KnockbackAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(multiTargetsCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("strength")), KnockbackAction::getStrength);
+        var field3 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("dx")), KnockbackAction::getDx);
+        var field4 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("dz")), KnockbackAction::getDz);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var multiTargets = values.get(field1);
+            var strength = values.get(field2);
+            var dx = values.get(field3);
+            var dz = values.get(field4);
+            return new KnockbackAction(type, activation, multiTargets, strength, dx, dz);
+        });
     }
     
     public static KnockbackAction make(Object activation, Object multiTargets, DynamicCtxVar<Double> strength, DynamicCtxVar<Double> dx, DynamicCtxVar<Double> dz)

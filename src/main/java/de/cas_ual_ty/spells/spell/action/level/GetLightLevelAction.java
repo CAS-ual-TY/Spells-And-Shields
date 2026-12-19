@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.level;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -22,13 +22,21 @@ public class GetLightLevelAction extends AffectSingleTypeAction<PositionTarget>
 {
     public static Codec<GetLightLevelAction> makeCodec(SpellActionType<GetLightLevelAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                singleTargetCodec(),
-                Codec.STRING.fieldOf(ParamNames.var("light")).forGetter(GetLightLevelAction::getLight),
-                Codec.STRING.fieldOf(ParamNames.var("block_light")).forGetter(GetLightLevelAction::getBlockLight),
-                Codec.STRING.fieldOf(ParamNames.var("sky_light")).forGetter(GetLightLevelAction::getSkyLight)
-        ).apply(instance, (activation, singleTarget, light, blockLight, skyLight) -> new GetLightLevelAction(type, activation, singleTarget, light, blockLight, skyLight)));
+        ActionCodecBuilder<GetLightLevelAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(singleTargetCodec());
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("light")), GetLightLevelAction::getLight);
+        var field3 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("block_light")), GetLightLevelAction::getBlockLight);
+        var field4 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("sky_light")), GetLightLevelAction::getSkyLight);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var singleTarget = values.get(field1);
+            var light = values.get(field2);
+            var blockLight = values.get(field3);
+            var skyLight = values.get(field4);
+            return new GetLightLevelAction(type, activation, singleTarget, light, blockLight, skyLight);
+        });
     }
     
     public static GetLightLevelAction make(Object activation, Object singleTarget, String light, String blockLight, String skyLight)

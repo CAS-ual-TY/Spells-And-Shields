@@ -1,12 +1,12 @@
 package de.cas_ual_ty.spells.spell.action.fx;
 
+import de.cas_ual_ty.spells.spell.action.ActionField;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.MapLike;
 import com.mojang.serialization.RecordBuilder;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.client.particle.CustomParticleAttachMode;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -33,36 +33,36 @@ import java.util.stream.Stream;
  */
 public abstract class CustomParticleEmitterActionBase extends AffectTypeAction<PositionTarget>
 {
-    public static <T extends CustomParticleEmitterActionBase> RecordCodecBuilder<T, DynamicCtxVar<Integer>> countCodec()
+    public static <T extends CustomParticleEmitterActionBase> ActionField<T, DynamicCtxVar<Integer>> countCodec()
     {
-        return CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("count")).forGetter(CustomParticleEmitterActionBase::getCount);
+        return ActionField.of(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("count")), CustomParticleEmitterActionBase::getCount);
     }
 
-    public static <T extends CustomParticleEmitterActionBase> RecordCodecBuilder<T, DynamicCtxVar<Integer>> totalLifetimeCodec()
+    public static <T extends CustomParticleEmitterActionBase> ActionField<T, DynamicCtxVar<Integer>> totalLifetimeCodec()
     {
-        return CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("total_lifetime")).forGetter(CustomParticleEmitterActionBase::getTotalLifetime);
+        return ActionField.of(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("total_lifetime")), CustomParticleEmitterActionBase::getTotalLifetime);
     }
 
     /** {@code <= 0} means one-shot. */
-    public static <T extends CustomParticleEmitterActionBase> RecordCodecBuilder<T, DynamicCtxVar<Integer>> periodCodec()
+    public static <T extends CustomParticleEmitterActionBase> ActionField<T, DynamicCtxVar<Integer>> periodCodec()
     {
-        return CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("period")).forGetter(CustomParticleEmitterActionBase::getPeriod);
+        return ActionField.of(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("period")), CustomParticleEmitterActionBase::getPeriod);
     }
 
     /** Ticks before the first batch spawns; {@code <= 0} means immediately. */
-    public static <T extends CustomParticleEmitterActionBase> RecordCodecBuilder<T, DynamicCtxVar<Integer>> delayCodec()
+    public static <T extends CustomParticleEmitterActionBase> ActionField<T, DynamicCtxVar<Integer>> delayCodec()
     {
-        return CtxVarTypes.INT.get().refCodec().optionalFieldOf(ParamNames.paramInt("delay"), CtxVarTypes.INT.get().immediate(0)).forGetter(CustomParticleEmitterActionBase::getDelay);
+        return ActionField.of(CtxVarTypes.INT.get().refCodec().optionalFieldOf(ParamNames.paramInt("delay"), CtxVarTypes.INT.get().immediate(0)), CustomParticleEmitterActionBase::getDelay);
     }
 
-    public static <T extends CustomParticleEmitterActionBase> RecordCodecBuilder<T, DynamicCtxVar<String>> positionAttachModeCodec()
+    public static <T extends CustomParticleEmitterActionBase> ActionField<T, DynamicCtxVar<String>> positionAttachModeCodec()
     {
-        return attachModeCodec("position_attach_mode").forGetter(CustomParticleEmitterActionBase::getPositionAttachMode);
+        return ActionField.of(attachModeCodec("position_attach_mode"), CustomParticleEmitterActionBase::getPositionAttachMode);
     }
 
-    public static <T extends CustomParticleEmitterActionBase> RecordCodecBuilder<T, DynamicCtxVar<String>> rotationAttachModeCodec()
+    public static <T extends CustomParticleEmitterActionBase> ActionField<T, DynamicCtxVar<String>> rotationAttachModeCodec()
     {
-        return attachModeCodec("rotation_attach_mode").forGetter(CustomParticleEmitterActionBase::getRotationAttachMode);
+        return ActionField.of(attachModeCodec("rotation_attach_mode"), CustomParticleEmitterActionBase::getRotationAttachMode);
     }
 
     /**
@@ -105,31 +105,31 @@ public abstract class CustomParticleEmitterActionBase extends AffectTypeAction<P
         return CtxVarTypes.STRING.get().immediate(mode.getSerializedName());
     }
 
-    public static <T extends CustomParticleEmitterActionBase> RecordCodecBuilder<T, List<String>> capturedVariablesCodec()
+    public static <T extends CustomParticleEmitterActionBase> ActionField<T, List<String>> capturedVariablesCodec()
     {
-        return Codec.STRING.listOf().optionalFieldOf("captured_variables", new LinkedList<>()).forGetter(CustomParticleEmitterActionBase::getCapturedVariables);
+        return ActionField.of(Codec.STRING.listOf().optionalFieldOf("captured_variables", new LinkedList<>()), CustomParticleEmitterActionBase::getCapturedVariables);
     }
 
     /** {@code key}: callers pick their own {@code p1}/{@code p2}/... slot, field count differs per subclass. */
-    public static <T extends CustomParticleEmitterActionBase> RecordCodecBuilder<T, String> colorCodec(String key)
+    public static <T extends CustomParticleEmitterActionBase> ActionField<T, String> colorCodec(String key)
     {
-        return Codec.STRING.fieldOf(key).forGetter(CustomParticleEmitterActionBase::getColor);
+        return ActionField.of(Codec.STRING.fieldOf(key), CustomParticleEmitterActionBase::getColor);
     }
 
-    public static <T extends CustomParticleEmitterActionBase> RecordCodecBuilder<T, String> alphaCodec(String key)
+    public static <T extends CustomParticleEmitterActionBase> ActionField<T, String> alphaCodec(String key)
     {
-        return Codec.STRING.fieldOf(key).forGetter(CustomParticleEmitterActionBase::getAlpha);
+        return ActionField.of(Codec.STRING.fieldOf(key), CustomParticleEmitterActionBase::getAlpha);
     }
 
-    public static <T extends CustomParticleEmitterActionBase> RecordCodecBuilder<T, List<CustomParticleInitEntry>> initializeCodec()
+    public static <T extends CustomParticleEmitterActionBase> ActionField<T, List<CustomParticleInitEntry>> initializeCodec()
     {
-        return CustomParticleInitEntry.CODEC.listOf().optionalFieldOf("initialize", new LinkedList<>()).forGetter(CustomParticleEmitterActionBase::getInitialize);
+        return ActionField.of(CustomParticleInitEntry.CODEC.listOf().optionalFieldOf("initialize", new LinkedList<>()), CustomParticleEmitterActionBase::getInitialize);
     }
 
     /** Empty means no per-particle limit. */
-    public static <T extends CustomParticleEmitterActionBase> RecordCodecBuilder<T, String> particleLifetimeCodec(String key)
+    public static <T extends CustomParticleEmitterActionBase> ActionField<T, String> particleLifetimeCodec(String key)
     {
-        return Codec.STRING.optionalFieldOf(key, "").forGetter(CustomParticleEmitterActionBase::getParticleLifetime);
+        return ActionField.of(Codec.STRING.optionalFieldOf(key, ""), CustomParticleEmitterActionBase::getParticleLifetime);
     }
 
     protected DynamicCtxVar<Integer> count;

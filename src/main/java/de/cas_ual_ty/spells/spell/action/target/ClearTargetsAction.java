@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.target;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.spell.action.SpellActionType;
 import de.cas_ual_ty.spells.spell.action.base.DstTargetAction;
@@ -12,10 +12,15 @@ public class ClearTargetsAction extends DstTargetAction
 {
     public static Codec<ClearTargetsAction> makeCodec(SpellActionType<ClearTargetsAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                dstCodec()
-        ).apply(instance, (activation, dst) -> new ClearTargetsAction(type, activation, dst)));
+        ActionCodecBuilder<ClearTargetsAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(dstCodec());
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var dst = values.get(field1);
+            return new ClearTargetsAction(type, activation, dst);
+        });
     }
     
     public static ClearTargetsAction make(Object activation, Object dst)

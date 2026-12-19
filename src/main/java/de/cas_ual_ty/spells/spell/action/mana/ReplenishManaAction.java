@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.mana;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.capability.ManaHolder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -19,11 +19,17 @@ public class ReplenishManaAction extends AffectTypeAction<LivingEntityTarget>
 {
     public static Codec<ReplenishManaAction> makeCodec(SpellActionType<ReplenishManaAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                multiTargetsCodec(),
-                CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("amount")).forGetter(ReplenishManaAction::getAmount)
-        ).apply(instance, (activation, multiTargets, amount) -> new ReplenishManaAction(type, activation, multiTargets, amount)));
+        ActionCodecBuilder<ReplenishManaAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(multiTargetsCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("amount")), ReplenishManaAction::getAmount);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var multiTargets = values.get(field1);
+            var amount = values.get(field2);
+            return new ReplenishManaAction(type, activation, multiTargets, amount);
+        });
     }
     
     public static ReplenishManaAction make(Object activation, Object multiTargets, DynamicCtxVar<Double> amount)

@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.effect;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
 import de.cas_ual_ty.spells.spell.action.ParamNames;
@@ -17,11 +17,17 @@ public class TeleportToAction extends AffectTypeAction<EntityTarget>
 {
     public static Codec<TeleportToAction> makeCodec(SpellActionType<TeleportToAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                multiTargetsCodec(),
-                Codec.STRING.fieldOf(ParamNames.singleTarget("position")).forGetter(TeleportToAction::getPosition)
-        ).apply(instance, (activation, multiTargets, position) -> new TeleportToAction(type, activation, multiTargets, position)));
+        ActionCodecBuilder<TeleportToAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(multiTargetsCodec());
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.singleTarget("position")), TeleportToAction::getPosition);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var multiTargets = values.get(field1);
+            var position = values.get(field2);
+            return new TeleportToAction(type, activation, multiTargets, position);
+        });
     }
     
     public static TeleportToAction make(Object activation, Object multiTargets, String position)

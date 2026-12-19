@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.item;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -21,13 +21,21 @@ public class ItemTagEqualsAction extends AffectSingleTypeAction<ItemTarget>
 {
     public static Codec<ItemTagEqualsAction> makeCodec(SpellActionType<ItemTagEqualsAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                singleTargetCodec(),
-                TagKey.codec(BuiltInRegistries.ITEM.key()).fieldOf("item_tag").forGetter(ItemTagEqualsAction::getItemTag),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("minimum_count")).forGetter(ItemTagEqualsAction::getMinimumCount),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("minimum_durability")).forGetter(ItemTagEqualsAction::getMinimumDurability)
-        ).apply(instance, (activation, singleTarget, itemTag, minimumCount, minimumDurability) -> new ItemTagEqualsAction(type, activation, singleTarget, itemTag, minimumCount, minimumDurability)));
+        ActionCodecBuilder<ItemTagEqualsAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(singleTargetCodec());
+        var field2 = codecBuilder.field(TagKey.codec(BuiltInRegistries.ITEM.key()).fieldOf("item_tag"), ItemTagEqualsAction::getItemTag);
+        var field3 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("minimum_count")), ItemTagEqualsAction::getMinimumCount);
+        var field4 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("minimum_durability")), ItemTagEqualsAction::getMinimumDurability);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var singleTarget = values.get(field1);
+            var itemTag = values.get(field2);
+            var minimumCount = values.get(field3);
+            var minimumDurability = values.get(field4);
+            return new ItemTagEqualsAction(type, activation, singleTarget, itemTag, minimumCount, minimumDurability);
+        });
     }
     
     public static ItemTagEqualsAction make(Object activation, Object singleTarget, TagKey<Item> itemTag, DynamicCtxVar<Integer> minimumCount, DynamicCtxVar<Integer> minimumDurability)

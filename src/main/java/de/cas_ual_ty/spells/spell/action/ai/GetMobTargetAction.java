@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.ai;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -17,12 +17,19 @@ public class GetMobTargetAction extends GetTargetAttributeAction<LivingEntityTar
 {
     public static Codec<GetMobTargetAction> makeCodec(SpellActionType<GetMobTargetAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                sourceCodec(),
-                Codec.STRING.fieldOf(ParamNames.destinationTarget("target")).forGetter(GetMobTargetAction::getTarget),
-                Codec.STRING.fieldOf(ParamNames.var("has_target")).forGetter(GetMobTargetAction::getHasTarget)
-        ).apply(instance, (activation, source, target, hasTarget) -> new GetMobTargetAction(type, activation, source, target, hasTarget)));
+        ActionCodecBuilder<GetMobTargetAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(sourceCodec());
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.destinationTarget("target")), GetMobTargetAction::getTarget);
+        var field3 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("has_target")), GetMobTargetAction::getHasTarget);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var source = values.get(field1);
+            var target = values.get(field2);
+            var hasTarget = values.get(field3);
+            return new GetMobTargetAction(type, activation, source, target, hasTarget);
+        });
     }
     
     public static GetMobTargetAction make(Object activation, Object source, Object target, String hasTarget)

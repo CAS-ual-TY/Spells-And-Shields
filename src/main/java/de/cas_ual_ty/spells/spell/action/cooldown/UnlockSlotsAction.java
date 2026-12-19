@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.cooldown;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.capability.SpellHolder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -25,11 +25,17 @@ public class UnlockSlotsAction extends AffectSingleTypeAction<PlayerTarget>
 {
     public static Codec<UnlockSlotsAction> makeCodec(SpellActionType<UnlockSlotsAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                singleTargetCodec(),
-                CtxVarTypes.INT.get().refCodec().optionalFieldOf(ParamNames.paramInt("slot")).forGetter(a -> Optional.ofNullable(a.getSlot()))
-        ).apply(instance, (activation, target, slot) -> new UnlockSlotsAction(type, activation, target, slot.orElse(null))));
+        ActionCodecBuilder<UnlockSlotsAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(singleTargetCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().optionalFieldOf(ParamNames.paramInt("slot")), a -> Optional.ofNullable(a.getSlot()));
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var target = values.get(field1);
+            var slot = values.get(field2);
+            return new UnlockSlotsAction(type, activation, target, slot.orElse(null));
+        });
     }
 
     public static UnlockSlotsAction make(Object activation, Object target, @Nullable DynamicCtxVar<Integer> slot)

@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.effect;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -19,12 +19,19 @@ public class DamageAction extends AffectTypeAction<LivingEntityTarget>
 {
     public static Codec<DamageAction> makeCodec(SpellActionType<DamageAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                multiTargetsCodec(),
-                CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("damage")).forGetter(DamageAction::getDamage),
-                CtxVarTypes.BOOLEAN.get().refCodec().optionalFieldOf(ParamNames.paramBoolean("direct"), CtxVarTypes.BOOLEAN.get().immediate(true)).forGetter(DamageAction::getDirect)
-        ).apply(instance, (activation, multiTargets, damage, direct) -> new DamageAction(type, activation, multiTargets, damage, direct)));
+        ActionCodecBuilder<DamageAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(multiTargetsCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("damage")), DamageAction::getDamage);
+        var field3 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().optionalFieldOf(ParamNames.paramBoolean("direct"), CtxVarTypes.BOOLEAN.get().immediate(true)), DamageAction::getDirect);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var multiTargets = values.get(field1);
+            var damage = values.get(field2);
+            var direct = values.get(field3);
+            return new DamageAction(type, activation, multiTargets, damage, direct);
+        });
     }
     
     public static DamageAction make(Object activation, Object multiTargets, DynamicCtxVar<Double> damage)

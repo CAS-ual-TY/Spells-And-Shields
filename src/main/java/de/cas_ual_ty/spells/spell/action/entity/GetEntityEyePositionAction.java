@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.entity;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
 import de.cas_ual_ty.spells.spell.action.ParamNames;
@@ -15,11 +15,17 @@ public class GetEntityEyePositionAction extends GetTargetAttributeAction<EntityT
 {
     public static Codec<GetEntityEyePositionAction> makeCodec(SpellActionType<GetEntityEyePositionAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                sourceCodec(),
-                Codec.STRING.fieldOf(ParamNames.destinationTarget("eye_position")).forGetter(GetEntityEyePositionAction::getEyePosition)
-        ).apply(instance, (activation, source, eyePosition) -> new GetEntityEyePositionAction(type, activation, source, eyePosition)));
+        ActionCodecBuilder<GetEntityEyePositionAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(sourceCodec());
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.destinationTarget("eye_position")), GetEntityEyePositionAction::getEyePosition);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var source = values.get(field1);
+            var eyePosition = values.get(field2);
+            return new GetEntityEyePositionAction(type, activation, source, eyePosition);
+        });
     }
     
     public static GetEntityEyePositionAction make(Object activation, Object source, String eyePosition)

@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.effect;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.SpellsUtil;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -21,16 +21,27 @@ public class ApplyMobEffectAction extends AffectTypeAction<LivingEntityTarget>
 {
     public static Codec<ApplyMobEffectAction> makeCodec(SpellActionType<ApplyMobEffectAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                multiTargetsCodec(),
-                CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("mob_effect")).forGetter(ApplyMobEffectAction::getMobEffect),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("duration")).forGetter(ApplyMobEffectAction::getDuration),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("amplifier")).forGetter(ApplyMobEffectAction::getAmplifier),
-                CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("ambient")).forGetter(ApplyMobEffectAction::getAmbient),
-                CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("visible")).forGetter(ApplyMobEffectAction::getVisible),
-                CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("showIcon")).forGetter(ApplyMobEffectAction::getShowIcon)
-        ).apply(instance, (activation, multiTargets, mobEffect, duration, amplifier, ambient, visible, showIcon) -> new ApplyMobEffectAction(type, activation, multiTargets, mobEffect, duration, amplifier, ambient, visible, showIcon)));
+        ActionCodecBuilder<ApplyMobEffectAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(multiTargetsCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("mob_effect")), ApplyMobEffectAction::getMobEffect);
+        var field3 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("duration")), ApplyMobEffectAction::getDuration);
+        var field4 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("amplifier")), ApplyMobEffectAction::getAmplifier);
+        var field5 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("ambient")), ApplyMobEffectAction::getAmbient);
+        var field6 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("visible")), ApplyMobEffectAction::getVisible);
+        var field7 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("showIcon")), ApplyMobEffectAction::getShowIcon);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var multiTargets = values.get(field1);
+            var mobEffect = values.get(field2);
+            var duration = values.get(field3);
+            var amplifier = values.get(field4);
+            var ambient = values.get(field5);
+            var visible = values.get(field6);
+            var showIcon = values.get(field7);
+            return new ApplyMobEffectAction(type, activation, multiTargets, mobEffect, duration, amplifier, ambient, visible, showIcon);
+        });
     }
     
     public static ApplyMobEffectAction make(Object activation, Object multiTargets, DynamicCtxVar<String> mobEffect, DynamicCtxVar<Integer> duration, DynamicCtxVar<Integer> amplifier, DynamicCtxVar<Boolean> ambient, DynamicCtxVar<Boolean> visible, DynamicCtxVar<Boolean> showIcon)

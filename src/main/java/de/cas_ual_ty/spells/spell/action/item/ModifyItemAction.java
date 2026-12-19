@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.item;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -22,13 +22,21 @@ public class ModifyItemAction extends AffectSingleTypeAction<ItemTarget>
 {
     public static Codec<ModifyItemAction> makeCodec(SpellActionType<ModifyItemAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                singleTargetCodec(),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("amount")).forGetter(ModifyItemAction::getAmount),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("damage")).forGetter(ModifyItemAction::getDamage),
-                CtxVarTypes.TAG.get().refCodec().fieldOf(ParamNames.paramTag("tag")).forGetter(ModifyItemAction::getTag)
-        ).apply(instance, (activation, singleTarget, amount, damage, tag) -> new ModifyItemAction(type, activation, singleTarget, amount, damage, tag)));
+        ActionCodecBuilder<ModifyItemAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(singleTargetCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("amount")), ModifyItemAction::getAmount);
+        var field3 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("damage")), ModifyItemAction::getDamage);
+        var field4 = codecBuilder.field(CtxVarTypes.TAG.get().refCodec().fieldOf(ParamNames.paramTag("tag")), ModifyItemAction::getTag);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var singleTarget = values.get(field1);
+            var amount = values.get(field2);
+            var damage = values.get(field3);
+            var tag = values.get(field4);
+            return new ModifyItemAction(type, activation, singleTarget, amount, damage, tag);
+        });
     }
     
     public static ModifyItemAction make(Object activation, Object singleTarget, DynamicCtxVar<Integer> amount, DynamicCtxVar<Integer> damage, DynamicCtxVar<CompoundTag> tag)

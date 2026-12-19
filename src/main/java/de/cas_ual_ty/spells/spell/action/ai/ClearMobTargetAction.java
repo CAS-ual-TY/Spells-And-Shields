@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.ai;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
 import de.cas_ual_ty.spells.spell.action.ParamNames;
@@ -17,10 +17,15 @@ public class ClearMobTargetAction extends AffectTypeAction<LivingEntityTarget>
 {
     public static Codec<ClearMobTargetAction> makeCodec(SpellActionType<ClearMobTargetAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                Codec.STRING.fieldOf(ParamNames.multiTarget("mobs")).forGetter(ClearMobTargetAction::getMultiTargets)
-        ).apply(instance, (activation, mobs) -> new ClearMobTargetAction(type, activation, mobs)));
+        ActionCodecBuilder<ClearMobTargetAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.multiTarget("mobs")), ClearMobTargetAction::getMultiTargets);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var mobs = values.get(field1);
+            return new ClearMobTargetAction(type, activation, mobs);
+        });
     }
     
     public static ClearMobTargetAction make(Object activation, Object mobs)

@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.base;
 
+import de.cas_ual_ty.spells.spell.action.ActionField;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.spell.action.ParamNames;
 import de.cas_ual_ty.spells.spell.action.SpellAction;
 import de.cas_ual_ty.spells.spell.action.SpellActionType;
@@ -10,14 +10,14 @@ import de.cas_ual_ty.spells.spell.context.TargetGroup;
 
 public abstract class DstTargetAction extends SpellAction
 {
-    public static <T extends DstTargetAction> RecordCodecBuilder<T, String> dstCodec()
+    public static <T extends DstTargetAction> ActionField<T, String> dstCodec()
     {
         return dstCodec("destination");
     }
     
-    public static <T extends DstTargetAction> RecordCodecBuilder<T, String> dstCodec(String key)
+    public static <T extends DstTargetAction> ActionField<T, String> dstCodec(String key)
     {
-        return Codec.STRING.fieldOf(ParamNames.destinationTarget(key)).forGetter(DstTargetAction::getDst);
+        return ActionField.of(Codec.STRING.fieldOf(ParamNames.destinationTarget(key)), DstTargetAction::getDst);
     }
     
     protected String dst;

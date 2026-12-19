@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.variable;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.spell.action.SpellActionType;
 import de.cas_ual_ty.spells.spell.compiler.BinaryOperation;
 import de.cas_ual_ty.spells.spell.context.SpellContext;
@@ -16,12 +16,19 @@ public class SimpleBinaryVarAction<X, Y, Z> extends BinaryVarAction
 {
     public static <X, Y, Z> Codec<SimpleBinaryVarAction<X, Y, Z>> makeCodec(SpellActionType<SimpleBinaryVarAction<X, Y, Z>> type, Supplier<BinaryOperation.Entry<X, Y, Z>> function)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                operant1Codec(),
-                operant2Codec(),
-                resultCodec()
-        ).apply(instance, (activation, operant1, operant2, result) -> new SimpleBinaryVarAction<>(type, activation, operant1, operant2, result, function)));
+        ActionCodecBuilder<SimpleBinaryVarAction<X, Y, Z>> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(operant1Codec());
+        var field2 = codecBuilder.field(operant2Codec());
+        var field3 = codecBuilder.field(resultCodec());
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var operant1 = values.get(field1);
+            var operant2 = values.get(field2);
+            var result = values.get(field3);
+            return new SimpleBinaryVarAction<>(type, activation, operant1, operant2, result, function);
+        });
     }
     
     protected BinaryOperation.Entry<X, Y, Z> function;

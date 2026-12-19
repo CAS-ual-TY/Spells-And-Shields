@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.control;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.spell.action.SpellAction;
 import de.cas_ual_ty.spells.spell.action.SpellActionType;
@@ -11,10 +11,15 @@ public class LabelAction extends SpellAction
 {
     public static Codec<LabelAction> makeCodec(SpellActionType<LabelAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                Codec.STRING.fieldOf("label").forGetter(LabelAction::getLabel)
-        ).apply(instance, (activation, label) -> new LabelAction(type, activation, label)));
+        ActionCodecBuilder<LabelAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(Codec.STRING.fieldOf("label"), LabelAction::getLabel);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var label = values.get(field1);
+            return new LabelAction(type, activation, label);
+        });
     }
     
     public static LabelAction make(Object activation, String label)

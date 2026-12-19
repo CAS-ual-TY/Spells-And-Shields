@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.effect;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -20,13 +20,21 @@ public class SourcedDamageAction extends AffectTypeAction<LivingEntityTarget>
 {
     public static Codec<SourcedDamageAction> makeCodec(SpellActionType<SourcedDamageAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                multiTargetsCodec(),
-                CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("damage")).forGetter(SourcedDamageAction::getDamage),
-                Codec.STRING.fieldOf(ParamNames.singleTarget("source")).forGetter(SourcedDamageAction::getSource),
-                CtxVarTypes.BOOLEAN.get().refCodec().optionalFieldOf(ParamNames.paramBoolean("direct"), CtxVarTypes.BOOLEAN.get().immediate(true)).forGetter(SourcedDamageAction::getDirect)
-        ).apply(instance, (activation, multiTargets, damage, source, direct) -> new SourcedDamageAction(type, activation, multiTargets, damage, source, direct)));
+        ActionCodecBuilder<SourcedDamageAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(multiTargetsCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("damage")), SourcedDamageAction::getDamage);
+        var field3 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.singleTarget("source")), SourcedDamageAction::getSource);
+        var field4 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().optionalFieldOf(ParamNames.paramBoolean("direct"), CtxVarTypes.BOOLEAN.get().immediate(true)), SourcedDamageAction::getDirect);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var multiTargets = values.get(field1);
+            var damage = values.get(field2);
+            var source = values.get(field3);
+            var direct = values.get(field4);
+            return new SourcedDamageAction(type, activation, multiTargets, damage, source, direct);
+        });
     }
     
     public static SourcedDamageAction make(Object activation, Object multiTargets, DynamicCtxVar<Double> damage, Object source)

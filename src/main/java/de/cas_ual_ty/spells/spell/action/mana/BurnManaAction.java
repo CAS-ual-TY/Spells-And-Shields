@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.mana;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.capability.ManaHolder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -20,11 +20,17 @@ public class BurnManaAction extends AffectTypeAction<LivingEntityTarget>
 {
     public static Codec<BurnManaAction> makeCodec(SpellActionType<BurnManaAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                multiTargetsCodec(),
-                CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("amount")).forGetter(BurnManaAction::getAmount)
-        ).apply(instance, (activation, multiTargets, amount) -> new BurnManaAction(type, activation, multiTargets, amount)));
+        ActionCodecBuilder<BurnManaAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(multiTargetsCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("amount")), BurnManaAction::getAmount);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var multiTargets = values.get(field1);
+            var amount = values.get(field2);
+            return new BurnManaAction(type, activation, multiTargets, amount);
+        });
     }
     
     public static BurnManaAction make(Object activation, Object multiTargets, DynamicCtxVar<Double> amount)

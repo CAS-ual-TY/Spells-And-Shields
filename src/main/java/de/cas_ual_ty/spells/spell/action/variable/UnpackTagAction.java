@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.variable;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.spell.action.ParamNames;
@@ -29,10 +29,15 @@ public class UnpackTagAction extends SpellAction
 {
     public static Codec<UnpackTagAction> makeCodec(SpellActionType<UnpackTagAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                CtxVarTypes.TAG.get().refCodec().fieldOf(ParamNames.paramTag("source")).forGetter(UnpackTagAction::getSource)
-        ).apply(instance, (activation, source) -> new UnpackTagAction(type, activation, source)));
+        ActionCodecBuilder<UnpackTagAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(CtxVarTypes.TAG.get().refCodec().fieldOf(ParamNames.paramTag("source")), UnpackTagAction::getSource);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var source = values.get(field1);
+            return new UnpackTagAction(type, activation, source);
+        });
     }
 
     public static UnpackTagAction make(Object activation, DynamicCtxVar<CompoundTag> source)

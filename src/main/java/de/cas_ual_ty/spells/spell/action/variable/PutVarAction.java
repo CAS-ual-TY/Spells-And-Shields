@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.variable;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.spell.action.ParamNames;
@@ -19,11 +19,17 @@ public class PutVarAction<T> extends SpellAction
 {
     public static <T> Codec<PutVarAction<T>> makeCodec(SpellActionType<PutVarAction<T>> type, CtxVarType<T> varType)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                varType.refCodec().fieldOf(ParamNames.param("source", varType)).forGetter(PutVarAction::getSrc),
-                Codec.STRING.fieldOf(ParamNames.varResult()).forGetter(PutVarAction::getDst)
-        ).apply(instance, (activation, src, dst) -> new PutVarAction<>(type, activation, src, dst, varType)));
+        ActionCodecBuilder<PutVarAction<T>> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(varType.refCodec().fieldOf(ParamNames.param("source", varType)), PutVarAction::getSrc);
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.varResult()), PutVarAction::getDst);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var src = values.get(field1);
+            var dst = values.get(field2);
+            return new PutVarAction<>(type, activation, src, dst, varType);
+        });
     }
     
     public static PutVarAction<Integer> makeInt(Object activation, DynamicCtxVar<Integer> src, Object dst)

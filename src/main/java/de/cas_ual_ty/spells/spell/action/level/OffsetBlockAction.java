@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.level;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -20,12 +20,19 @@ public class OffsetBlockAction extends AffectTypeAction<PositionTarget>
 {
     public static Codec<OffsetBlockAction> makeCodec(SpellActionType<OffsetBlockAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                multiTargetsCodec(),
-                Codec.STRING.fieldOf(ParamNames.destinationTarget("result")).forGetter(OffsetBlockAction::getResult),
-                CtxVarTypes.VEC3.get().refCodec().fieldOf(ParamNames.paramVec3("offset")).forGetter(OffsetBlockAction::getOffset)
-        ).apply(instance, (activation, multiTargets, result, offset) -> new OffsetBlockAction(type, activation, multiTargets, result, offset)));
+        ActionCodecBuilder<OffsetBlockAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(multiTargetsCodec());
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.destinationTarget("result")), OffsetBlockAction::getResult);
+        var field3 = codecBuilder.field(CtxVarTypes.VEC3.get().refCodec().fieldOf(ParamNames.paramVec3("offset")), OffsetBlockAction::getOffset);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var multiTargets = values.get(field1);
+            var result = values.get(field2);
+            var offset = values.get(field3);
+            return new OffsetBlockAction(type, activation, multiTargets, result, offset);
+        });
     }
     
     public static OffsetBlockAction make(Object activation, Object multiTargets, String result, DynamicCtxVar<Vec3> offset)

@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.item;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -20,11 +20,17 @@ public class DamageItemAction extends AffectTypeAction<ItemTarget>
 {
     public static Codec<DamageItemAction> makeCodec(SpellActionType<DamageItemAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                multiTargetsCodec(),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("damage")).forGetter(DamageItemAction::getDamage)
-        ).apply(instance, (activation, multiTargets, damage) -> new DamageItemAction(type, activation, multiTargets, damage)));
+        ActionCodecBuilder<DamageItemAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(multiTargetsCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("damage")), DamageItemAction::getDamage);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var multiTargets = values.get(field1);
+            var damage = values.get(field2);
+            return new DamageItemAction(type, activation, multiTargets, damage);
+        });
     }
     
     public static DamageItemAction make(Object activation, Object multiTargets, DynamicCtxVar<Integer> damage)

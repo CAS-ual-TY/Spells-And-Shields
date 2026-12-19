@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.control;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.spell.action.ParamNames;
@@ -14,10 +14,15 @@ public class ConditionalDeactivationAction extends SpellAction
 {
     public static Codec<ConditionalDeactivationAction> makeCodec(SpellActionType<ConditionalDeactivationAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("condition")).forGetter(ConditionalDeactivationAction::getCondition)
-        ).apply(instance, (activation, condition) -> new ConditionalDeactivationAction(type, activation, condition)));
+        ActionCodecBuilder<ConditionalDeactivationAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("condition")), ConditionalDeactivationAction::getCondition);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var condition = values.get(field1);
+            return new ConditionalDeactivationAction(type, activation, condition);
+        });
     }
     
     public static ConditionalDeactivationAction make(Object activation, DynamicCtxVar<Boolean> condition)

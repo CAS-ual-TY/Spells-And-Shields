@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.item;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -23,13 +23,21 @@ public class TryConsumeSpecificItemAction extends AffectSingleTypeAction<PlayerT
 {
     public static Codec<TryConsumeSpecificItemAction> makeCodec(SpellActionType<TryConsumeSpecificItemAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                singleTargetCodec(),
-                CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("must_be_in_hand")).forGetter(TryConsumeSpecificItemAction::getMustBeInHand),
-                ItemStack.CODEC.fieldOf("item").forGetter(TryConsumeSpecificItemAction::getItem),
-                CtxVarTypes.BOOLEAN.get().optionalRefCodec(ParamNames.paramBoolean("creative_bypass"), true).forGetter(TryConsumeSpecificItemAction::getCreativeBypass)
-        ).apply(instance, (activation, singleTarget, mustBeInHand, item, creativeBypass) -> new TryConsumeSpecificItemAction(type, activation, singleTarget, mustBeInHand, item, creativeBypass)));
+        ActionCodecBuilder<TryConsumeSpecificItemAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(singleTargetCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("must_be_in_hand")), TryConsumeSpecificItemAction::getMustBeInHand);
+        var field3 = codecBuilder.field(ItemStack.CODEC.fieldOf("item"), TryConsumeSpecificItemAction::getItem);
+        var field4 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().optionalRefCodec(ParamNames.paramBoolean("creative_bypass"), true), TryConsumeSpecificItemAction::getCreativeBypass);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var singleTarget = values.get(field1);
+            var mustBeInHand = values.get(field2);
+            var item = values.get(field3);
+            var creativeBypass = values.get(field4);
+            return new TryConsumeSpecificItemAction(type, activation, singleTarget, mustBeInHand, item, creativeBypass);
+        });
     }
 
     public static TryConsumeSpecificItemAction make(Object activation, Object singleTarget, DynamicCtxVar<Boolean> mustBeInHand, ItemStack item)

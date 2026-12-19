@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.delayed;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.SpellsUtil;
 import de.cas_ual_ty.spells.capability.ChunkDelayedSpellHolder;
 import de.cas_ual_ty.spells.capability.DelayedSpellHolder;
@@ -22,12 +22,19 @@ public class RemoveDelayedSpellAction extends AffectTypeAction<PositionTarget>
 {
     public static Codec<RemoveDelayedSpellAction> makeCodec(SpellActionType<RemoveDelayedSpellAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                multiTargetsCodec(),
-                CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("uuid")).forGetter(RemoveDelayedSpellAction::getUuid),
-                CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("force_activate")).forGetter(RemoveDelayedSpellAction::getForceActivate)
-        ).apply(instance, (activation, multiTargets, uuid, forceActivate) -> new RemoveDelayedSpellAction(type, activation, multiTargets, uuid, forceActivate)));
+        ActionCodecBuilder<RemoveDelayedSpellAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(multiTargetsCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("uuid")), RemoveDelayedSpellAction::getUuid);
+        var field3 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("force_activate")), RemoveDelayedSpellAction::getForceActivate);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var multiTargets = values.get(field1);
+            var uuid = values.get(field2);
+            var forceActivate = values.get(field3);
+            return new RemoveDelayedSpellAction(type, activation, multiTargets, uuid, forceActivate);
+        });
     }
     
     public static RemoveDelayedSpellAction make(Object activation, Object multiTargets, DynamicCtxVar<String> uuid, DynamicCtxVar<Boolean> forceActivate)

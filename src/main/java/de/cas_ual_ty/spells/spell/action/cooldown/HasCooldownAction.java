@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.cooldown;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.capability.SpellHolder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -19,11 +19,17 @@ public class HasCooldownAction extends AffectSingleTypeAction<PlayerTarget>
 {
     public static Codec<HasCooldownAction> makeCodec(SpellActionType<HasCooldownAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                sourceCodec(),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("slot")).forGetter(HasCooldownAction::getSlot)
-        ).apply(instance, (activation, source, slot) -> new HasCooldownAction(type, activation, source, slot)));
+        ActionCodecBuilder<HasCooldownAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(sourceCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("slot")), HasCooldownAction::getSlot);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var source = values.get(field1);
+            var slot = values.get(field2);
+            return new HasCooldownAction(type, activation, source, slot);
+        });
     }
 
     public static HasCooldownAction make(Object activation, Object source, DynamicCtxVar<Integer> slot)

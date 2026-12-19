@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.level;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
 import de.cas_ual_ty.spells.spell.action.SpellActionType;
@@ -16,10 +16,15 @@ public class RemoveBlockAction extends AffectTypeAction<PositionTarget>
 {
     public static Codec<RemoveBlockAction> makeCodec(SpellActionType<RemoveBlockAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                multiTargetsCodec()
-        ).apply(instance, (activation, multiTargets) -> new RemoveBlockAction(type, activation, multiTargets)));
+        ActionCodecBuilder<RemoveBlockAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(multiTargetsCodec());
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var multiTargets = values.get(field1);
+            return new RemoveBlockAction(type, activation, multiTargets);
+        });
     }
     
     public static RemoveBlockAction make(Object activation, Object multiTargets)

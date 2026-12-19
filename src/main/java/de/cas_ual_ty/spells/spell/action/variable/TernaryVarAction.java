@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.variable;
 
+import de.cas_ual_ty.spells.spell.action.ActionField;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.spell.action.ParamNames;
 import de.cas_ual_ty.spells.spell.action.SpellAction;
 import de.cas_ual_ty.spells.spell.action.SpellActionType;
@@ -13,24 +13,24 @@ import java.util.function.BiConsumer;
 
 public abstract class TernaryVarAction extends SpellAction
 {
-    public static <T extends TernaryVarAction> RecordCodecBuilder<T, String> operant1Codec()
+    public static <T extends TernaryVarAction> ActionField<T, String> operant1Codec()
     {
-        return Codec.STRING.fieldOf(ParamNames.var("operant_1")).forGetter(TernaryVarAction::getOperant1);
+        return ActionField.of(Codec.STRING.fieldOf(ParamNames.var("operant_1")), TernaryVarAction::getOperant1);
     }
     
-    public static <T extends TernaryVarAction> RecordCodecBuilder<T, String> operant2Codec()
+    public static <T extends TernaryVarAction> ActionField<T, String> operant2Codec()
     {
-        return Codec.STRING.fieldOf(ParamNames.var("operant_2")).forGetter(TernaryVarAction::getOperant2);
+        return ActionField.of(Codec.STRING.fieldOf(ParamNames.var("operant_2")), TernaryVarAction::getOperant2);
     }
     
-    public static <T extends TernaryVarAction> RecordCodecBuilder<T, String> operant3Codec()
+    public static <T extends TernaryVarAction> ActionField<T, String> operant3Codec()
     {
-        return Codec.STRING.fieldOf(ParamNames.var("operant_3")).forGetter(TernaryVarAction::getOperant3);
+        return ActionField.of(Codec.STRING.fieldOf(ParamNames.var("operant_3")), TernaryVarAction::getOperant3);
     }
     
-    public static <T extends TernaryVarAction> RecordCodecBuilder<T, String> resultCodec()
+    public static <T extends TernaryVarAction> ActionField<T, String> resultCodec()
     {
-        return Codec.STRING.fieldOf(ParamNames.varResult()).forGetter(TernaryVarAction::getResult);
+        return ActionField.of(Codec.STRING.fieldOf(ParamNames.varResult()), TernaryVarAction::getResult);
     }
     
     protected String operant1;

@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.cooldown;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.capability.SpellHolder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -27,12 +27,19 @@ public class LockSlotsAction extends AffectSingleTypeAction<PlayerTarget>
 {
     public static Codec<LockSlotsAction> makeCodec(SpellActionType<LockSlotsAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                singleTargetCodec(),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("amount")).forGetter(LockSlotsAction::getAmount),
-                CtxVarTypes.INT.get().refCodec().optionalFieldOf(ParamNames.paramInt("slot")).forGetter(a -> Optional.ofNullable(a.getSlot()))
-        ).apply(instance, (activation, target, amount, slot) -> new LockSlotsAction(type, activation, target, amount, slot.orElse(null))));
+        ActionCodecBuilder<LockSlotsAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(singleTargetCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("amount")), LockSlotsAction::getAmount);
+        var field3 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().optionalFieldOf(ParamNames.paramInt("slot")), a -> Optional.ofNullable(a.getSlot()));
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var target = values.get(field1);
+            var amount = values.get(field2);
+            var slot = values.get(field3);
+            return new LockSlotsAction(type, activation, target, amount, slot.orElse(null));
+        });
     }
 
     public static LockSlotsAction make(Object activation, Object target, DynamicCtxVar<Integer> amount, @Nullable DynamicCtxVar<Integer> slot)

@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.fx;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.SpellsUtil;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -23,13 +23,21 @@ public class PlaySoundAction extends AffectTypeAction<PositionTarget>
 {
     public static Codec<PlaySoundAction> makeCodec(SpellActionType<PlaySoundAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                multiTargetsCodec(),
-                CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("sound_event")).forGetter(PlaySoundAction::getSoundEvent),
-                CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("volume")).forGetter(PlaySoundAction::getVolume),
-                CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("pitch")).forGetter(PlaySoundAction::getPitch)
-        ).apply(instance, (activation, multiTargets, particle, count, spread) -> new PlaySoundAction(type, activation, multiTargets, particle, count, spread)));
+        ActionCodecBuilder<PlaySoundAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(multiTargetsCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("sound_event")), PlaySoundAction::getSoundEvent);
+        var field3 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("volume")), PlaySoundAction::getVolume);
+        var field4 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("pitch")), PlaySoundAction::getPitch);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var multiTargets = values.get(field1);
+            var particle = values.get(field2);
+            var count = values.get(field3);
+            var spread = values.get(field4);
+            return new PlaySoundAction(type, activation, multiTargets, particle, count, spread);
+        });
     }
     
     public static PlaySoundAction make(Object activation, Object multiTargets, DynamicCtxVar<String> soundEvent, DynamicCtxVar<Double> volume, DynamicCtxVar<Double> pitch)

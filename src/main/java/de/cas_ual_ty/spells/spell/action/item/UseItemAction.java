@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.item;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
 import de.cas_ual_ty.spells.spell.action.ParamNames;
@@ -18,12 +18,19 @@ public class UseItemAction extends AffectSingleTypeAction<PlayerTarget>
 {
     public static Codec<UseItemAction> makeCodec(SpellActionType<UseItemAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                sourceCodec(),
-                ItemStack.CODEC.fieldOf("item").forGetter(UseItemAction::getItem),
-                Codec.BOOL.fieldOf(ParamNames.paramBooleanImm("offhand")).forGetter(UseItemAction::getOffhand)
-        ).apply(instance, (activation, source, item, offhand) -> new UseItemAction(type, activation, source, item, offhand)));
+        ActionCodecBuilder<UseItemAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(sourceCodec());
+        var field2 = codecBuilder.field(ItemStack.CODEC.fieldOf("item"), UseItemAction::getItem);
+        var field3 = codecBuilder.field(Codec.BOOL.fieldOf(ParamNames.paramBooleanImm("offhand")), UseItemAction::getOffhand);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var source = values.get(field1);
+            var item = values.get(field2);
+            var offhand = values.get(field3);
+            return new UseItemAction(type, activation, source, item, offhand);
+        });
     }
     
     public static UseItemAction make(Object activation, Object source, ItemStack item, boolean offhand)

@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.fx;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.client.particle.CustomParticleAttachMode;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -22,24 +22,41 @@ public class CustomParticleEmitterMotionAction extends CustomParticleEmitterActi
 {
     public static Codec<CustomParticleEmitterMotionAction> makeCodec(SpellActionType<CustomParticleEmitterMotionAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                multiTargetsCodec(),
-                countCodec(),
-                totalLifetimeCodec(),
-                periodCodec(),
-                delayCodec(),
-                positionAttachModeCodec(),
-                rotationAttachModeCodec(),
-                capturedVariablesCodec(),
-                Codec.STRING.fieldOf("p1/initial_position").forGetter(CustomParticleEmitterMotionAction::getInitialPosition),
-                Codec.STRING.fieldOf("p2/motion").forGetter(CustomParticleEmitterMotionAction::getMotion),
-                colorCodec("p3/color"),
-                alphaCodec("p4/alpha"),
-                particleLifetimeCodec("p5/particle_lifetime"),
-                initializeCodec()
-        ).apply(instance, (activation, multiTargets, count, totalLifetime, period, delay, positionAttachMode, rotationAttachMode, capturedVariables, initialPosition, motion, color, alpha, particleLifetime, initialize) ->
-                new CustomParticleEmitterMotionAction(type, activation, multiTargets, count, totalLifetime, period, delay, positionAttachMode, rotationAttachMode, capturedVariables, initialPosition, motion, color, alpha, particleLifetime, initialize)));
+        ActionCodecBuilder<CustomParticleEmitterMotionAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(multiTargetsCodec());
+        var field2 = codecBuilder.field(countCodec());
+        var field3 = codecBuilder.field(totalLifetimeCodec());
+        var field4 = codecBuilder.field(periodCodec());
+        var field5 = codecBuilder.field(delayCodec());
+        var field6 = codecBuilder.field(positionAttachModeCodec());
+        var field7 = codecBuilder.field(rotationAttachModeCodec());
+        var field8 = codecBuilder.field(capturedVariablesCodec());
+        var field9 = codecBuilder.field(Codec.STRING.fieldOf("p1/initial_position"), CustomParticleEmitterMotionAction::getInitialPosition);
+        var field10 = codecBuilder.field(Codec.STRING.fieldOf("p2/motion"), CustomParticleEmitterMotionAction::getMotion);
+        var field11 = codecBuilder.field(colorCodec("p3/color"));
+        var field12 = codecBuilder.field(alphaCodec("p4/alpha"));
+        var field13 = codecBuilder.field(particleLifetimeCodec("p5/particle_lifetime"));
+        var field14 = codecBuilder.field(initializeCodec());
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var multiTargets = values.get(field1);
+            var count = values.get(field2);
+            var totalLifetime = values.get(field3);
+            var period = values.get(field4);
+            var delay = values.get(field5);
+            var positionAttachMode = values.get(field6);
+            var rotationAttachMode = values.get(field7);
+            var capturedVariables = values.get(field8);
+            var initialPosition = values.get(field9);
+            var motion = values.get(field10);
+            var color = values.get(field11);
+            var alpha = values.get(field12);
+            var particleLifetime = values.get(field13);
+            var initialize = values.get(field14);
+            return new CustomParticleEmitterMotionAction(type, activation, multiTargets, count, totalLifetime, period, delay, positionAttachMode, rotationAttachMode, capturedVariables, initialPosition, motion, color, alpha, particleLifetime, initialize);
+        });
     }
 
     public static CustomParticleEmitterMotionAction make(Object activation, Object multiTargets, DynamicCtxVar<Integer> count, DynamicCtxVar<Integer> totalLifetime, DynamicCtxVar<Integer> period, DynamicCtxVar<Integer> delay, CustomParticleAttachMode positionAttachMode, CustomParticleAttachMode rotationAttachMode, List<String> capturedVariables, String initialPosition, String motion, String color, String alpha, String particleLifetime, List<CustomParticleInitEntry> initialize)

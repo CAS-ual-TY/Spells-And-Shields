@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.cooldown;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.capability.SpellHolder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -21,10 +21,15 @@ public class TryCooldownAction extends AffectSingleTypeAction<PlayerTarget>
 {
     public static Codec<TryCooldownAction> makeCodec(SpellActionType<TryCooldownAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("duration")).forGetter(TryCooldownAction::getDuration)
-        ).apply(instance, (activation, duration) -> new TryCooldownAction(type, activation, duration)));
+        ActionCodecBuilder<TryCooldownAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("duration")), TryCooldownAction::getDuration);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var duration = values.get(field1);
+            return new TryCooldownAction(type, activation, duration);
+        });
     }
 
     public static TryCooldownAction make(Object activation, DynamicCtxVar<Integer> duration)

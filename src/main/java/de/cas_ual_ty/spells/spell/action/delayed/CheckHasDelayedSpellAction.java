@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.delayed;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.SpellsUtil;
 import de.cas_ual_ty.spells.capability.ChunkDelayedSpellHolder;
 import de.cas_ual_ty.spells.capability.DelayedSpellHolder;
@@ -22,11 +22,17 @@ public class CheckHasDelayedSpellAction extends AffectSingleTypeAction<PositionT
 {
     public static Codec<CheckHasDelayedSpellAction> makeCodec(SpellActionType<CheckHasDelayedSpellAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                singleTargetCodec(),
-                CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("uuid")).forGetter(CheckHasDelayedSpellAction::getUuid)
-        ).apply(instance, (activation, singleTarget, uuid) -> new CheckHasDelayedSpellAction(type, activation, singleTarget, uuid)));
+        ActionCodecBuilder<CheckHasDelayedSpellAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(singleTargetCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("uuid")), CheckHasDelayedSpellAction::getUuid);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var singleTarget = values.get(field1);
+            var uuid = values.get(field2);
+            return new CheckHasDelayedSpellAction(type, activation, singleTarget, uuid);
+        });
     }
     
     public static CheckHasDelayedSpellAction make(Object activation, Object singleTarget, DynamicCtxVar<String> uuid)

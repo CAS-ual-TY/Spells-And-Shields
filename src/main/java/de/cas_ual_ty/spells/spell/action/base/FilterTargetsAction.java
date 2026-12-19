@@ -1,6 +1,6 @@
 package de.cas_ual_ty.spells.spell.action.base;
 
-import com.mojang.serialization.codecs.RecordCodecBuilder;
+import de.cas_ual_ty.spells.spell.action.ActionField;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.spell.action.ParamNames;
 import de.cas_ual_ty.spells.spell.action.SpellActionType;
@@ -14,9 +14,9 @@ import java.util.List;
 
 public abstract class FilterTargetsAction extends SrcDstTargetAction
 {
-    public static <T extends FilterTargetsAction> RecordCodecBuilder<T, DynamicCtxVar<Boolean>> moveCodec()
+    public static <T extends FilterTargetsAction> ActionField<T, DynamicCtxVar<Boolean>> moveCodec()
     {
-        return CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("move")).forGetter(FilterTargetsAction::getMove);
+        return ActionField.of(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("move")), FilterTargetsAction::getMove);
     }
 
     protected DynamicCtxVar<Boolean> move;

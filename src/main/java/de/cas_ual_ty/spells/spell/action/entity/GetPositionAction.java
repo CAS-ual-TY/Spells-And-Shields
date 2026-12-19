@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.entity;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -15,11 +15,17 @@ public class GetPositionAction extends GetTargetAttributeAction<PositionTarget>
 {
     public static Codec<GetPositionAction> makeCodec(SpellActionType<GetPositionAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                sourceCodec(),
-                Codec.STRING.fieldOf(ParamNames.var("position")).forGetter(GetPositionAction::getPosition)
-        ).apply(instance, (activation, source, position) -> new GetPositionAction(type, activation, source, position)));
+        ActionCodecBuilder<GetPositionAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(sourceCodec());
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("position")), GetPositionAction::getPosition);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var source = values.get(field1);
+            var position = values.get(field2);
+            return new GetPositionAction(type, activation, source, position);
+        });
     }
     
     public static GetPositionAction make(Object activation, Object source, String position)

@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.item;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -20,11 +20,17 @@ public class RepairItemAction extends AffectTypeAction<ItemTarget>
 {
     public static Codec<RepairItemAction> makeCodec(SpellActionType<RepairItemAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                multiTargetsCodec(),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("amount")).forGetter(RepairItemAction::getAmount)
-        ).apply(instance, (activation, multiTargets, amount) -> new RepairItemAction(type, activation, multiTargets, amount)));
+        ActionCodecBuilder<RepairItemAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(multiTargetsCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("amount")), RepairItemAction::getAmount);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var multiTargets = values.get(field1);
+            var amount = values.get(field2);
+            return new RepairItemAction(type, activation, multiTargets, amount);
+        });
     }
 
     public static RepairItemAction make(Object activation, Object multiTargets, DynamicCtxVar<Integer> amount)

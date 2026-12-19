@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.control;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.spell.action.ParamNames;
@@ -14,13 +14,21 @@ public class BooleanActivationAction extends SpellAction
 {
     public static Codec<BooleanActivationAction> makeCodec(SpellActionType<BooleanActivationAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                Codec.STRING.fieldOf(ParamNames.interactedActivation("to_activate")).forGetter(BooleanActivationAction::getToActivate),
-                CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("input")).forGetter(BooleanActivationAction::getOperant),
-                CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("activate_if_true")).forGetter(BooleanActivationAction::getActivateIfTrue),
-                CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("deactivate_if_false")).forGetter(BooleanActivationAction::getDeactivateIfFalse)
-        ).apply(instance, (activation, toActivate, operant, activateIfTrue, deactivateIfFalse) -> new BooleanActivationAction(type, activation, toActivate, operant, activateIfTrue, deactivateIfFalse)));
+        ActionCodecBuilder<BooleanActivationAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.interactedActivation("to_activate")), BooleanActivationAction::getToActivate);
+        var field2 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("input")), BooleanActivationAction::getOperant);
+        var field3 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("activate_if_true")), BooleanActivationAction::getActivateIfTrue);
+        var field4 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("deactivate_if_false")), BooleanActivationAction::getDeactivateIfFalse);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var toActivate = values.get(field1);
+            var operant = values.get(field2);
+            var activateIfTrue = values.get(field3);
+            var deactivateIfFalse = values.get(field4);
+            return new BooleanActivationAction(type, activation, toActivate, operant, activateIfTrue, deactivateIfFalse);
+        });
     }
     
     public static BooleanActivationAction make(Object activation, Object toActivate, DynamicCtxVar<Boolean> operant, DynamicCtxVar<Boolean> activateIfTrue, DynamicCtxVar<Boolean> deactivateIfFalse)

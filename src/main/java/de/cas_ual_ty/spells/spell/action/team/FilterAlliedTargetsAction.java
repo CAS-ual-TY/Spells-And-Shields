@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.team;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.spell.action.ParamNames;
 import de.cas_ual_ty.spells.spell.action.SpellActionType;
@@ -16,13 +16,21 @@ public class FilterAlliedTargetsAction extends FilterTargetsAction
 {
     public static Codec<FilterAlliedTargetsAction> makeCodec(SpellActionType<FilterAlliedTargetsAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                dstCodec(),
-                srcCodec(),
-                moveCodec(),
-                Codec.STRING.fieldOf(ParamNames.singleTarget("reference")).forGetter(FilterAlliedTargetsAction::getReference)
-        ).apply(instance, (activation, dst, src, move, reference) -> new FilterAlliedTargetsAction(type, activation, dst, src, move, reference)));
+        ActionCodecBuilder<FilterAlliedTargetsAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(dstCodec());
+        var field2 = codecBuilder.field(srcCodec());
+        var field3 = codecBuilder.field(moveCodec());
+        var field4 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.singleTarget("reference")), FilterAlliedTargetsAction::getReference);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var dst = values.get(field1);
+            var src = values.get(field2);
+            var move = values.get(field3);
+            var reference = values.get(field4);
+            return new FilterAlliedTargetsAction(type, activation, dst, src, move, reference);
+        });
     }
 
     public static FilterAlliedTargetsAction make(Object activation, Object dst, Object src, DynamicCtxVar<Boolean> move, Object reference)

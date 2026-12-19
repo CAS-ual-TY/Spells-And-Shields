@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.server;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.spell.action.ParamNames;
@@ -16,10 +16,15 @@ public class ExecuteCommandAction extends SpellAction
 {
     public static Codec<ExecuteCommandAction> makeCodec(SpellActionType<ExecuteCommandAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("command")).forGetter(ExecuteCommandAction::getCommand)
-        ).apply(instance, (activation, command) -> new ExecuteCommandAction(type, activation, command)));
+        ActionCodecBuilder<ExecuteCommandAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("command")), ExecuteCommandAction::getCommand);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var command = values.get(field1);
+            return new ExecuteCommandAction(type, activation, command);
+        });
     }
     
     public static ExecuteCommandAction make(Object activation, DynamicCtxVar<String> command)

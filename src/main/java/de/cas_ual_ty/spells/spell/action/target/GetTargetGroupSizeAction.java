@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.target;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.spell.action.ParamNames;
@@ -14,11 +14,17 @@ public class GetTargetGroupSizeAction extends DstTargetAction
 {
     public static Codec<GetTargetGroupSizeAction> makeCodec(SpellActionType<GetTargetGroupSizeAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                dstCodec("source"),
-                Codec.STRING.fieldOf(ParamNames.varResult()).forGetter(GetTargetGroupSizeAction::getResult)
-        ).apply(instance, (activation, dst, result) -> new GetTargetGroupSizeAction(type, activation, dst, result)));
+        ActionCodecBuilder<GetTargetGroupSizeAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(dstCodec("source"));
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.varResult()), GetTargetGroupSizeAction::getResult);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var dst = values.get(field1);
+            var result = values.get(field2);
+            return new GetTargetGroupSizeAction(type, activation, dst, result);
+        });
     }
     
     public static GetTargetGroupSizeAction make(Object activation, Object dst, String result)

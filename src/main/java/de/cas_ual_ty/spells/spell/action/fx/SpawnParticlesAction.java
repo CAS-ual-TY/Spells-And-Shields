@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.fx;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.SpellsUtil;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -22,13 +22,21 @@ public class SpawnParticlesAction extends AffectTypeAction<PositionTarget>
 {
     public static Codec<SpawnParticlesAction> makeCodec(SpellActionType<SpawnParticlesAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                multiTargetsCodec(),
-                ParticleTypes.CODEC.fieldOf("particle").forGetter(SpawnParticlesAction::getParticle),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("count")).forGetter(SpawnParticlesAction::getCount),
-                CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("spread")).forGetter(SpawnParticlesAction::getSpread)
-        ).apply(instance, (activation, multiTargets, particle, count, spread) -> new SpawnParticlesAction(type, activation, multiTargets, particle, count, spread)));
+        ActionCodecBuilder<SpawnParticlesAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(multiTargetsCodec());
+        var field2 = codecBuilder.field(ParticleTypes.CODEC.fieldOf("particle"), SpawnParticlesAction::getParticle);
+        var field3 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("count")), SpawnParticlesAction::getCount);
+        var field4 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("spread")), SpawnParticlesAction::getSpread);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var multiTargets = values.get(field1);
+            var particle = values.get(field2);
+            var count = values.get(field3);
+            var spread = values.get(field4);
+            return new SpawnParticlesAction(type, activation, multiTargets, particle, count, spread);
+        });
     }
     
     public static SpawnParticlesAction make(Object activation, Object multiTargets, ParticleOptions particle, DynamicCtxVar<Integer> count, DynamicCtxVar<Double> spread)

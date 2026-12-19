@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.target;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.SpellsUtil;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -19,11 +19,17 @@ public class EntityUUIDTargetAction extends DstTargetAction
 {
     public static Codec<EntityUUIDTargetAction> makeCodec(SpellActionType<EntityUUIDTargetAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                dstCodec(),
-                CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("uuid")).forGetter(EntityUUIDTargetAction::getUuid)
-        ).apply(instance, (activation, dst, uuid) -> new EntityUUIDTargetAction(type, activation, dst, uuid)));
+        ActionCodecBuilder<EntityUUIDTargetAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(dstCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("uuid")), EntityUUIDTargetAction::getUuid);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var dst = values.get(field1);
+            var uuid = values.get(field2);
+            return new EntityUUIDTargetAction(type, activation, dst, uuid);
+        });
     }
     
     public static EntityUUIDTargetAction make(Object activation, Object dst, DynamicCtxVar<String> uuid)

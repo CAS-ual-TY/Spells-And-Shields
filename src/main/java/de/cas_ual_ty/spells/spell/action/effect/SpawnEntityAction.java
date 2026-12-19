@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.effect;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.SpellsUtil;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -28,15 +28,25 @@ public class SpawnEntityAction extends SpellAction
 {
     public static Codec<SpawnEntityAction> makeCodec(SpellActionType<SpawnEntityAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                Codec.STRING.fieldOf(ParamNames.destinationTarget("entity")).forGetter(SpawnEntityAction::getEntity),
-                CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("entity_type")).forGetter(SpawnEntityAction::getEntityType),
-                Codec.STRING.fieldOf(ParamNames.singleTarget("position")).forGetter(SpawnEntityAction::getPosition),
-                CtxVarTypes.VEC3.get().refCodec().fieldOf(ParamNames.paramVec3("direction")).forGetter(SpawnEntityAction::getDirection),
-                CtxVarTypes.VEC3.get().refCodec().fieldOf(ParamNames.paramVec3("motion")).forGetter(SpawnEntityAction::getMotion),
-                CtxVarTypes.TAG.get().optionalRefCodec(ParamNames.paramTag("tag")).forGetter(SpawnEntityAction::getTag)
-        ).apply(instance, (activation, entity, entityType, position, direction, motion, tag) -> new SpawnEntityAction(type, activation, entity, entityType, position, direction, motion, tag)));
+        ActionCodecBuilder<SpawnEntityAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.destinationTarget("entity")), SpawnEntityAction::getEntity);
+        var field2 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("entity_type")), SpawnEntityAction::getEntityType);
+        var field3 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.singleTarget("position")), SpawnEntityAction::getPosition);
+        var field4 = codecBuilder.field(CtxVarTypes.VEC3.get().refCodec().fieldOf(ParamNames.paramVec3("direction")), SpawnEntityAction::getDirection);
+        var field5 = codecBuilder.field(CtxVarTypes.VEC3.get().refCodec().fieldOf(ParamNames.paramVec3("motion")), SpawnEntityAction::getMotion);
+        var field6 = codecBuilder.field(CtxVarTypes.TAG.get().optionalRefCodec(ParamNames.paramTag("tag")), SpawnEntityAction::getTag);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var entity = values.get(field1);
+            var entityType = values.get(field2);
+            var position = values.get(field3);
+            var direction = values.get(field4);
+            var motion = values.get(field5);
+            var tag = values.get(field6);
+            return new SpawnEntityAction(type, activation, entity, entityType, position, direction, motion, tag);
+        });
     }
     
     public static SpawnEntityAction make(Object activation, String entity, DynamicCtxVar<String> entityType, Object position, DynamicCtxVar<Vec3> direction, DynamicCtxVar<Vec3> motion, @Nullable DynamicCtxVar<CompoundTag> tag)

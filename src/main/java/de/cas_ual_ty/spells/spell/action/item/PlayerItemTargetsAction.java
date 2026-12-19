@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.item;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -21,14 +21,23 @@ public class PlayerItemTargetsAction extends AffectSingleTypeAction<PlayerTarget
 {
     public static Codec<PlayerItemTargetsAction> makeCodec(SpellActionType<PlayerItemTargetsAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                sourceCodec(),
-                Codec.STRING.fieldOf(ParamNames.destinationTarget("items")).forGetter(PlayerItemTargetsAction::getDst),
-                CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("include_hands")).forGetter(PlayerItemTargetsAction::getIncludeHands),
-                CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("include_inventory")).forGetter(PlayerItemTargetsAction::getIncludeInventory),
-                CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("include_armor")).forGetter(PlayerItemTargetsAction::getIncludeArmor)
-        ).apply(instance, (activation, source, dst, includeHands, includeInventory, includeArmor) -> new PlayerItemTargetsAction(type, activation, source, dst, includeHands, includeInventory, includeArmor)));
+        ActionCodecBuilder<PlayerItemTargetsAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(sourceCodec());
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.destinationTarget("items")), PlayerItemTargetsAction::getDst);
+        var field3 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("include_hands")), PlayerItemTargetsAction::getIncludeHands);
+        var field4 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("include_inventory")), PlayerItemTargetsAction::getIncludeInventory);
+        var field5 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("include_armor")), PlayerItemTargetsAction::getIncludeArmor);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var source = values.get(field1);
+            var dst = values.get(field2);
+            var includeHands = values.get(field3);
+            var includeInventory = values.get(field4);
+            var includeArmor = values.get(field5);
+            return new PlayerItemTargetsAction(type, activation, source, dst, includeHands, includeInventory, includeArmor);
+        });
     }
     
     public static PlayerItemTargetsAction make(Object activation, Object source, String dst, DynamicCtxVar<Boolean> includeHands, DynamicCtxVar<Boolean> includeInventory, DynamicCtxVar<Boolean> includeArmor)

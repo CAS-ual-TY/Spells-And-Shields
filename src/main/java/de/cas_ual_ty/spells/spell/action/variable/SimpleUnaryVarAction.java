@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.variable;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.spell.action.SpellActionType;
 import de.cas_ual_ty.spells.spell.compiler.UnaryOperation;
 import de.cas_ual_ty.spells.spell.context.SpellContext;
@@ -16,11 +16,17 @@ public class SimpleUnaryVarAction<X, Y> extends UnaryVarAction
 {
     public static <X, Y> Codec<SimpleUnaryVarAction<X, Y>> makeCodec(SpellActionType<SimpleUnaryVarAction<X, Y>> type, Supplier<UnaryOperation.Entry<X, Y>> function)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                operantCodec(),
-                resultCodec()
-        ).apply(instance, (activation, operant, result) -> new SimpleUnaryVarAction<>(type, activation, operant, result, function)));
+        ActionCodecBuilder<SimpleUnaryVarAction<X, Y>> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(operantCodec());
+        var field2 = codecBuilder.field(resultCodec());
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var operant = values.get(field1);
+            var result = values.get(field2);
+            return new SimpleUnaryVarAction<>(type, activation, operant, result, function);
+        });
     }
     
     protected UnaryOperation.Entry<X, Y> function;

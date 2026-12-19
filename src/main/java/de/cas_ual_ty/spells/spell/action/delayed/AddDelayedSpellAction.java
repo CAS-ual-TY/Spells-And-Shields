@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.delayed;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.SpellsUtil;
 import de.cas_ual_ty.spells.capability.ChunkDelayedSpellHolder;
 import de.cas_ual_ty.spells.capability.DelayedSpellHolder;
@@ -31,15 +31,25 @@ public class AddDelayedSpellAction extends AffectTypeAction<PositionTarget>
 {
     public static Codec<AddDelayedSpellAction> makeCodec(SpellActionType<AddDelayedSpellAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                multiTargetsCodec(),
-                Codec.STRING.fieldOf(ParamNames.asynchronousActivation("on_remove")).forGetter(AddDelayedSpellAction::getRemoveActivation),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("tick_time")).forGetter(AddDelayedSpellAction::getTickTime),
-                CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("uuid")).forGetter(AddDelayedSpellAction::getUuid),
-                Codec.lazyInitialized(() -> SpellsCodecs.STRING_MAP).optionalFieldOf("events_map").xmap(o -> o.orElse(new HashMap<>()), m -> m.isEmpty() ? Optional.empty() : Optional.of(m)).forGetter(AddDelayedSpellAction::getEventsMap),
-                Codec.STRING.listOf().optionalFieldOf("captured_variables", List.of()).forGetter(AddDelayedSpellAction::getCapturedVariables)
-        ).apply(instance, (activation, multiTargets, removeActivation, tickTime, uuid, eventsMap, capturedVariables) -> new AddDelayedSpellAction(type, activation, multiTargets, removeActivation, tickTime, uuid, eventsMap, capturedVariables)));
+        ActionCodecBuilder<AddDelayedSpellAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(multiTargetsCodec());
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.asynchronousActivation("on_remove")), AddDelayedSpellAction::getRemoveActivation);
+        var field3 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("tick_time")), AddDelayedSpellAction::getTickTime);
+        var field4 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("uuid")), AddDelayedSpellAction::getUuid);
+        var field5 = codecBuilder.field(Codec.lazyInitialized(() -> SpellsCodecs.STRING_MAP).optionalFieldOf("events_map").xmap(o -> o.orElse(new HashMap<>()), m -> m.isEmpty() ? Optional.empty() : Optional.of(m)), AddDelayedSpellAction::getEventsMap);
+        var field6 = codecBuilder.field(Codec.STRING.listOf().optionalFieldOf("captured_variables", List.of()), AddDelayedSpellAction::getCapturedVariables);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var multiTargets = values.get(field1);
+            var removeActivation = values.get(field2);
+            var tickTime = values.get(field3);
+            var uuid = values.get(field4);
+            var eventsMap = values.get(field5);
+            var capturedVariables = values.get(field6);
+            return new AddDelayedSpellAction(type, activation, multiTargets, removeActivation, tickTime, uuid, eventsMap, capturedVariables);
+        });
     }
 
     public static AddDelayedSpellAction make(Object activation, Object multiTargets, Object removeActivation, DynamicCtxVar<Integer> tickTime, DynamicCtxVar<String> uuid, Map<String, String> eventsMap, List<String> capturedVariables)

@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.attribute;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.SpellsUtil;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -21,13 +21,21 @@ public class GetAttributeValueAction extends AffectSingleTypeAction<LivingEntity
 {
     public static Codec<GetAttributeValueAction> makeCodec(SpellActionType<GetAttributeValueAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                singleTargetCodec(),
-                CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("attribute")).forGetter(GetAttributeValueAction::getAttribute),
-                Codec.STRING.fieldOf(ParamNames.var("amount")).forGetter(GetAttributeValueAction::getAmount),
-                Codec.STRING.fieldOf(ParamNames.var("default_amount")).forGetter(GetAttributeValueAction::getDefaultAmount)
-        ).apply(instance, (activation, targets, attribute, amount, defaultAmount) -> new GetAttributeValueAction(type, activation, targets, attribute, amount, defaultAmount)));
+        ActionCodecBuilder<GetAttributeValueAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(singleTargetCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("attribute")), GetAttributeValueAction::getAttribute);
+        var field3 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("amount")), GetAttributeValueAction::getAmount);
+        var field4 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("default_amount")), GetAttributeValueAction::getDefaultAmount);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var targets = values.get(field1);
+            var attribute = values.get(field2);
+            var amount = values.get(field3);
+            var defaultAmount = values.get(field4);
+            return new GetAttributeValueAction(type, activation, targets, attribute, amount, defaultAmount);
+        });
     }
     
     public static GetAttributeValueAction make(Object activation, Object targets, DynamicCtxVar<String> attribute, String amount, String defaultAmount)

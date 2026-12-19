@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.cooldown;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.capability.SpellHolder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -22,11 +22,17 @@ public class UnlockCooldownsAction extends AffectSingleTypeAction<PlayerTarget>
 {
     public static Codec<UnlockCooldownsAction> makeCodec(SpellActionType<UnlockCooldownsAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                singleTargetCodec(),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("amount")).forGetter(UnlockCooldownsAction::getAmount)
-        ).apply(instance, (activation, target, amount) -> new UnlockCooldownsAction(type, activation, target, amount)));
+        ActionCodecBuilder<UnlockCooldownsAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(singleTargetCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("amount")), UnlockCooldownsAction::getAmount);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var target = values.get(field1);
+            var amount = values.get(field2);
+            return new UnlockCooldownsAction(type, activation, target, amount);
+        });
     }
 
     public static UnlockCooldownsAction make(Object activation, Object target, DynamicCtxVar<Integer> amount)

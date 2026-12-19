@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.ai;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
 import de.cas_ual_ty.spells.spell.action.ParamNames;
@@ -17,11 +17,17 @@ public class SetMobTargetAction extends AffectSingleTypeAction<LivingEntityTarge
 {
     public static Codec<SetMobTargetAction> makeCodec(SpellActionType<SetMobTargetAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                singleTargetCodec(),
-                Codec.STRING.fieldOf(ParamNames.multiTarget("mobs")).forGetter(SetMobTargetAction::getMobs)
-        ).apply(instance, (activation, singleTarget, mobs) -> new SetMobTargetAction(type, activation, singleTarget, mobs)));
+        ActionCodecBuilder<SetMobTargetAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(singleTargetCodec());
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.multiTarget("mobs")), SetMobTargetAction::getMobs);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var singleTarget = values.get(field1);
+            var mobs = values.get(field2);
+            return new SetMobTargetAction(type, activation, singleTarget, mobs);
+        });
     }
     
     public static SetMobTargetAction make(Object activation, Object singleTarget, Object mobs)

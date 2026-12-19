@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.control;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.spell.action.ParamNames;
@@ -14,11 +14,17 @@ public class ConditionalActivationAction extends SpellAction
 {
     public static Codec<ConditionalActivationAction> makeCodec(SpellActionType<ConditionalActivationAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                Codec.STRING.fieldOf(ParamNames.interactedActivation("to_activate")).forGetter(ConditionalActivationAction::getToActivate),
-                CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("condition")).forGetter(ConditionalActivationAction::getCondition)
-        ).apply(instance, (activation, toActivate, condition) -> new ConditionalActivationAction(type, activation, toActivate, condition)));
+        ActionCodecBuilder<ConditionalActivationAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.interactedActivation("to_activate")), ConditionalActivationAction::getToActivate);
+        var field2 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("condition")), ConditionalActivationAction::getCondition);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var toActivate = values.get(field1);
+            var condition = values.get(field2);
+            return new ConditionalActivationAction(type, activation, toActivate, condition);
+        });
     }
     
     public static ConditionalActivationAction make(Object activation, Object toActivate, DynamicCtxVar<Boolean> condition)

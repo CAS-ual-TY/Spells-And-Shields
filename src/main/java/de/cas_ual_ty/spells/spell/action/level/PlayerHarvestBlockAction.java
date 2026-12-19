@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.level;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.SpellsUtil;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -25,12 +25,19 @@ public class PlayerHarvestBlockAction extends AffectSingleTypeAction<PlayerTarge
 {
     public static Codec<PlayerHarvestBlockAction> makeCodec(SpellActionType<PlayerHarvestBlockAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                sourceCodec(),
-                Codec.STRING.fieldOf(ParamNames.multiTarget("blocks")).forGetter(PlayerHarvestBlockAction::getBlocks),
-                SpellsUtil.namedEnumCodec(Direction::byName, Direction::getName).fieldOf("direction").forGetter(PlayerHarvestBlockAction::getDirection)
-        ).apply(instance, (activation, source, blocks, direction) -> new PlayerHarvestBlockAction(type, activation, source, blocks, direction)));
+        ActionCodecBuilder<PlayerHarvestBlockAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(sourceCodec());
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.multiTarget("blocks")), PlayerHarvestBlockAction::getBlocks);
+        var field3 = codecBuilder.field(SpellsUtil.namedEnumCodec(Direction::byName, Direction::getName).fieldOf("direction"), PlayerHarvestBlockAction::getDirection);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var source = values.get(field1);
+            var blocks = values.get(field2);
+            var direction = values.get(field3);
+            return new PlayerHarvestBlockAction(type, activation, source, blocks, direction);
+        });
     }
     
     public static PlayerHarvestBlockAction make(Object activation, Object source, Object blocks, Direction direction)

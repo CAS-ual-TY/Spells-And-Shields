@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.level;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.SpellsUtil;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -21,14 +21,23 @@ public class GetFluidAction extends AffectSingleTypeAction<PositionTarget>
 {
     public static Codec<GetFluidAction> makeCodec(SpellActionType<GetFluidAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                singleTargetCodec(),
-                Codec.STRING.fieldOf(ParamNames.var("fluid")).forGetter(GetFluidAction::getFluid),
-                Codec.STRING.fieldOf(ParamNames.var("fluid_state")).forGetter(GetFluidAction::getFluidState),
-                Codec.STRING.fieldOf(ParamNames.var("is_fluid")).forGetter(GetFluidAction::getIsFluid),
-                Codec.STRING.fieldOf(ParamNames.var("is_source")).forGetter(GetFluidAction::getIsSource)
-        ).apply(instance, (activation, singleTarget, fluid, fluidState, isFluid, isSource) -> new GetFluidAction(type, activation, singleTarget, fluid, fluidState, isFluid, isSource)));
+        ActionCodecBuilder<GetFluidAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(singleTargetCodec());
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("fluid")), GetFluidAction::getFluid);
+        var field3 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("fluid_state")), GetFluidAction::getFluidState);
+        var field4 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("is_fluid")), GetFluidAction::getIsFluid);
+        var field5 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("is_source")), GetFluidAction::getIsSource);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var singleTarget = values.get(field1);
+            var fluid = values.get(field2);
+            var fluidState = values.get(field3);
+            var isFluid = values.get(field4);
+            var isSource = values.get(field5);
+            return new GetFluidAction(type, activation, singleTarget, fluid, fluidState, isFluid, isSource);
+        });
     }
     
     public static GetFluidAction make(Object activation, Object singleTarget, String fluid, String fluidState, String isFluid, String isSource)

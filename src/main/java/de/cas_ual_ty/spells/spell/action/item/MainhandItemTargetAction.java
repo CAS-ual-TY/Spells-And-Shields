@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.item;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
 import de.cas_ual_ty.spells.spell.action.ParamNames;
@@ -18,11 +18,17 @@ public class MainhandItemTargetAction extends AffectSingleTypeAction<PlayerTarge
 {
     public static Codec<MainhandItemTargetAction> makeCodec(SpellActionType<MainhandItemTargetAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                sourceCodec(),
-                Codec.STRING.fieldOf(ParamNames.destinationTarget("item")).forGetter(MainhandItemTargetAction::getDst)
-        ).apply(instance, (activation, source, dst) -> new MainhandItemTargetAction(type, activation, source, dst)));
+        ActionCodecBuilder<MainhandItemTargetAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(sourceCodec());
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.destinationTarget("item")), MainhandItemTargetAction::getDst);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var source = values.get(field1);
+            var dst = values.get(field2);
+            return new MainhandItemTargetAction(type, activation, source, dst);
+        });
     }
     
     public static MainhandItemTargetAction make(Object activation, Object source, String dst)

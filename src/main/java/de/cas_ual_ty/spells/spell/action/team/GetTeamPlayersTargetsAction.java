@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.team;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
 import de.cas_ual_ty.spells.spell.action.ParamNames;
@@ -18,11 +18,17 @@ public class GetTeamPlayersTargetsAction extends DstTargetAction
 {
     public static Codec<GetTeamPlayersTargetsAction> makeCodec(SpellActionType<GetTeamPlayersTargetsAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                dstCodec("players"),
-                Codec.STRING.fieldOf(ParamNames.singleTarget("reference")).forGetter(GetTeamPlayersTargetsAction::getReference)
-        ).apply(instance, (activation, dst, reference) -> new GetTeamPlayersTargetsAction(type, activation, dst, reference)));
+        ActionCodecBuilder<GetTeamPlayersTargetsAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(dstCodec("players"));
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.singleTarget("reference")), GetTeamPlayersTargetsAction::getReference);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var dst = values.get(field1);
+            var reference = values.get(field2);
+            return new GetTeamPlayersTargetsAction(type, activation, dst, reference);
+        });
     }
 
     public static GetTeamPlayersTargetsAction make(Object activation, Object dst, Object reference)

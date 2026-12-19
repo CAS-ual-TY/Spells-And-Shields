@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.fx;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.capability.ParticleEmitterHolder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -22,17 +22,29 @@ public class ParticleEmitterAction extends AffectTypeAction<EntityTarget>
 {
     public static Codec<ParticleEmitterAction> makeCodec(SpellActionType<ParticleEmitterAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                multiTargetsCodec(),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("duration")).forGetter(ParticleEmitterAction::getDuration),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("delay")).forGetter(ParticleEmitterAction::getDelay),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("amount")).forGetter(ParticleEmitterAction::getAmount),
-                CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("spread")).forGetter(ParticleEmitterAction::getSpread),
-                CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("motion_spread")).forGetter(ParticleEmitterAction::getMotionSpread),
-                CtxVarTypes.VEC3.get().refCodec().fieldOf(ParamNames.paramVec3("offset")).forGetter(ParticleEmitterAction::getOffset),
-                ParticleTypes.CODEC.fieldOf("particle").forGetter(ParticleEmitterAction::getParticle)
-        ).apply(instance, (activation, multiTargets, duration, delay, amount, spread, motionSpread, offset, particle) -> new ParticleEmitterAction(type, activation, multiTargets, duration, delay, amount, spread, motionSpread, offset, particle)));
+        ActionCodecBuilder<ParticleEmitterAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(multiTargetsCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("duration")), ParticleEmitterAction::getDuration);
+        var field3 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("delay")), ParticleEmitterAction::getDelay);
+        var field4 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("amount")), ParticleEmitterAction::getAmount);
+        var field5 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("spread")), ParticleEmitterAction::getSpread);
+        var field6 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("motion_spread")), ParticleEmitterAction::getMotionSpread);
+        var field7 = codecBuilder.field(CtxVarTypes.VEC3.get().refCodec().fieldOf(ParamNames.paramVec3("offset")), ParticleEmitterAction::getOffset);
+        var field8 = codecBuilder.field(ParticleTypes.CODEC.fieldOf("particle"), ParticleEmitterAction::getParticle);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var multiTargets = values.get(field1);
+            var duration = values.get(field2);
+            var delay = values.get(field3);
+            var amount = values.get(field4);
+            var spread = values.get(field5);
+            var motionSpread = values.get(field6);
+            var offset = values.get(field7);
+            var particle = values.get(field8);
+            return new ParticleEmitterAction(type, activation, multiTargets, duration, delay, amount, spread, motionSpread, offset, particle);
+        });
     }
     
     public static ParticleEmitterAction make(Object activation, Object multiTargets, DynamicCtxVar<Integer> duration, DynamicCtxVar<Integer> delay, DynamicCtxVar<Integer> amount, DynamicCtxVar<Double> spread, DynamicCtxVar<Boolean> motionSpread, DynamicCtxVar<Vec3> offset, ParticleOptions particle)

@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.item;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -20,11 +20,17 @@ public class TryDamageItemAction extends AffectSingleTypeAction<ItemTarget>
 {
     public static Codec<TryDamageItemAction> makeCodec(SpellActionType<TryDamageItemAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                singleTargetCodec(),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("damage")).forGetter(TryDamageItemAction::getDamage)
-        ).apply(instance, (activation, singleTarget, damage) -> new TryDamageItemAction(type, activation, singleTarget, damage)));
+        ActionCodecBuilder<TryDamageItemAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(singleTargetCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("damage")), TryDamageItemAction::getDamage);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var singleTarget = values.get(field1);
+            var damage = values.get(field2);
+            return new TryDamageItemAction(type, activation, singleTarget, damage);
+        });
     }
     
     public static TryDamageItemAction make(Object activation, Object singleTarget, DynamicCtxVar<Integer> damage)

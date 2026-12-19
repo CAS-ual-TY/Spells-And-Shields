@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.entity;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -16,11 +16,17 @@ public class GetEntityTagAction extends GetTargetAttributeAction<EntityTarget>
 {
     public static Codec<GetEntityTagAction> makeCodec(SpellActionType<GetEntityTagAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                sourceCodec(),
-                Codec.STRING.fieldOf(ParamNames.var("tag")).forGetter(GetEntityTagAction::getTag)
-        ).apply(instance, (activation, source, tag) -> new GetEntityTagAction(type, activation, source, tag)));
+        ActionCodecBuilder<GetEntityTagAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(sourceCodec());
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("tag")), GetEntityTagAction::getTag);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var source = values.get(field1);
+            var tag = values.get(field2);
+            return new GetEntityTagAction(type, activation, source, tag);
+        });
     }
     
     public static GetEntityTagAction make(Object activation, Object source, String tag)

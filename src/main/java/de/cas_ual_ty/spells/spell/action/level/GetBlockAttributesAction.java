@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.level;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -19,13 +19,21 @@ public class GetBlockAttributesAction extends AffectSingleTypeAction<PositionTar
 {
     public static Codec<GetBlockAttributesAction> makeCodec(SpellActionType<GetBlockAttributesAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                singleTargetCodec(),
-                Codec.STRING.fieldOf(ParamNames.var("is_air")).forGetter(GetBlockAttributesAction::getIsAir),
-                Codec.STRING.fieldOf(ParamNames.var("is_fluid")).forGetter(GetBlockAttributesAction::getIsFluid),
-                Codec.STRING.fieldOf(ParamNames.var("has_collider")).forGetter(GetBlockAttributesAction::getHasCollider)
-        ).apply(instance, (activation, singleTarget, isAir, isFluid, hasCollider) -> new GetBlockAttributesAction(type, activation, singleTarget, isAir, isFluid, hasCollider)));
+        ActionCodecBuilder<GetBlockAttributesAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(singleTargetCodec());
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("is_air")), GetBlockAttributesAction::getIsAir);
+        var field3 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("is_fluid")), GetBlockAttributesAction::getIsFluid);
+        var field4 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("has_collider")), GetBlockAttributesAction::getHasCollider);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var singleTarget = values.get(field1);
+            var isAir = values.get(field2);
+            var isFluid = values.get(field3);
+            var hasCollider = values.get(field4);
+            return new GetBlockAttributesAction(type, activation, singleTarget, isAir, isFluid, hasCollider);
+        });
     }
     
     public static GetBlockAttributesAction make(Object activation, Object singleTarget, String isAir, String isFluid, String hasCollider)

@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.level;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -22,12 +22,19 @@ public class GetLocalDifficultyAction extends AffectSingleTypeAction<PositionTar
 {
     public static Codec<GetLocalDifficultyAction> makeCodec(SpellActionType<GetLocalDifficultyAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                singleTargetCodec(),
-                Codec.STRING.fieldOf(ParamNames.var("local_difficulty")).forGetter(GetLocalDifficultyAction::getLocalDifficulty),
-                Codec.STRING.fieldOf(ParamNames.var("clamped_difficulty")).forGetter(GetLocalDifficultyAction::getClampedDifficulty)
-        ).apply(instance, (activation, singleTarget, localDifficulty, clampedDifficulty) -> new GetLocalDifficultyAction(type, activation, singleTarget, localDifficulty, clampedDifficulty)));
+        ActionCodecBuilder<GetLocalDifficultyAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(singleTargetCodec());
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("local_difficulty")), GetLocalDifficultyAction::getLocalDifficulty);
+        var field3 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("clamped_difficulty")), GetLocalDifficultyAction::getClampedDifficulty);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var singleTarget = values.get(field1);
+            var localDifficulty = values.get(field2);
+            var clampedDifficulty = values.get(field3);
+            return new GetLocalDifficultyAction(type, activation, singleTarget, localDifficulty, clampedDifficulty);
+        });
     }
     
     public static GetLocalDifficultyAction make(Object activation, Object singleTarget, String localDifficulty, String clampedDifficulty)

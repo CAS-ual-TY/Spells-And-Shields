@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.variable;
 
+import de.cas_ual_ty.spells.spell.action.ActionField;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.spell.action.ParamNames;
 import de.cas_ual_ty.spells.spell.action.SpellAction;
 import de.cas_ual_ty.spells.spell.action.SpellActionType;
@@ -13,14 +13,14 @@ import java.util.function.BiConsumer;
 
 public abstract class UnaryVarAction extends SpellAction
 {
-    public static <T extends UnaryVarAction> RecordCodecBuilder<T, String> operantCodec()
+    public static <T extends UnaryVarAction> ActionField<T, String> operantCodec()
     {
-        return Codec.STRING.fieldOf(ParamNames.var("operant")).forGetter(UnaryVarAction::getOperant);
+        return ActionField.of(Codec.STRING.fieldOf(ParamNames.var("operant")), UnaryVarAction::getOperant);
     }
     
-    public static <T extends UnaryVarAction> RecordCodecBuilder<T, String> resultCodec()
+    public static <T extends UnaryVarAction> ActionField<T, String> resultCodec()
     {
-        return Codec.STRING.fieldOf(ParamNames.varResult()).forGetter(UnaryVarAction::getResult);
+        return ActionField.of(Codec.STRING.fieldOf(ParamNames.varResult()), UnaryVarAction::getResult);
     }
     
     protected String operant;

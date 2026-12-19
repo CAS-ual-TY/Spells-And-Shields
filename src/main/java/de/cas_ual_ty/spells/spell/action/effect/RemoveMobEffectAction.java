@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.effect;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.SpellsUtil;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -20,11 +20,17 @@ public class RemoveMobEffectAction extends AffectTypeAction<LivingEntityTarget>
 {
     public static Codec<RemoveMobEffectAction> makeCodec(SpellActionType<RemoveMobEffectAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                multiTargetsCodec(),
-                CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("mob_effect")).forGetter(RemoveMobEffectAction::getMobEffect)
-        ).apply(instance, (activation, multiTargets, mobEffect) -> new RemoveMobEffectAction(type, activation, multiTargets, mobEffect)));
+        ActionCodecBuilder<RemoveMobEffectAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(multiTargetsCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("mob_effect")), RemoveMobEffectAction::getMobEffect);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var multiTargets = values.get(field1);
+            var mobEffect = values.get(field2);
+            return new RemoveMobEffectAction(type, activation, multiTargets, mobEffect);
+        });
     }
 
     public static RemoveMobEffectAction make(Object activation, Object multiTargets, DynamicCtxVar<String> mobEffect)

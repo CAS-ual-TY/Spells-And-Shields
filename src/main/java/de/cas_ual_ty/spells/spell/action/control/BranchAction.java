@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.control;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.spell.action.ParamNames;
@@ -14,11 +14,17 @@ public class BranchAction extends SpellAction
 {
     public static Codec<BranchAction> makeCodec(SpellActionType<BranchAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                Codec.STRING.fieldOf("label").forGetter(BranchAction::getLabel),
-                CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("conditional")).forGetter(BranchAction::getConditional)
-        ).apply(instance, (activation, label, conditional) -> new BranchAction(type, activation, label, conditional)));
+        ActionCodecBuilder<BranchAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(Codec.STRING.fieldOf("label"), BranchAction::getLabel);
+        var field2 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("conditional")), BranchAction::getConditional);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var label = values.get(field1);
+            var conditional = values.get(field2);
+            return new BranchAction(type, activation, label, conditional);
+        });
     }
     
     public static BranchAction make(Object activation, String label, DynamicCtxVar<Boolean> conditional)

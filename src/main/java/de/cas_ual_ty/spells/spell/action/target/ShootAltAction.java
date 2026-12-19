@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.target;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -30,21 +30,37 @@ public class ShootAltAction extends AffectSingleTypeAction<PositionTarget>
 {
     public static Codec<ShootAltAction> makeCodec(SpellActionType<ShootAltAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                sourceCodec(),
-                CtxVarTypes.VEC3.get().refCodec().fieldOf(ParamNames.paramVec3("velocity")).forGetter(ShootAltAction::getVelocity),
-                CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("inaccuracy")).forGetter(ShootAltAction::getInaccuracy),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("timeout")).forGetter(ShootAltAction::getTimeout),
-                Codec.STRING.fieldOf(ParamNames.asynchronousActivation("block_hit_activation")).forGetter(ShootAltAction::getBlockHitActivation),
-                Codec.STRING.fieldOf(ParamNames.asynchronousActivation("entity_hit_activation")).forGetter(ShootAltAction::getEntityHitActivation),
-                Codec.STRING.fieldOf(ParamNames.asynchronousActivation("timeout_activation")).forGetter(ShootAltAction::getTimeoutActivation),
-                Codec.STRING.fieldOf(ParamNames.destinationTarget("projectile")).forGetter(ShootAltAction::getProjectileDestination),
-                ParticleTypes.CODEC.optionalFieldOf("particle").forGetter(ShootAltAction::getParticle),
-                Codec.STRING.optionalFieldOf(ParamNames.singleTarget("shooter")).xmap(o -> o.orElse(""), s -> s.isEmpty() ? Optional.empty() : Optional.of(s)).forGetter(ShootAltAction::getShooter),
-                Codec.STRING.listOf().optionalFieldOf("captured_variables", List.of()).forGetter(ShootAltAction::getCapturedVariables),
-                Codec.STRING.optionalFieldOf(ParamNames.asynchronousActivation("hit_activation"), "").forGetter(ShootAltAction::getHitActivation)
-        ).apply(instance, (activation, source, velocity, inaccuracy, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, particle, shooter, capturedVariables, hitActivation) -> new ShootAltAction(type, activation, source, velocity, inaccuracy, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, particle, shooter, capturedVariables, hitActivation)));
+        ActionCodecBuilder<ShootAltAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(sourceCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.VEC3.get().refCodec().fieldOf(ParamNames.paramVec3("velocity")), ShootAltAction::getVelocity);
+        var field3 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("inaccuracy")), ShootAltAction::getInaccuracy);
+        var field4 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("timeout")), ShootAltAction::getTimeout);
+        var field5 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.asynchronousActivation("block_hit_activation")), ShootAltAction::getBlockHitActivation);
+        var field6 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.asynchronousActivation("entity_hit_activation")), ShootAltAction::getEntityHitActivation);
+        var field7 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.asynchronousActivation("timeout_activation")), ShootAltAction::getTimeoutActivation);
+        var field8 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.destinationTarget("projectile")), ShootAltAction::getProjectileDestination);
+        var field9 = codecBuilder.field(ParticleTypes.CODEC.optionalFieldOf("particle"), ShootAltAction::getParticle);
+        var field10 = codecBuilder.field(Codec.STRING.optionalFieldOf(ParamNames.singleTarget("shooter")).xmap(o -> o.orElse(""), s -> s.isEmpty() ? Optional.empty() : Optional.of(s)), ShootAltAction::getShooter);
+        var field11 = codecBuilder.field(Codec.STRING.listOf().optionalFieldOf("captured_variables", List.of()), ShootAltAction::getCapturedVariables);
+        var field12 = codecBuilder.field(Codec.STRING.optionalFieldOf(ParamNames.asynchronousActivation("hit_activation"), ""), ShootAltAction::getHitActivation);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var source = values.get(field1);
+            var velocity = values.get(field2);
+            var inaccuracy = values.get(field3);
+            var timeout = values.get(field4);
+            var blockHitActivation = values.get(field5);
+            var entityHitActivation = values.get(field6);
+            var timeoutActivation = values.get(field7);
+            var projectileDestination = values.get(field8);
+            var particle = values.get(field9);
+            var shooter = values.get(field10);
+            var capturedVariables = values.get(field11);
+            var hitActivation = values.get(field12);
+            return new ShootAltAction(type, activation, source, velocity, inaccuracy, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, particle, shooter, capturedVariables, hitActivation);
+        });
     }
 
     public static ShootAltAction make(Object activation, Object source, DynamicCtxVar<Vec3> velocity, DynamicCtxVar<Double> inaccuracy, DynamicCtxVar<Integer> timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, String projectileDestination, ParticleOptions particle, @Nullable Object shooter, List<String> capturedVariables, String hitActivation)

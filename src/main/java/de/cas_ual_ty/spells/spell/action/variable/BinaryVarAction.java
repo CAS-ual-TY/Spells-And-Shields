@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.variable;
 
+import de.cas_ual_ty.spells.spell.action.ActionField;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.spell.action.ParamNames;
 import de.cas_ual_ty.spells.spell.action.SpellAction;
 import de.cas_ual_ty.spells.spell.action.SpellActionType;
@@ -13,19 +13,19 @@ import java.util.function.BiConsumer;
 
 public abstract class BinaryVarAction extends SpellAction
 {
-    public static <T extends BinaryVarAction> RecordCodecBuilder<T, String> operant1Codec()
+    public static <T extends BinaryVarAction> ActionField<T, String> operant1Codec()
     {
-        return Codec.STRING.fieldOf(ParamNames.var("operant_1")).forGetter(BinaryVarAction::getOperant1);
+        return ActionField.of(Codec.STRING.fieldOf(ParamNames.var("operant_1")), BinaryVarAction::getOperant1);
     }
     
-    public static <T extends BinaryVarAction> RecordCodecBuilder<T, String> operant2Codec()
+    public static <T extends BinaryVarAction> ActionField<T, String> operant2Codec()
     {
-        return Codec.STRING.fieldOf(ParamNames.var("operant_2")).forGetter(BinaryVarAction::getOperant2);
+        return ActionField.of(Codec.STRING.fieldOf(ParamNames.var("operant_2")), BinaryVarAction::getOperant2);
     }
     
-    public static <T extends BinaryVarAction> RecordCodecBuilder<T, String> resultCodec()
+    public static <T extends BinaryVarAction> ActionField<T, String> resultCodec()
     {
-        return Codec.STRING.fieldOf(ParamNames.varResult()).forGetter(BinaryVarAction::getResult);
+        return ActionField.of(Codec.STRING.fieldOf(ParamNames.varResult()), BinaryVarAction::getResult);
     }
     
     protected String operant1;

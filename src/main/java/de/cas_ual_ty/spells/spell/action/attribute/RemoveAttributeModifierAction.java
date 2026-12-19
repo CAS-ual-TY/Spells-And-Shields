@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.attribute;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.SpellsUtil;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -22,12 +22,19 @@ public class RemoveAttributeModifierAction extends AffectTypeAction<LivingEntity
 {
     public static Codec<RemoveAttributeModifierAction> makeCodec(SpellActionType<RemoveAttributeModifierAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                multiTargetsCodec(),
-                CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("attribute")).forGetter(RemoveAttributeModifierAction::getAttribute),
-                CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("id")).forGetter(RemoveAttributeModifierAction::getId)
-        ).apply(instance, (activation, multiTargets, attribute, id) -> new RemoveAttributeModifierAction(type, activation, multiTargets, attribute, id)));
+        ActionCodecBuilder<RemoveAttributeModifierAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(multiTargetsCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("attribute")), RemoveAttributeModifierAction::getAttribute);
+        var field3 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("id")), RemoveAttributeModifierAction::getId);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var multiTargets = values.get(field1);
+            var attribute = values.get(field2);
+            var id = values.get(field3);
+            return new RemoveAttributeModifierAction(type, activation, multiTargets, attribute, id);
+        });
     }
 
     public static RemoveAttributeModifierAction make(Object activation, Object multiTargets, DynamicCtxVar<String> attribute, DynamicCtxVar<String> id)

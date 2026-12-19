@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.variable;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.spell.action.SpellActionType;
 import de.cas_ual_ty.spells.spell.compiler.TernaryOperation;
 import de.cas_ual_ty.spells.spell.context.SpellContext;
@@ -14,13 +14,21 @@ public class MappedTernaryVarAction extends TernaryVarAction
 {
     public static Codec<MappedTernaryVarAction> makeCodec(SpellActionType<MappedTernaryVarAction> type, TernaryOperation map)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                operant1Codec(),
-                operant2Codec(),
-                operant3Codec(),
-                resultCodec()
-        ).apply(instance, (activation, operant1, operant2, operant3, result) -> new MappedTernaryVarAction(type, activation, operant1, operant2, operant3, result, map)));
+        ActionCodecBuilder<MappedTernaryVarAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(operant1Codec());
+        var field2 = codecBuilder.field(operant2Codec());
+        var field3 = codecBuilder.field(operant3Codec());
+        var field4 = codecBuilder.field(resultCodec());
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var operant1 = values.get(field1);
+            var operant2 = values.get(field2);
+            var operant3 = values.get(field3);
+            var result = values.get(field4);
+            return new MappedTernaryVarAction(type, activation, operant1, operant2, operant3, result, map);
+        });
     }
     
     protected TernaryOperation map;

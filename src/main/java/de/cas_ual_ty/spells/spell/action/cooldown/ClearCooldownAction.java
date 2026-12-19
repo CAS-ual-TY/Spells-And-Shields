@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.cooldown;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.capability.SpellHolder;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.spell.action.SpellActionType;
@@ -12,11 +12,17 @@ public class ClearCooldownAction extends CooldownAction
 {
     public static Codec<ClearCooldownAction> makeCodec(SpellActionType<ClearCooldownAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                singleTargetCodec(),
-                slotCodec()
-        ).apply(instance, (activation, target, slot) -> new ClearCooldownAction(type, activation, target, slot)));
+        ActionCodecBuilder<ClearCooldownAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(singleTargetCodec());
+        var field2 = codecBuilder.field(slotCodec());
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var target = values.get(field1);
+            var slot = values.get(field2);
+            return new ClearCooldownAction(type, activation, target, slot);
+        });
     }
 
     public static ClearCooldownAction make(Object activation, Object target, DynamicCtxVar<Integer> slot)

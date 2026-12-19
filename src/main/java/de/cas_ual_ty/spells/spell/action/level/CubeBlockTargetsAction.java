@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.level;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -21,13 +21,21 @@ public class CubeBlockTargetsAction extends AffectSingleTypeAction<PositionTarge
 {
     public static Codec<CubeBlockTargetsAction> makeCodec(SpellActionType<CubeBlockTargetsAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                sourceCodec(),
-                Codec.STRING.fieldOf(ParamNames.destinationTarget("targets")).forGetter(CubeBlockTargetsAction::getTargets),
-                CtxVarTypes.VEC3.get().refCodec().fieldOf(ParamNames.paramVec3("corner1")).forGetter(CubeBlockTargetsAction::getCorner1),
-                CtxVarTypes.VEC3.get().refCodec().fieldOf(ParamNames.paramVec3("corner2")).forGetter(CubeBlockTargetsAction::getCorner2)
-        ).apply(instance, (activation, source, targets, corner1, corner2) -> new CubeBlockTargetsAction(type, activation, source, targets, corner1, corner2)));
+        ActionCodecBuilder<CubeBlockTargetsAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(sourceCodec());
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.destinationTarget("targets")), CubeBlockTargetsAction::getTargets);
+        var field3 = codecBuilder.field(CtxVarTypes.VEC3.get().refCodec().fieldOf(ParamNames.paramVec3("corner1")), CubeBlockTargetsAction::getCorner1);
+        var field4 = codecBuilder.field(CtxVarTypes.VEC3.get().refCodec().fieldOf(ParamNames.paramVec3("corner2")), CubeBlockTargetsAction::getCorner2);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var source = values.get(field1);
+            var targets = values.get(field2);
+            var corner1 = values.get(field3);
+            var corner2 = values.get(field4);
+            return new CubeBlockTargetsAction(type, activation, source, targets, corner1, corner2);
+        });
     }
     
     public static CubeBlockTargetsAction make(Object activation, Object source, String targets, DynamicCtxVar<Vec3> corner1, DynamicCtxVar<Vec3> corner2)

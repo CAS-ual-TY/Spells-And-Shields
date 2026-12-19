@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.target;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -26,20 +26,35 @@ public class HomeAction extends AffectSingleTypeAction<PositionTarget>
 {
     public static Codec<HomeAction> makeCodec(SpellActionType<HomeAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                sourceCodec(),
-                Codec.STRING.fieldOf(ParamNames.multiTarget()).forGetter(HomeAction::getTarget),
-                CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("velocity")).forGetter(HomeAction::getVelocity),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("timeout")).forGetter(HomeAction::getTimeout),
-                Codec.STRING.fieldOf(ParamNames.asynchronousActivation("block_hit_activation")).forGetter(HomeAction::getBlockHitActivation),
-                Codec.STRING.fieldOf(ParamNames.asynchronousActivation("entity_hit_activation")).forGetter(HomeAction::getEntityHitActivation),
-                Codec.STRING.fieldOf(ParamNames.asynchronousActivation("timeout_activation")).forGetter(HomeAction::getTimeoutActivation),
-                Codec.STRING.fieldOf(ParamNames.destinationTarget("projectile")).forGetter(HomeAction::getProjectileDestination),
-                ParticleTypes.CODEC.optionalFieldOf("particle").forGetter(HomeAction::getParticle),
-                Codec.STRING.listOf().optionalFieldOf("captured_variables", List.of()).forGetter(HomeAction::getCapturedVariables),
-                Codec.STRING.optionalFieldOf(ParamNames.asynchronousActivation("hit_activation"), "").forGetter(HomeAction::getHitActivation)
-        ).apply(instance, (activation, source, target, velocity, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, particle, capturedVariables, hitActivation) -> new HomeAction(type, activation, source, target, velocity, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, particle, capturedVariables, hitActivation)));
+        ActionCodecBuilder<HomeAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(sourceCodec());
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.multiTarget()), HomeAction::getTarget);
+        var field3 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("velocity")), HomeAction::getVelocity);
+        var field4 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("timeout")), HomeAction::getTimeout);
+        var field5 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.asynchronousActivation("block_hit_activation")), HomeAction::getBlockHitActivation);
+        var field6 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.asynchronousActivation("entity_hit_activation")), HomeAction::getEntityHitActivation);
+        var field7 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.asynchronousActivation("timeout_activation")), HomeAction::getTimeoutActivation);
+        var field8 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.destinationTarget("projectile")), HomeAction::getProjectileDestination);
+        var field9 = codecBuilder.field(ParticleTypes.CODEC.optionalFieldOf("particle"), HomeAction::getParticle);
+        var field10 = codecBuilder.field(Codec.STRING.listOf().optionalFieldOf("captured_variables", List.of()), HomeAction::getCapturedVariables);
+        var field11 = codecBuilder.field(Codec.STRING.optionalFieldOf(ParamNames.asynchronousActivation("hit_activation"), ""), HomeAction::getHitActivation);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var source = values.get(field1);
+            var target = values.get(field2);
+            var velocity = values.get(field3);
+            var timeout = values.get(field4);
+            var blockHitActivation = values.get(field5);
+            var entityHitActivation = values.get(field6);
+            var timeoutActivation = values.get(field7);
+            var projectileDestination = values.get(field8);
+            var particle = values.get(field9);
+            var capturedVariables = values.get(field10);
+            var hitActivation = values.get(field11);
+            return new HomeAction(type, activation, source, target, velocity, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, particle, capturedVariables, hitActivation);
+        });
     }
 
     public static HomeAction make(Object activation, Object source, Object target, DynamicCtxVar<Double> velocity, DynamicCtxVar<Integer> timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, String projectileDestination, ParticleOptions particle, List<String> capturedVariables, String hitActivation)

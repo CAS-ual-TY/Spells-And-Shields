@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.cooldown;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.capability.SpellHolder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -14,12 +14,19 @@ public class SetCooldownAction extends CooldownAction
 {
     public static Codec<SetCooldownAction> makeCodec(SpellActionType<SetCooldownAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                singleTargetCodec(),
-                slotCodec(),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("duration")).forGetter(SetCooldownAction::getDuration)
-        ).apply(instance, (activation, target, slot, duration) -> new SetCooldownAction(type, activation, target, slot, duration)));
+        ActionCodecBuilder<SetCooldownAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(singleTargetCodec());
+        var field2 = codecBuilder.field(slotCodec());
+        var field3 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("duration")), SetCooldownAction::getDuration);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var target = values.get(field1);
+            var slot = values.get(field2);
+            var duration = values.get(field3);
+            return new SetCooldownAction(type, activation, target, slot, duration);
+        });
     }
 
     public static SetCooldownAction make(Object activation, Object target, DynamicCtxVar<Integer> slot, DynamicCtxVar<Integer> duration)

@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.base;
 
+import de.cas_ual_ty.spells.spell.action.ActionField;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.spell.action.ParamNames;
 import de.cas_ual_ty.spells.spell.action.SpellAction;
 import de.cas_ual_ty.spells.spell.action.SpellActionType;
@@ -12,19 +12,19 @@ import de.cas_ual_ty.spells.spell.target.Target;
 
 public abstract class AffectTypeAction<T extends Target> extends SpellAction
 {
-    public static <T extends AffectTypeAction<?>> RecordCodecBuilder<T, String> multiTargetsCodec()
+    public static <T extends AffectTypeAction<?>> ActionField<T, String> multiTargetsCodec()
     {
-        return Codec.STRING.fieldOf(ParamNames.multiTarget()).forGetter(AffectTypeAction::getMultiTargets);
+        return ActionField.of(Codec.STRING.fieldOf(ParamNames.multiTarget()), AffectTypeAction::getMultiTargets);
     }
     
-    public static <T extends AffectTypeAction<?>> RecordCodecBuilder<T, String> singleTargetCodec()
+    public static <T extends AffectTypeAction<?>> ActionField<T, String> singleTargetCodec()
     {
-        return Codec.STRING.fieldOf(ParamNames.singleTarget()).forGetter(AffectTypeAction::getMultiTargets);
+        return ActionField.of(Codec.STRING.fieldOf(ParamNames.singleTarget()), AffectTypeAction::getMultiTargets);
     }
     
-    public static <T extends AffectTypeAction<?>> RecordCodecBuilder<T, String> sourceCodec()
+    public static <T extends AffectTypeAction<?>> ActionField<T, String> sourceCodec()
     {
-        return Codec.STRING.fieldOf(ParamNames.singleTarget("source")).forGetter(AffectTypeAction::getMultiTargets);
+        return ActionField.of(Codec.STRING.fieldOf(ParamNames.singleTarget("source")), AffectTypeAction::getMultiTargets);
     }
     
     protected String multiTargets;

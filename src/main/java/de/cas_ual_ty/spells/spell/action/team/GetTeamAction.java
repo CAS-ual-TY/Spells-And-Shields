@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.team;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -16,18 +16,29 @@ public class GetTeamAction extends GetTargetAttributeAction<EntityTarget>
 {
     public static Codec<GetTeamAction> makeCodec(SpellActionType<GetTeamAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                sourceCodec(),
-                Codec.STRING.fieldOf(ParamNames.var("team")).forGetter(GetTeamAction::getTeam),
-                Codec.STRING.fieldOf(ParamNames.var("color")).forGetter(GetTeamAction::getColor),
-                Codec.STRING.fieldOf(ParamNames.var("allow_friendly_fire")).forGetter(GetTeamAction::getAllowFriendlyFire),
-                Codec.STRING.fieldOf(ParamNames.var("see_friendly_invisibles")).forGetter(GetTeamAction::getSeeFriendlyInvisibles),
-                Codec.STRING.fieldOf(ParamNames.var("collision_rule")).forGetter(GetTeamAction::getCollisionRule),
-                Codec.STRING.fieldOf(ParamNames.var("name_tag_visibility")).forGetter(GetTeamAction::getNameTagVisibility),
-                Codec.STRING.fieldOf(ParamNames.var("death_message_visibility")).forGetter(GetTeamAction::getDeathMessageVisibility)
-        ).apply(instance, (activation, source, team, color, allowFriendlyFire, seeFriendlyInvisibles, collisionRule, nameTagVisibility, deathMessageVisibility) ->
-                new GetTeamAction(type, activation, source, team, color, allowFriendlyFire, seeFriendlyInvisibles, collisionRule, nameTagVisibility, deathMessageVisibility)));
+        ActionCodecBuilder<GetTeamAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(sourceCodec());
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("team")), GetTeamAction::getTeam);
+        var field3 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("color")), GetTeamAction::getColor);
+        var field4 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("allow_friendly_fire")), GetTeamAction::getAllowFriendlyFire);
+        var field5 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("see_friendly_invisibles")), GetTeamAction::getSeeFriendlyInvisibles);
+        var field6 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("collision_rule")), GetTeamAction::getCollisionRule);
+        var field7 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("name_tag_visibility")), GetTeamAction::getNameTagVisibility);
+        var field8 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("death_message_visibility")), GetTeamAction::getDeathMessageVisibility);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var source = values.get(field1);
+            var team = values.get(field2);
+            var color = values.get(field3);
+            var allowFriendlyFire = values.get(field4);
+            var seeFriendlyInvisibles = values.get(field5);
+            var collisionRule = values.get(field6);
+            var nameTagVisibility = values.get(field7);
+            var deathMessageVisibility = values.get(field8);
+            return new GetTeamAction(type, activation, source, team, color, allowFriendlyFire, seeFriendlyInvisibles, collisionRule, nameTagVisibility, deathMessageVisibility);
+        });
     }
 
     public static GetTeamAction make(Object activation, Object source, String team, String color, String allowFriendlyFire, String seeFriendlyInvisibles, String collisionRule, String nameTagVisibility, String deathMessageVisibility)

@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.level;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -21,11 +21,17 @@ public class GetBiomeAction extends AffectSingleTypeAction<PositionTarget>
 {
     public static Codec<GetBiomeAction> makeCodec(SpellActionType<GetBiomeAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                singleTargetCodec(),
-                Codec.STRING.fieldOf(ParamNames.var("biome")).forGetter(GetBiomeAction::getBiome)
-        ).apply(instance, (activation, singleTarget, biome) -> new GetBiomeAction(type, activation, singleTarget, biome)));
+        ActionCodecBuilder<GetBiomeAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(singleTargetCodec());
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("biome")), GetBiomeAction::getBiome);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var singleTarget = values.get(field1);
+            var biome = values.get(field2);
+            return new GetBiomeAction(type, activation, singleTarget, biome);
+        });
     }
     
     public static GetBiomeAction make(Object activation, Object singleTarget, String biome)

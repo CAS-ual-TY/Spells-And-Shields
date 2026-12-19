@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.target;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.SpellsUtil;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -27,17 +27,29 @@ public class LookAtTargetAction extends AffectSingleTypeAction<EntityTarget>
 {
     public static Codec<LookAtTargetAction> makeCodec(SpellActionType<LookAtTargetAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                sourceCodec(),
-                CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("range")).forGetter(LookAtTargetAction::getRange),
-                Codec.FLOAT.optionalFieldOf(ParamNames.paramDoubleImm("bb_inflation")).xmap(o -> o.orElse(0F), Optional::of).forGetter(LookAtTargetAction::getBbInflation),
-                SpellsUtil.namedEnumCodec(SpellsUtil::blockFromString, SpellsUtil::blockToString).optionalFieldOf("block_clip_context").xmap(o -> o.orElse(ClipContext.Block.COLLIDER), Optional::ofNullable).forGetter(LookAtTargetAction::getBlock),
-                SpellsUtil.namedEnumCodec(SpellsUtil::fluidFromString, SpellsUtil::fluidToString).optionalFieldOf("fluid_clip_context").xmap(o -> o.orElse(ClipContext.Fluid.NONE), Optional::ofNullable).forGetter(LookAtTargetAction::getFluid),
-                Codec.STRING.fieldOf(ParamNames.interactedActivation("block_hit_activation")).forGetter(LookAtTargetAction::getBlockHitActivation),
-                Codec.STRING.fieldOf(ParamNames.interactedActivation("entity_hit_activation")).forGetter(LookAtTargetAction::getEntityHitActivation),
-                Codec.STRING.fieldOf(ParamNames.interactedActivation("miss_activation")).forGetter(LookAtTargetAction::getMissActivation)
-        ).apply(instance, (activation, source, range, bbInflation, block, fluid, blockHitActivation, entityHitActivation, missActivation) -> new LookAtTargetAction(type, activation, source, range, bbInflation, block, fluid, blockHitActivation, entityHitActivation, missActivation)));
+        ActionCodecBuilder<LookAtTargetAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(sourceCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("range")), LookAtTargetAction::getRange);
+        var field3 = codecBuilder.field(Codec.FLOAT.optionalFieldOf(ParamNames.paramDoubleImm("bb_inflation")).xmap(o -> o.orElse(0F), Optional::of), LookAtTargetAction::getBbInflation);
+        var field4 = codecBuilder.field(SpellsUtil.namedEnumCodec(SpellsUtil::blockFromString, SpellsUtil::blockToString).optionalFieldOf("block_clip_context").xmap(o -> o.orElse(ClipContext.Block.COLLIDER), Optional::ofNullable), LookAtTargetAction::getBlock);
+        var field5 = codecBuilder.field(SpellsUtil.namedEnumCodec(SpellsUtil::fluidFromString, SpellsUtil::fluidToString).optionalFieldOf("fluid_clip_context").xmap(o -> o.orElse(ClipContext.Fluid.NONE), Optional::ofNullable), LookAtTargetAction::getFluid);
+        var field6 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.interactedActivation("block_hit_activation")), LookAtTargetAction::getBlockHitActivation);
+        var field7 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.interactedActivation("entity_hit_activation")), LookAtTargetAction::getEntityHitActivation);
+        var field8 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.interactedActivation("miss_activation")), LookAtTargetAction::getMissActivation);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var source = values.get(field1);
+            var range = values.get(field2);
+            var bbInflation = values.get(field3);
+            var block = values.get(field4);
+            var fluid = values.get(field5);
+            var blockHitActivation = values.get(field6);
+            var entityHitActivation = values.get(field7);
+            var missActivation = values.get(field8);
+            return new LookAtTargetAction(type, activation, source, range, bbInflation, block, fluid, blockHitActivation, entityHitActivation, missActivation);
+        });
     }
     
     public static LookAtTargetAction make(Object activation, Object source, DynamicCtxVar<Double> range, float bbInflation, ClipContext.Block block, ClipContext.Fluid fluid, String blockHitActivation, String entityHitActivation, String missActivation)

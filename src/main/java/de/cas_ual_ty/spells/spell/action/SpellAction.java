@@ -1,7 +1,6 @@
 package de.cas_ual_ty.spells.spell.action;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.network.RunActionOnClientMessage;
 import de.cas_ual_ty.spells.registers.SpellsCodecs;
 import de.cas_ual_ty.spells.spell.context.SpellContext;
@@ -14,14 +13,14 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 public abstract class SpellAction
 {
-    public static <T extends SpellAction> RecordCodecBuilder<T, SpellActionType<?>> makeTypeCodec()
+    public static <T extends SpellAction> ActionField<T, SpellActionType<?>> makeTypeCodec()
     {
-        return SpellsCodecs.SPELL_ACTION_TYPE.fieldOf(ParamNames.actionType()).forGetter(SpellAction::getType);
+        return ActionField.of(SpellsCodecs.SPELL_ACTION_TYPE.fieldOf(ParamNames.actionType()), SpellAction::getType);
     }
     
-    public static <T extends SpellAction> RecordCodecBuilder<T, String> activationCodec()
+    public static <T extends SpellAction> ActionField<T, String> activationCodec()
     {
-        return Codec.STRING.fieldOf(ParamNames.activation()).forGetter(SpellAction::getActivation);
+        return ActionField.of(Codec.STRING.fieldOf(ParamNames.activation()), SpellAction::getActivation);
     }
     
     public final SpellActionType<?> type;

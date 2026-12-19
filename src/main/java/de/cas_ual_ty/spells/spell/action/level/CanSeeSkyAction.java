@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.level;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -21,11 +21,17 @@ public class CanSeeSkyAction extends AffectSingleTypeAction<PositionTarget>
 {
     public static Codec<CanSeeSkyAction> makeCodec(SpellActionType<CanSeeSkyAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                singleTargetCodec(),
-                Codec.STRING.fieldOf(ParamNames.var("can_see_sky")).forGetter(CanSeeSkyAction::getCanSeeSky)
-        ).apply(instance, (activation, singleTarget, canSeeSky) -> new CanSeeSkyAction(type, activation, singleTarget, canSeeSky)));
+        ActionCodecBuilder<CanSeeSkyAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(singleTargetCodec());
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("can_see_sky")), CanSeeSkyAction::getCanSeeSky);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var singleTarget = values.get(field1);
+            var canSeeSky = values.get(field2);
+            return new CanSeeSkyAction(type, activation, singleTarget, canSeeSky);
+        });
     }
     
     public static CanSeeSkyAction make(Object activation, Object singleTarget, String canSeeSky)

@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.item;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -19,14 +19,23 @@ public class ItemEqualsAction extends AffectSingleTypeAction<ItemTarget>
 {
     public static Codec<ItemEqualsAction> makeCodec(SpellActionType<ItemEqualsAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                singleTargetCodec(),
-                ItemStack.CODEC.fieldOf("item").forGetter(ItemEqualsAction::getItem),
-                CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("ignore_tag")).forGetter(ItemEqualsAction::getIgnoreTag),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("minimum_count")).forGetter(ItemEqualsAction::getMinimumCount),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("minimum_durability")).forGetter(ItemEqualsAction::getMinimumDurability)
-        ).apply(instance, (activation, singleTarget, item, ignoreTag, minimumCount, minimumDurability) -> new ItemEqualsAction(type, activation, singleTarget, item, ignoreTag, minimumCount, minimumDurability)));
+        ActionCodecBuilder<ItemEqualsAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(singleTargetCodec());
+        var field2 = codecBuilder.field(ItemStack.CODEC.fieldOf("item"), ItemEqualsAction::getItem);
+        var field3 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("ignore_tag")), ItemEqualsAction::getIgnoreTag);
+        var field4 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("minimum_count")), ItemEqualsAction::getMinimumCount);
+        var field5 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("minimum_durability")), ItemEqualsAction::getMinimumDurability);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var singleTarget = values.get(field1);
+            var item = values.get(field2);
+            var ignoreTag = values.get(field3);
+            var minimumCount = values.get(field4);
+            var minimumDurability = values.get(field5);
+            return new ItemEqualsAction(type, activation, singleTarget, item, ignoreTag, minimumCount, minimumDurability);
+        });
     }
     
     public static ItemEqualsAction make(Object activation, Object singleTarget, ItemStack item, DynamicCtxVar<Boolean> ignoreTag, DynamicCtxVar<Integer> minimumCount, DynamicCtxVar<Integer> minimumDurability)

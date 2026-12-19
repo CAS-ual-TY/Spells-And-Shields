@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.target;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.spell.action.SpellActionType;
 import de.cas_ual_ty.spells.spell.action.base.SrcDstTargetAction;
@@ -12,11 +12,17 @@ public class CopyTargetsAction extends SrcDstTargetAction
 {
     public static Codec<CopyTargetsAction> makeCodec(SpellActionType<CopyTargetsAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                dstCodec(),
-                srcCodec()
-        ).apply(instance, (activation, dst, src) -> new CopyTargetsAction(type, activation, dst, src)));
+        ActionCodecBuilder<CopyTargetsAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(dstCodec());
+        var field2 = codecBuilder.field(srcCodec());
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var dst = values.get(field1);
+            var src = values.get(field2);
+            return new CopyTargetsAction(type, activation, dst, src);
+        });
     }
     
     public static CopyTargetsAction make(Object activation, Object dst, Object src)

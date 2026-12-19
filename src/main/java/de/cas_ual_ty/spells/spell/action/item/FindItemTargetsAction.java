@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.item;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -22,13 +22,21 @@ public class FindItemTargetsAction extends AffectTypeAction<PlayerTarget>
 {
     public static Codec<FindItemTargetsAction> makeCodec(SpellActionType<FindItemTargetsAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                multiTargetsCodec(),
-                CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("must_be_in_hand")).forGetter(FindItemTargetsAction::getMustBeInHand),
-                ItemStack.CODEC.fieldOf("item").forGetter(FindItemTargetsAction::getItem),
-                Codec.STRING.fieldOf(ParamNames.destinationTarget("found_items")).forGetter(FindItemTargetsAction::getFoundItems)
-        ).apply(instance, (activation, target, mustBeInHand, item, foundItems) -> new FindItemTargetsAction(type, activation, target, mustBeInHand, item, foundItems)));
+        ActionCodecBuilder<FindItemTargetsAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(multiTargetsCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("must_be_in_hand")), FindItemTargetsAction::getMustBeInHand);
+        var field3 = codecBuilder.field(ItemStack.CODEC.fieldOf("item"), FindItemTargetsAction::getItem);
+        var field4 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.destinationTarget("found_items")), FindItemTargetsAction::getFoundItems);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var target = values.get(field1);
+            var mustBeInHand = values.get(field2);
+            var item = values.get(field3);
+            var foundItems = values.get(field4);
+            return new FindItemTargetsAction(type, activation, target, mustBeInHand, item, foundItems);
+        });
     }
     
     public static FindItemTargetsAction make(Object activation, Object multiTargets, DynamicCtxVar<Boolean> mustBeInHand, ItemStack item, String foundItems)

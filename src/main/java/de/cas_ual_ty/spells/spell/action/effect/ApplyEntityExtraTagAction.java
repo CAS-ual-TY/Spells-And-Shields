@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.effect;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.capability.ExtraTagHolder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -20,11 +20,17 @@ public class ApplyEntityExtraTagAction extends AffectTypeAction<EntityTarget>
 {
     public static Codec<ApplyEntityExtraTagAction> makeCodec(SpellActionType<ApplyEntityExtraTagAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                multiTargetsCodec(),
-                CtxVarTypes.TAG.get().refCodec().fieldOf(ParamNames.paramTag("tag")).forGetter(ApplyEntityExtraTagAction::getTag)
-        ).apply(instance, (activation, targets, tag) -> new ApplyEntityExtraTagAction(type, activation, targets, tag)));
+        ActionCodecBuilder<ApplyEntityExtraTagAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(multiTargetsCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.TAG.get().refCodec().fieldOf(ParamNames.paramTag("tag")), ApplyEntityExtraTagAction::getTag);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var targets = values.get(field1);
+            var tag = values.get(field2);
+            return new ApplyEntityExtraTagAction(type, activation, targets, tag);
+        });
     }
     
     public static ApplyEntityExtraTagAction make(Object activation, Object targets, DynamicCtxVar<CompoundTag> tag)

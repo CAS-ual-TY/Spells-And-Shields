@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.variable;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.spell.action.ParamNames;
@@ -28,11 +28,17 @@ public class PackTagAction extends SpellAction
 {
     public static Codec<PackTagAction> makeCodec(SpellActionType<PackTagAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                Codec.STRING.listOf().fieldOf("captured_variables").forGetter(PackTagAction::getCapturedVariables),
-                Codec.STRING.fieldOf(ParamNames.varResult()).forGetter(PackTagAction::getResult)
-        ).apply(instance, (activation, capturedVariables, result) -> new PackTagAction(type, activation, capturedVariables, result)));
+        ActionCodecBuilder<PackTagAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(Codec.STRING.listOf().fieldOf("captured_variables"), PackTagAction::getCapturedVariables);
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.varResult()), PackTagAction::getResult);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var capturedVariables = values.get(field1);
+            var result = values.get(field2);
+            return new PackTagAction(type, activation, capturedVariables, result);
+        });
     }
 
     public static PackTagAction make(Object activation, List<String> capturedVariables, Object result)

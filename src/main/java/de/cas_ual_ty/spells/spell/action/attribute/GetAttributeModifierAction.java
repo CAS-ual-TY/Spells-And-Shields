@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.attribute;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.SpellsUtil;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -23,15 +23,25 @@ public class GetAttributeModifierAction extends AffectSingleTypeAction<LivingEnt
 {
     public static Codec<GetAttributeModifierAction> makeCodec(SpellActionType<GetAttributeModifierAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                singleTargetCodec(),
-                CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("attribute")).forGetter(GetAttributeModifierAction::getAttribute),
-                CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("id")).forGetter(GetAttributeModifierAction::getId),
-                Codec.STRING.fieldOf(ParamNames.var("is_present")).forGetter(GetAttributeModifierAction::getIsPresent),
-                Codec.STRING.fieldOf(ParamNames.var("amount")).forGetter(GetAttributeModifierAction::getAmount),
-                Codec.STRING.fieldOf(ParamNames.var("operation")).forGetter(GetAttributeModifierAction::getOperation)
-        ).apply(instance, (activation, source, attribute, id, position, amount, operation) -> new GetAttributeModifierAction(type, activation, source, attribute, id, position, amount, operation)));
+        ActionCodecBuilder<GetAttributeModifierAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(singleTargetCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("attribute")), GetAttributeModifierAction::getAttribute);
+        var field3 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("id")), GetAttributeModifierAction::getId);
+        var field4 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("is_present")), GetAttributeModifierAction::getIsPresent);
+        var field5 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("amount")), GetAttributeModifierAction::getAmount);
+        var field6 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("operation")), GetAttributeModifierAction::getOperation);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var source = values.get(field1);
+            var attribute = values.get(field2);
+            var id = values.get(field3);
+            var position = values.get(field4);
+            var amount = values.get(field5);
+            var operation = values.get(field6);
+            return new GetAttributeModifierAction(type, activation, source, attribute, id, position, amount, operation);
+        });
     }
 
     public static GetAttributeModifierAction make(Object activation, Object source, DynamicCtxVar<String> attribute, DynamicCtxVar<String> id, String isPresent, String amount, String operation)

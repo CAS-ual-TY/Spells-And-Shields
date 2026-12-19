@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.target;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.spell.action.ParamNames;
 import de.cas_ual_ty.spells.spell.action.SpellActionType;
@@ -13,13 +13,21 @@ public class PickTargetAction extends CopyTargetsAction
 {
     public static Codec<PickTargetAction> makeCodec2(SpellActionType<PickTargetAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                dstCodec(),
-                srcCodec(),
-                Codec.BOOL.fieldOf(ParamNames.paramBooleanImm("remove")).forGetter(PickTargetAction::getRemove),
-                Codec.BOOL.fieldOf(ParamNames.paramBooleanImm("random")).forGetter(PickTargetAction::getRandom)
-        ).apply(instance, (activation, dst, src, remove, random) -> new PickTargetAction(type, activation, dst, src, remove, random)));
+        ActionCodecBuilder<PickTargetAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(dstCodec());
+        var field2 = codecBuilder.field(srcCodec());
+        var field3 = codecBuilder.field(Codec.BOOL.fieldOf(ParamNames.paramBooleanImm("remove")), PickTargetAction::getRemove);
+        var field4 = codecBuilder.field(Codec.BOOL.fieldOf(ParamNames.paramBooleanImm("random")), PickTargetAction::getRandom);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var dst = values.get(field1);
+            var src = values.get(field2);
+            var remove = values.get(field3);
+            var random = values.get(field4);
+            return new PickTargetAction(type, activation, dst, src, remove, random);
+        });
     }
     
     public static PickTargetAction make(Object activation, Object dst, Object src, boolean remove, boolean random)

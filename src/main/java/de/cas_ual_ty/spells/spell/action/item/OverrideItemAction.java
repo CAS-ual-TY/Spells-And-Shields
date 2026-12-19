@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.item;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.SpellsUtil;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -24,14 +24,23 @@ public class OverrideItemAction extends AffectSingleTypeAction<ItemTarget>
 {
     public static Codec<OverrideItemAction> makeCodec(SpellActionType<OverrideItemAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                singleTargetCodec(),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("amount")).forGetter(OverrideItemAction::getAmount),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("damage")).forGetter(OverrideItemAction::getDamage),
-                CtxVarTypes.TAG.get().refCodec().fieldOf(ParamNames.paramTag("tag")).forGetter(OverrideItemAction::getTag),
-                CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("item")).forGetter(OverrideItemAction::getItem)
-        ).apply(instance, (activation, singleTarget, amount, damage, tag, item) -> new OverrideItemAction(type, activation, singleTarget, amount, damage, tag, item)));
+        ActionCodecBuilder<OverrideItemAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(singleTargetCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("amount")), OverrideItemAction::getAmount);
+        var field3 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("damage")), OverrideItemAction::getDamage);
+        var field4 = codecBuilder.field(CtxVarTypes.TAG.get().refCodec().fieldOf(ParamNames.paramTag("tag")), OverrideItemAction::getTag);
+        var field5 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("item")), OverrideItemAction::getItem);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var singleTarget = values.get(field1);
+            var amount = values.get(field2);
+            var damage = values.get(field3);
+            var tag = values.get(field4);
+            var item = values.get(field5);
+            return new OverrideItemAction(type, activation, singleTarget, amount, damage, tag, item);
+        });
     }
     
     public static OverrideItemAction make(Object activation, Object singleTarget, DynamicCtxVar<Integer> amount, DynamicCtxVar<Integer> damage, DynamicCtxVar<CompoundTag> tag, DynamicCtxVar<String> item)

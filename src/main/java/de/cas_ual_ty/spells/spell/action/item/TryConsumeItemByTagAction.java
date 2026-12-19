@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.item;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -26,14 +26,23 @@ public class TryConsumeItemByTagAction extends AffectTypeAction<PlayerTarget>
 {
     public static Codec<TryConsumeItemByTagAction> makeCodec(SpellActionType<TryConsumeItemByTagAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                singleTargetCodec(),
-                CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("must_be_in_hand")).forGetter(TryConsumeItemByTagAction::getMustBeInHand),
-                TagKey.codec(BuiltInRegistries.ITEM.key()).fieldOf("item_tag").forGetter(TryConsumeItemByTagAction::getItemTag),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("count")).forGetter(TryConsumeItemByTagAction::getCount),
-                CtxVarTypes.BOOLEAN.get().optionalRefCodec(ParamNames.paramBoolean("creative_bypass"), true).forGetter(TryConsumeItemByTagAction::getCreativeBypass)
-        ).apply(instance, (activation, target, mustBeInHand, itemTag, count, creativeBypass) -> new TryConsumeItemByTagAction(type, activation, target, mustBeInHand, itemTag, count, creativeBypass)));
+        ActionCodecBuilder<TryConsumeItemByTagAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(singleTargetCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().refCodec().fieldOf(ParamNames.paramBoolean("must_be_in_hand")), TryConsumeItemByTagAction::getMustBeInHand);
+        var field3 = codecBuilder.field(TagKey.codec(BuiltInRegistries.ITEM.key()).fieldOf("item_tag"), TryConsumeItemByTagAction::getItemTag);
+        var field4 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("count")), TryConsumeItemByTagAction::getCount);
+        var field5 = codecBuilder.field(CtxVarTypes.BOOLEAN.get().optionalRefCodec(ParamNames.paramBoolean("creative_bypass"), true), TryConsumeItemByTagAction::getCreativeBypass);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var target = values.get(field1);
+            var mustBeInHand = values.get(field2);
+            var itemTag = values.get(field3);
+            var count = values.get(field4);
+            var creativeBypass = values.get(field5);
+            return new TryConsumeItemByTagAction(type, activation, target, mustBeInHand, itemTag, count, creativeBypass);
+        });
     }
 
     public static TryConsumeItemByTagAction make(Object activation, Object targets, DynamicCtxVar<Boolean> mustBeInHand, TagKey<Item> itemTag, DynamicCtxVar<Integer> count)

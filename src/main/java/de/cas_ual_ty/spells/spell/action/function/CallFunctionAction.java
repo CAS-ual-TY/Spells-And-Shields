@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.function;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.SpellsCodecs;
 import de.cas_ual_ty.spells.spell.SpellFunction;
@@ -34,14 +34,23 @@ public class CallFunctionAction extends SpellAction
 {
     public static Codec<CallFunctionAction> makeCodec(SpellActionType<CallFunctionAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                SpellsCodecs.SPELL_FUNCTION.fieldOf("function").forGetter(CallFunctionAction::getFunction),
-                Codec.lazyInitialized(() -> SpellsCodecs.STRING_MAP).optionalFieldOf("activations").xmap(o -> o.orElse(new HashMap<>()), m -> m.isEmpty() ? Optional.empty() : Optional.of(m)).forGetter(CallFunctionAction::getActivations),
-                Codec.lazyInitialized(() -> SpellsCodecs.STRING_MAP).optionalFieldOf("variables").xmap(o -> o.orElse(new HashMap<>()), m -> m.isEmpty() ? Optional.empty() : Optional.of(m)).forGetter(CallFunctionAction::getVariables),
-                Codec.lazyInitialized(() -> SpellsCodecs.STRING_MAP).optionalFieldOf("targets").xmap(o -> o.orElse(new HashMap<>()), m -> m.isEmpty() ? Optional.empty() : Optional.of(m)).forGetter(CallFunctionAction::getTargets),
-                Codec.lazyInitialized(() -> SpellsCodecs.CTX_VAR).listOf().optionalFieldOf("parameters").xmap(o -> o.orElse(new LinkedList<>()), p -> p.isEmpty() ? Optional.empty() : Optional.of(p)).forGetter(CallFunctionAction::getParameters)
-        ).apply(instance, (activation, function, activations, variables, targets, parameters) -> new CallFunctionAction(type, activation, function, activations, variables, targets, parameters)));
+        ActionCodecBuilder<CallFunctionAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(SpellsCodecs.SPELL_FUNCTION.fieldOf("function"), CallFunctionAction::getFunction);
+        var field2 = codecBuilder.field(Codec.lazyInitialized(() -> SpellsCodecs.STRING_MAP).optionalFieldOf("activations").xmap(o -> o.orElse(new HashMap<>()), m -> m.isEmpty() ? Optional.empty() : Optional.of(m)), CallFunctionAction::getActivations);
+        var field3 = codecBuilder.field(Codec.lazyInitialized(() -> SpellsCodecs.STRING_MAP).optionalFieldOf("variables").xmap(o -> o.orElse(new HashMap<>()), m -> m.isEmpty() ? Optional.empty() : Optional.of(m)), CallFunctionAction::getVariables);
+        var field4 = codecBuilder.field(Codec.lazyInitialized(() -> SpellsCodecs.STRING_MAP).optionalFieldOf("targets").xmap(o -> o.orElse(new HashMap<>()), m -> m.isEmpty() ? Optional.empty() : Optional.of(m)), CallFunctionAction::getTargets);
+        var field5 = codecBuilder.field(Codec.lazyInitialized(() -> SpellsCodecs.CTX_VAR).listOf().optionalFieldOf("parameters").xmap(o -> o.orElse(new LinkedList<>()), p -> p.isEmpty() ? Optional.empty() : Optional.of(p)), CallFunctionAction::getParameters);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var function = values.get(field1);
+            var activations = values.get(field2);
+            var variables = values.get(field3);
+            var targets = values.get(field4);
+            var parameters = values.get(field5);
+            return new CallFunctionAction(type, activation, function, activations, variables, targets, parameters);
+        });
     }
 
     public static CallFunctionAction make(Object activation, Holder<SpellFunction> function, Map<String, String> activations, Map<String, String> variables, Map<String, String> targets, List<CtxVar<?>> parameters)

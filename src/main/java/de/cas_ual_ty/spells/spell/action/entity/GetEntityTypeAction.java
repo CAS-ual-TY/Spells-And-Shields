@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.entity;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -18,13 +18,21 @@ public class GetEntityTypeAction extends GetTargetAttributeAction<EntityTarget>
 {
     public static Codec<GetEntityTypeAction> makeCodec(SpellActionType<GetEntityTypeAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                sourceCodec(),
-                Codec.STRING.fieldOf(ParamNames.var("entity_type")).forGetter(GetEntityTypeAction::getEntityType),
-                Codec.STRING.fieldOf(ParamNames.var("is_living")).forGetter(GetEntityTypeAction::isLiving),
-                Codec.STRING.fieldOf(ParamNames.var("is_player")).forGetter(GetEntityTypeAction::isPlayer)
-        ).apply(instance, (activation, source, entityType, isLiving, isPlayer) -> new GetEntityTypeAction(type, activation, source, entityType, isLiving, isPlayer)));
+        ActionCodecBuilder<GetEntityTypeAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(sourceCodec());
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("entity_type")), GetEntityTypeAction::getEntityType);
+        var field3 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("is_living")), GetEntityTypeAction::isLiving);
+        var field4 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("is_player")), GetEntityTypeAction::isPlayer);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var source = values.get(field1);
+            var entityType = values.get(field2);
+            var isLiving = values.get(field3);
+            var isPlayer = values.get(field4);
+            return new GetEntityTypeAction(type, activation, source, entityType, isLiving, isPlayer);
+        });
     }
     
     public static GetEntityTypeAction make(Object activation, Object source, String entityType, String isLiving, String isPlayer)

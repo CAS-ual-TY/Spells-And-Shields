@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.level;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.SpellsUtil;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -20,11 +20,17 @@ public class SetFluidAction extends AffectTypeAction<PositionTarget>
 {
     public static Codec<SetFluidAction> makeCodec(SpellActionType<SetFluidAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                multiTargetsCodec(),
-                CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("fluid")).forGetter(SetFluidAction::getFluid)
-        ).apply(instance, (activation, multiTargets, fluid) -> new SetFluidAction(type, activation, multiTargets, fluid)));
+        ActionCodecBuilder<SetFluidAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(multiTargetsCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("fluid")), SetFluidAction::getFluid);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var multiTargets = values.get(field1);
+            var fluid = values.get(field2);
+            return new SetFluidAction(type, activation, multiTargets, fluid);
+        });
     }
 
     public static SetFluidAction make(Object activation, Object multiTargets, DynamicCtxVar<String> fluid)

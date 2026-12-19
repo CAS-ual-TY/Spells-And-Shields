@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.target;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -33,24 +33,43 @@ public class ShootSaclosAltAction extends AffectSingleTypeAction<PositionTarget>
 {
     public static Codec<ShootSaclosAltAction> makeCodec(SpellActionType<ShootSaclosAltAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                sourceCodec(),
-                CtxVarTypes.VEC3.get().refCodec().fieldOf(ParamNames.paramVec3("velocity")).forGetter(ShootSaclosAltAction::getVelocity),
-                Codec.STRING.fieldOf(ParamNames.singleTarget("guide")).forGetter(ShootSaclosAltAction::getGuide),
-                CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("turn_rate")).forGetter(ShootSaclosAltAction::getTurnRate),
-                CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("max_range")).forGetter(ShootSaclosAltAction::getMaxRange),
-                CtxVarTypes.DOUBLE.get().refCodec().optionalFieldOf(ParamNames.paramDouble("max_angle"), CtxVarTypes.DOUBLE.get().immediate(180D)).forGetter(ShootSaclosAltAction::getMaxAngle),
-                CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("timeout")).forGetter(ShootSaclosAltAction::getTimeout),
-                Codec.STRING.fieldOf(ParamNames.asynchronousActivation("block_hit_activation")).forGetter(ShootSaclosAltAction::getBlockHitActivation),
-                Codec.STRING.fieldOf(ParamNames.asynchronousActivation("entity_hit_activation")).forGetter(ShootSaclosAltAction::getEntityHitActivation),
-                Codec.STRING.fieldOf(ParamNames.asynchronousActivation("timeout_activation")).forGetter(ShootSaclosAltAction::getTimeoutActivation),
-                Codec.STRING.fieldOf(ParamNames.destinationTarget("projectile")).forGetter(ShootSaclosAltAction::getProjectileDestination),
-                ParticleTypes.CODEC.optionalFieldOf("particle").forGetter(ShootSaclosAltAction::getParticle),
-                Codec.STRING.listOf().optionalFieldOf("captured_variables", List.of()).forGetter(ShootSaclosAltAction::getCapturedVariables),
-                Codec.STRING.optionalFieldOf(ParamNames.asynchronousActivation("hit_activation"), "").forGetter(ShootSaclosAltAction::getHitActivation),
-                Codec.STRING.optionalFieldOf(ParamNames.asynchronousActivation("guidance_lost_activation"), "").forGetter(ShootSaclosAltAction::getGuidanceLostActivation)
-        ).apply(instance, (activation, source, velocity, guide, turnRate, maxRange, maxAngle, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, particle, capturedVariables, hitActivation, guidanceLostActivation) -> new ShootSaclosAltAction(type, activation, source, velocity, guide, turnRate, maxRange, maxAngle, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, particle, capturedVariables, hitActivation, guidanceLostActivation)));
+        ActionCodecBuilder<ShootSaclosAltAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(sourceCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.VEC3.get().refCodec().fieldOf(ParamNames.paramVec3("velocity")), ShootSaclosAltAction::getVelocity);
+        var field3 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.singleTarget("guide")), ShootSaclosAltAction::getGuide);
+        var field4 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("turn_rate")), ShootSaclosAltAction::getTurnRate);
+        var field5 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("max_range")), ShootSaclosAltAction::getMaxRange);
+        var field6 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().optionalFieldOf(ParamNames.paramDouble("max_angle"), CtxVarTypes.DOUBLE.get().immediate(180D)), ShootSaclosAltAction::getMaxAngle);
+        var field7 = codecBuilder.field(CtxVarTypes.INT.get().refCodec().fieldOf(ParamNames.paramInt("timeout")), ShootSaclosAltAction::getTimeout);
+        var field8 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.asynchronousActivation("block_hit_activation")), ShootSaclosAltAction::getBlockHitActivation);
+        var field9 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.asynchronousActivation("entity_hit_activation")), ShootSaclosAltAction::getEntityHitActivation);
+        var field10 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.asynchronousActivation("timeout_activation")), ShootSaclosAltAction::getTimeoutActivation);
+        var field11 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.destinationTarget("projectile")), ShootSaclosAltAction::getProjectileDestination);
+        var field12 = codecBuilder.field(ParticleTypes.CODEC.optionalFieldOf("particle"), ShootSaclosAltAction::getParticle);
+        var field13 = codecBuilder.field(Codec.STRING.listOf().optionalFieldOf("captured_variables", List.of()), ShootSaclosAltAction::getCapturedVariables);
+        var field14 = codecBuilder.field(Codec.STRING.optionalFieldOf(ParamNames.asynchronousActivation("hit_activation"), ""), ShootSaclosAltAction::getHitActivation);
+        var field15 = codecBuilder.field(Codec.STRING.optionalFieldOf(ParamNames.asynchronousActivation("guidance_lost_activation"), ""), ShootSaclosAltAction::getGuidanceLostActivation);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var source = values.get(field1);
+            var velocity = values.get(field2);
+            var guide = values.get(field3);
+            var turnRate = values.get(field4);
+            var maxRange = values.get(field5);
+            var maxAngle = values.get(field6);
+            var timeout = values.get(field7);
+            var blockHitActivation = values.get(field8);
+            var entityHitActivation = values.get(field9);
+            var timeoutActivation = values.get(field10);
+            var projectileDestination = values.get(field11);
+            var particle = values.get(field12);
+            var capturedVariables = values.get(field13);
+            var hitActivation = values.get(field14);
+            var guidanceLostActivation = values.get(field15);
+            return new ShootSaclosAltAction(type, activation, source, velocity, guide, turnRate, maxRange, maxAngle, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, particle, capturedVariables, hitActivation, guidanceLostActivation);
+        });
     }
 
     public static ShootSaclosAltAction make(Object activation, Object source, DynamicCtxVar<Vec3> velocity, Object guide, DynamicCtxVar<Double> turnRate, DynamicCtxVar<Double> maxRange, DynamicCtxVar<Double> maxAngle, DynamicCtxVar<Integer> timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, String projectileDestination, ParticleOptions particle, List<String> capturedVariables, String hitActivation, String guidanceLostActivation)

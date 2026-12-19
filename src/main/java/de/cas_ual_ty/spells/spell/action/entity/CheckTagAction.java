@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.entity;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.spell.action.ParamNames;
@@ -18,12 +18,19 @@ public class CheckTagAction extends SpellAction
 {
     public static Codec<CheckTagAction> makeCodec(SpellActionType<CheckTagAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                Codec.STRING.fieldOf(ParamNames.paramStringImm("registry_id")).forGetter(CheckTagAction::getRegistry),
-                CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("tag")).forGetter(CheckTagAction::getTag),
-                CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("entry_id")).forGetter(CheckTagAction::getEntry)
-        ).apply(instance, (activation, registry, tag, entry) -> new CheckTagAction(type, activation, registry, tag, entry)));
+        ActionCodecBuilder<CheckTagAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.paramStringImm("registry_id")), CheckTagAction::getRegistry);
+        var field2 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("tag")), CheckTagAction::getTag);
+        var field3 = codecBuilder.field(CtxVarTypes.STRING.get().refCodec().fieldOf(ParamNames.paramString("entry_id")), CheckTagAction::getEntry);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var registry = values.get(field1);
+            var tag = values.get(field2);
+            var entry = values.get(field3);
+            return new CheckTagAction(type, activation, registry, tag, entry);
+        });
     }
     
     public static CheckTagAction make(Object activation, String registry, DynamicCtxVar<String> tag, DynamicCtxVar<String> entry)

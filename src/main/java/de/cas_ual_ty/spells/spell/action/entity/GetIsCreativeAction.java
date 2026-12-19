@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.entity;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -15,11 +15,17 @@ public class GetIsCreativeAction extends GetTargetAttributeAction<PlayerTarget>
 {
     public static Codec<GetIsCreativeAction> makeCodec(SpellActionType<GetIsCreativeAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                sourceCodec(),
-                Codec.STRING.fieldOf(ParamNames.var("is_creative")).forGetter(GetIsCreativeAction::getIsCreative)
-        ).apply(instance, (activation, source, isCreative) -> new GetIsCreativeAction(type, activation, source, isCreative)));
+        ActionCodecBuilder<GetIsCreativeAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(sourceCodec());
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.var("is_creative")), GetIsCreativeAction::getIsCreative);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var source = values.get(field1);
+            var isCreative = values.get(field2);
+            return new GetIsCreativeAction(type, activation, source, isCreative);
+        });
     }
     
     public static GetIsCreativeAction make(Object activation, Object source, String isCreative)

@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.item;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.SpellsUtil;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
 import de.cas_ual_ty.spells.registers.TargetTypes;
@@ -22,14 +22,23 @@ public class UseItemOnBlockAction extends AffectSingleTypeAction<PlayerTarget>
 {
     public static Codec<UseItemOnBlockAction> makeCodec(SpellActionType<UseItemOnBlockAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                sourceCodec(),
-                Codec.STRING.fieldOf(ParamNames.multiTarget("blocks")).forGetter(UseItemOnBlockAction::getBlocks),
-                ItemStack.CODEC.fieldOf("item").forGetter(UseItemOnBlockAction::getItem),
-                Codec.BOOL.fieldOf(ParamNames.paramBooleanImm("offhand")).forGetter(UseItemOnBlockAction::getOffhand),
-                SpellsUtil.namedEnumCodec(Direction::byName, Direction::getName).fieldOf("direction").forGetter(UseItemOnBlockAction::getDirection)
-        ).apply(instance, (activation, source, blocks, item, offhand, direction) -> new UseItemOnBlockAction(type, activation, source, blocks, item, offhand, direction)));
+        ActionCodecBuilder<UseItemOnBlockAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(sourceCodec());
+        var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.multiTarget("blocks")), UseItemOnBlockAction::getBlocks);
+        var field3 = codecBuilder.field(ItemStack.CODEC.fieldOf("item"), UseItemOnBlockAction::getItem);
+        var field4 = codecBuilder.field(Codec.BOOL.fieldOf(ParamNames.paramBooleanImm("offhand")), UseItemOnBlockAction::getOffhand);
+        var field5 = codecBuilder.field(SpellsUtil.namedEnumCodec(Direction::byName, Direction::getName).fieldOf("direction"), UseItemOnBlockAction::getDirection);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var source = values.get(field1);
+            var blocks = values.get(field2);
+            var item = values.get(field3);
+            var offhand = values.get(field4);
+            var direction = values.get(field5);
+            return new UseItemOnBlockAction(type, activation, source, blocks, item, offhand, direction);
+        });
     }
     
     public static UseItemOnBlockAction make(Object activation, Object source, String blocks, ItemStack item, boolean offhand, Direction direction)

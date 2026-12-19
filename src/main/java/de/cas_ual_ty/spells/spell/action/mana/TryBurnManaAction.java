@@ -1,7 +1,7 @@
 package de.cas_ual_ty.spells.spell.action.mana;
 
+import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.capability.ManaHolder;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
@@ -19,11 +19,17 @@ public class TryBurnManaAction extends AffectSingleTypeAction<PlayerTarget>
 {
     public static Codec<TryBurnManaAction> makeCodec(SpellActionType<TryBurnManaAction> type)
     {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                activationCodec(),
-                singleTargetCodec(),
-                CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("amount")).forGetter(TryBurnManaAction::getAmount)
-        ).apply(instance, (activation, singleTarget, amount) -> new TryBurnManaAction(type, activation, singleTarget, amount)));
+        ActionCodecBuilder<TryBurnManaAction> codecBuilder = new ActionCodecBuilder<>();
+        var field0 = codecBuilder.field(activationCodec());
+        var field1 = codecBuilder.field(singleTargetCodec());
+        var field2 = codecBuilder.field(CtxVarTypes.DOUBLE.get().refCodec().fieldOf(ParamNames.paramDouble("amount")), TryBurnManaAction::getAmount);
+        return codecBuilder.build(values ->
+        {
+            var activation = values.get(field0);
+            var singleTarget = values.get(field1);
+            var amount = values.get(field2);
+            return new TryBurnManaAction(type, activation, singleTarget, amount);
+        });
     }
     
     public static TryBurnManaAction make(Object activation, Object singleTarget, DynamicCtxVar<Double> amount)
