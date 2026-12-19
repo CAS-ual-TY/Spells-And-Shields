@@ -134,33 +134,6 @@ public class SaclosSpellProjectile extends SpellProjectile
         hasImpulse = true;
     }
 
-    /**
-     * Rotates the unit vector {@code from} towards the unit vector {@code to} by at most {@code maxAngle} radians.
-     */
-    protected static Vec3 rotateTowards(Vec3 from, Vec3 to, double maxAngle)
-    {
-        double angle = Math.acos(Mth.clamp(from.dot(to), -1D, 1D));
-
-        if(angle <= maxAngle)
-        {
-            return to;
-        }
-
-        double sin = Math.sin(angle);
-
-        if(sin < 1.0E-6D)
-        {
-            // exactly opposite: any perpendicular direction is as good as another
-            Vec3 perpendicular = from.cross(Math.abs(from.y) < 0.99D ? new Vec3(0D, 1D, 0D) : new Vec3(1D, 0D, 0D)).normalize();
-            return from.scale(Math.cos(maxAngle)).add(perpendicular.scale(Math.sin(maxAngle))).normalize();
-        }
-
-        // spherical interpolation by maxAngle
-        double a = Math.sin(angle - maxAngle) / sin;
-        double b = Math.sin(maxAngle) / sin;
-        return from.scale(a).add(to.scale(b)).normalize();
-    }
-
     protected void loseGuidance()
     {
         guided = false;

@@ -37,7 +37,7 @@ public class ChasingSpellProjectile extends SpellProjectile
 
     public void chase(float velocity)
     {
-        Vec3 direction = cachedTarget.getEyePosition().subtract(position()).normalize();
+        Vec3 direction = HomingSpellProjectile.aimPosition(cachedTarget).subtract(position()).normalize();
         shoot(direction.x, direction.y, direction.z, velocity, 0F);
     }
 
@@ -101,7 +101,7 @@ public class ChasingSpellProjectile extends SpellProjectile
     {
         if(level0 instanceof ServerLevel level)
         {
-            Vec3 direction = target.getEyePosition().subtract(position).normalize();
+            Vec3 direction = HomingSpellProjectile.aimPosition(target).subtract(position).normalize();
 
             ChasingSpellProjectile projectile = new ChasingSpellProjectile(BuiltInRegisters.CHASING_SPELL_PROJECTILE.get(), level, spell, timeout, blockHitActivation, entityHitActivation, timeoutActivation, particle);
             projectile.setOwnerAndTarget(source, target);

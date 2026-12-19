@@ -17,6 +17,7 @@ import de.cas_ual_ty.spells.progression.SpellProgressionMenu;
 import de.cas_ual_ty.spells.registers.BuiltInRegisters;
 import de.cas_ual_ty.spells.registers.SpellIconTypes;
 import de.cas_ual_ty.spells.spell.projectile.ChasingSpellProjectile;
+import de.cas_ual_ty.spells.spell.projectile.HomingSpellProjectile;
 import de.cas_ual_ty.spells.spell.projectile.SaclosSpellProjectile;
 import de.cas_ual_ty.spells.spell.projectile.SpellProjectile;
 import net.minecraft.client.Minecraft;
@@ -108,6 +109,14 @@ public class SpellsAndShieldsClient
         {
             @Override
             public ResourceLocation getTextureLocation(SaclosSpellProjectile pEntity)
+            {
+                return null;
+            }
+        });
+        event.registerEntityRenderer(BuiltInRegisters.HOMING_SPELL_PROJECTILE.get(), (context) -> new EntityRenderer<>(context)
+        {
+            @Override
+            public ResourceLocation getTextureLocation(HomingSpellProjectile pEntity)
             {
                 return null;
             }

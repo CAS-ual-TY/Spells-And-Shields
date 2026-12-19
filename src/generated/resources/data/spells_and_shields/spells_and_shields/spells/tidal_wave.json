@@ -154,7 +154,7 @@
       }
     },
     {
-      "type": "spells_and_shields:home",
+      "type": "spells_and_shields:chase",
       "activation": "active",
       "ad/entity_hit_activation": "on_entity_hit",
       "ad/hit_activation": "impact",

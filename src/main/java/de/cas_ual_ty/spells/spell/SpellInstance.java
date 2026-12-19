@@ -82,7 +82,7 @@ public abstract class SpellInstance
      * Runs the spell starting directly at {@code activation}, skipping the spell's own event map entirely.
      * For callers that already resolved their own activation locally and just need the spell entered at that
      * exact point - currently {@link de.cas_ual_ty.spells.spell.projectile.SpellProjectile}'s hit/timeout
-     * callbacks (resolved per-projectile-instance from {@code ShootAction}/{@code HomeAction} params) and
+     * callbacks (resolved per-projectile-instance from {@code ShootAction}/{@code ChaseAction}/{@code HomeAction} params) and
      * {@link de.cas_ual_ty.spells.capability.DelayedSpellHolder} (resolved per-delayed-spell via its own
      * {@code eventsMap}). Everything else - direct casts, admin commands, all {@code SpellsEvents} dispatch -
      * goes through the regular {@code run} overloads below and always passes through the spell's event map.

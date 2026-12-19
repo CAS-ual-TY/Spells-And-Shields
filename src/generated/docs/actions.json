@@ -1030,6 +1030,119 @@
       ],
       "used_by": []
     },
+    "spells_and_shields:chase": {
+      "category": "target",
+      "class": "ChaseAction",
+      "example": {
+        "type": "spells_and_shields:chase",
+        "activation": "success",
+        "ad/entity_hit_activation": "owner_hit",
+        "d/double/velocity": 1.0,
+        "d/int/timeout": 100,
+        "t/source": "block_to_check",
+        "td/projectile": "flame",
+        "ts/targets": "owner"
+      },
+      "params": [
+        {
+          "dynamic": false,
+          "key": "activation",
+          "kind": "trigger",
+          "name": "activation",
+          "required": true
+        },
+        {
+          "dynamic": false,
+          "key": "t/source",
+          "kind": "target",
+          "name": "source",
+          "required": true
+        },
+        {
+          "dynamic": false,
+          "key": "ts/targets",
+          "kind": "targets",
+          "name": "targets",
+          "required": true
+        },
+        {
+          "dynamic": true,
+          "key": "d/double/velocity",
+          "kind": "parameter",
+          "name": "velocity",
+          "required": true,
+          "value_type": "double"
+        },
+        {
+          "dynamic": true,
+          "key": "d/int/timeout",
+          "kind": "parameter",
+          "name": "timeout",
+          "required": true,
+          "value_type": "int"
+        },
+        {
+          "default": "",
+          "dynamic": false,
+          "key": "ad/block_hit_activation",
+          "kind": "delayed_activation",
+          "name": "block_hit_activation",
+          "required": false
+        },
+        {
+          "default": "",
+          "dynamic": false,
+          "key": "ad/entity_hit_activation",
+          "kind": "delayed_activation",
+          "name": "entity_hit_activation",
+          "required": false
+        },
+        {
+          "default": "",
+          "dynamic": false,
+          "key": "ad/timeout_activation",
+          "kind": "delayed_activation",
+          "name": "timeout_activation",
+          "required": false
+        },
+        {
+          "default": "",
+          "dynamic": false,
+          "key": "td/projectile",
+          "kind": "target_destination",
+          "name": "projectile",
+          "required": false
+        },
+        {
+          "dynamic": false,
+          "key": "particle",
+          "kind": "parameter",
+          "name": "particle",
+          "required": false
+        },
+        {
+          "default": [],
+          "dynamic": false,
+          "key": "captured_variables",
+          "kind": "parameter",
+          "name": "captured_variables",
+          "required": false
+        },
+        {
+          "default": "",
+          "dynamic": false,
+          "key": "ad/hit_activation",
+          "kind": "delayed_activation",
+          "name": "hit_activation",
+          "required": false
+        }
+      ],
+      "used_by": [
+        "spell:spells_and_shields:drain_flame",
+        "spell:spells_and_shields:tidal_wave",
+        "spell:spells_and_shields:transfer_mana"
+      ]
+    },
     "spells_and_shields:check_has_delayed_spell": {
       "category": "delayed",
       "class": "CheckHasDelayedSpellAction",
@@ -4280,13 +4393,21 @@
       "class": "HomeAction",
       "example": {
         "type": "spells_and_shields:home",
-        "activation": "success",
-        "ad/entity_hit_activation": "owner_hit",
-        "d/double/velocity": 1.0,
+        "activation": "return",
+        "ad/block_hit_activation": "stream_lost",
+        "ad/entity_hit_activation": "on_entity_hit_return",
+        "ad/timeout_activation": "stream_lost",
+        "captured_variables": [
+          "owner_uuid_return",
+          "refill_allowed",
+          "spell_slot",
+          "_cast_data"
+        ],
+        "d/double/velocity": "<<speed>>",
         "d/int/timeout": 100,
-        "t/source": "block_to_check",
-        "td/projectile": "flame",
-        "ts/targets": "owner"
+        "t/source": "position",
+        "td/projectile": "projectile",
+        "ts/targets": "return_target"
       },
       "params": [
         {
@@ -4316,6 +4437,15 @@
           "kind": "parameter",
           "name": "velocity",
           "required": true,
+          "value_type": "double"
+        },
+        {
+          "default": 15.0,
+          "dynamic": true,
+          "key": "d/double/turn_rate",
+          "kind": "parameter",
+          "name": "turn_rate",
+          "required": false,
           "value_type": "double"
         },
         {
@@ -4353,6 +4483,14 @@
         {
           "default": "",
           "dynamic": false,
+          "key": "ad/guidance_lost_activation",
+          "kind": "delayed_activation",
+          "name": "guidance_lost_activation",
+          "required": false
+        },
+        {
+          "default": "",
+          "dynamic": false,
           "key": "td/projectile",
           "kind": "target_destination",
           "name": "projectile",
@@ -4383,9 +4521,6 @@
         }
       ],
       "used_by": [
-        "spell:spells_and_shields:drain_flame",
-        "spell:spells_and_shields:tidal_wave",
-        "spell:spells_and_shields:transfer_mana",
         "spell:spells_and_shields:water_whip"
       ]
     },

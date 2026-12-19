@@ -167,7 +167,7 @@
       "ts/targets": "block_to_check"
     },
     {
-      "type": "spells_and_shields:home",
+      "type": "spells_and_shields:chase",
       "activation": "success",
       "ad/entity_hit_activation": "owner_hit",
       "d/double/velocity": 1.0,
