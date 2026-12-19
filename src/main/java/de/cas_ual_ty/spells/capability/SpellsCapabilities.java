@@ -42,6 +42,9 @@ public class SpellsCapabilities
     public static final Supplier<AttachmentType<ExtraTagHolder>> EXTRA_TAG_HOLDER =
             ATTACHMENT_TYPES.register("extra_tag_holder", () -> AttachmentType.serializable((Supplier<ExtraTagHolder>) ExtraTagHolder::new).build());
 
+    public static final Supplier<AttachmentType<ProgressHolder>> PROGRESS_HOLDER =
+            ATTACHMENT_TYPES.register("progress_holder", () -> AttachmentType.serializable((Supplier<ProgressHolder>) ProgressHolder::new).build());
+
     public static final Supplier<AttachmentType<DelayedSpellHolder>> DELAYED_SPELL_HOLDER =
             ATTACHMENT_TYPES.register("delayed_spell_holder", () -> AttachmentType.serializable((Supplier<DelayedSpellHolder>) DelayedSpellHolder::new).build());
 
@@ -55,6 +58,14 @@ public class SpellsCapabilities
     private static void playerClone(PlayerEvent.Clone event)
     {
         HolderLookup.Provider provider = event.getEntity().level().registryAccess();
+
+        // progress counters are kept, unless reset on death by config
+        if(event.getOriginal().hasData(PROGRESS_HOLDER.get()) && (!event.isWasDeath() || !SpellsConfig.RESET_PROGRESS_ON_DEATH.get()))
+        {
+            ProgressHolder.getHolder(event.getEntity()).ifPresent(current ->
+                    ProgressHolder.getHolder(event.getOriginal()).ifPresent(original ->
+                            current.deserializeNBT(provider, original.serializeNBT(provider))));
+        }
         if(!event.isWasDeath())
         {
             SpellProgressionHolder.getSpellProgressionHolder(event.getEntity()).ifPresent(current ->

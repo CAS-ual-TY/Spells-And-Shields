@@ -28,6 +28,7 @@ public class RequirementTypes
     public static final DeferredHolder<RequirementType<?>, RequirementType<TeamRequirement>> TEAM = DEFERRED_REGISTER.register("team", () -> new RequirementType<>(TeamRequirement::new, TeamRequirement::makeCodec));
     public static final DeferredHolder<RequirementType<?>, RequirementType<TeamSizeRequirement>> TEAM_SIZE = DEFERRED_REGISTER.register("team_size", () -> new RequirementType<>(TeamSizeRequirement::new, TeamSizeRequirement::makeCodec));
     public static final DeferredHolder<RequirementType<?>, RequirementType<TeamColorRequirement>> TEAM_COLOR = DEFERRED_REGISTER.register("team_color", () -> new RequirementType<>(TeamColorRequirement::new, TeamColorRequirement::makeCodec));
+    public static final DeferredHolder<RequirementType<?>, RequirementType<ProgressRequirement>> PROGRESS = DEFERRED_REGISTER.register("progress", () -> new RequirementType<>(ProgressRequirement::new, ProgressRequirement::makeCodec));
     
     public static void register(IEventBus modEventBus)
     {

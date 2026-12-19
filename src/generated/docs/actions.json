@@ -317,6 +317,43 @@
         "function:spells_and_shields:start_cast"
       ]
     },
+    "spells_and_shields:add_progress": {
+      "category": "progress",
+      "class": "AddProgressAction",
+      "params": [
+        {
+          "dynamic": false,
+          "key": "activation",
+          "kind": "trigger",
+          "name": "activation",
+          "required": true
+        },
+        {
+          "dynamic": false,
+          "key": "ts/targets",
+          "kind": "targets",
+          "name": "targets",
+          "required": true
+        },
+        {
+          "dynamic": true,
+          "key": "d/string/progress",
+          "kind": "parameter",
+          "name": "progress",
+          "required": true,
+          "value_type": "string"
+        },
+        {
+          "dynamic": true,
+          "key": "d/int/amount",
+          "kind": "parameter",
+          "name": "amount",
+          "required": true,
+          "value_type": "int"
+        }
+      ],
+      "used_by": []
+    },
     "spells_and_shields:apply_entity_extra_tag": {
       "category": "effect",
       "class": "ApplyEntityExtraTagAction",
@@ -3811,6 +3848,42 @@
         "spell:spells_and_shields:tutorial_long_shot",
         "function:spells_and_shields:find_teleport_position"
       ]
+    },
+    "spells_and_shields:get_progress": {
+      "category": "progress",
+      "class": "GetProgressAction",
+      "params": [
+        {
+          "dynamic": false,
+          "key": "activation",
+          "kind": "trigger",
+          "name": "activation",
+          "required": true
+        },
+        {
+          "dynamic": false,
+          "key": "t/source",
+          "kind": "target",
+          "name": "source",
+          "required": true
+        },
+        {
+          "dynamic": true,
+          "key": "d/string/progress",
+          "kind": "parameter",
+          "name": "progress",
+          "required": true,
+          "value_type": "string"
+        },
+        {
+          "dynamic": false,
+          "key": "var/amount",
+          "kind": "output_variable",
+          "name": "amount",
+          "required": true
+        }
+      ],
+      "used_by": []
     },
     "spells_and_shields:get_slot_lock": {
       "category": "cooldown",
@@ -7541,6 +7614,43 @@
         "spell:spells_and_shields:flamethrower",
         "spell:spells_and_shields:magma_armor"
       ]
+    },
+    "spells_and_shields:set_progress": {
+      "category": "progress",
+      "class": "SetProgressAction",
+      "params": [
+        {
+          "dynamic": false,
+          "key": "activation",
+          "kind": "trigger",
+          "name": "activation",
+          "required": true
+        },
+        {
+          "dynamic": false,
+          "key": "ts/targets",
+          "kind": "targets",
+          "name": "targets",
+          "required": true
+        },
+        {
+          "dynamic": true,
+          "key": "d/string/progress",
+          "kind": "parameter",
+          "name": "progress",
+          "required": true,
+          "value_type": "string"
+        },
+        {
+          "dynamic": true,
+          "key": "d/int/amount",
+          "kind": "parameter",
+          "name": "amount",
+          "required": true,
+          "value_type": "int"
+        }
+      ],
+      "used_by": []
     },
     "spells_and_shields:shoot": {
       "category": "target",

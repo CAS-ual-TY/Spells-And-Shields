@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import de.cas_ual_ty.spells.capability.ProgressHolder;
 import de.cas_ual_ty.spells.capability.SpellHolder;
 import de.cas_ual_ty.spells.capability.SpellProgressionHolder;
 import de.cas_ual_ty.spells.progression.SpellNode;
@@ -28,6 +29,7 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.Collection;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 
 public class SpellCommand
 {
@@ -62,12 +64,26 @@ public class SpellCommand
     public static final String SPELLS_CAST_DIRECT = "spells.cast.direct.success";
     public static final String SPELLS_CAST = "spells.cast.success";
     public static final String UNKNOWN_NODE = "spells.node.failed";
+    public static final String SPELLS_PROGRESS_LIST = "spells.progress.list";
+    public static final String SPELLS_PROGRESS_LIST_EMPTY = "spells.progress.list.empty";
+    public static final String SPELLS_PROGRESS_LIST_ENTRY = "spells.progress.list.entry";
+    public static final String SPELLS_PROGRESS_GET = "spells.progress.get";
+    public static final String SPELLS_PROGRESS_SET_SINGLE = "spells.progress.set.success.single";
+    public static final String SPELLS_PROGRESS_SET_MULTIPLE = "spells.progress.set.success.multiple";
+    public static final String SPELLS_PROGRESS_ADD_SINGLE = "spells.progress.add.success.single";
+    public static final String SPELLS_PROGRESS_ADD_MULTIPLE = "spells.progress.add.success.multiple";
+    public static final String SPELLS_PROGRESS_RESET_SINGLE = "spells.progress.reset.success.single";
+    public static final String SPELLS_PROGRESS_RESET_MULTIPLE = "spells.progress.reset.success.multiple";
+    public static final String SPELLS_PROGRESS_RESET_ALL_SINGLE = "spells.progress.reset_all.success.single";
+    public static final String SPELLS_PROGRESS_RESET_ALL_MULTIPLE = "spells.progress.reset_all.success.multiple";
     
     public static final String ARG_TARGETS = "targets";
     public static final String ARG_SPELL = "spell";
     public static final String ARG_SPELL_TREE = "spell_tree";
     public static final String ARG_NODE_ID = "node_id";
     public static final String ARG_SLOT = "slot";
+    public static final String ARG_PROGRESS = "progress";
+    public static final String ARG_AMOUNT = "amount";
     
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext cbx)
     {
@@ -122,6 +138,15 @@ public class SpellCommand
                                 .then(Commands.literal("direct").then(Commands.argument(ARG_SPELL, SpellArgument.spell(cbx)).executes(SpellCommand::spellsCastDirect)))
                                 .then(Commands.argument(ARG_SPELL_TREE, SpellTreeArgument.spellTree(cbx)).then(Commands.argument(ARG_NODE_ID, ResourceLocationArgument.id()).executes(SpellCommand::spellsCast)))
                         )
+                )
+                .then(Commands.literal("progress")
+                        .then(Commands.literal("list").then(Commands.argument(ARG_TARGETS, EntityArgument.player()).executes(SpellCommand::spellsProgressList)))
+                        .then(Commands.literal("get").then(Commands.argument(ARG_TARGETS, EntityArgument.player()).then(Commands.argument(ARG_PROGRESS, ResourceLocationArgument.id()).executes(SpellCommand::spellsProgressGet))))
+                        .then(Commands.literal("set").then(Commands.argument(ARG_TARGETS, EntityArgument.players()).then(Commands.argument(ARG_PROGRESS, ResourceLocationArgument.id()).then(Commands.argument(ARG_AMOUNT, IntegerArgumentType.integer(0)).executes(SpellCommand::spellsProgressSet)))))
+                        .then(Commands.literal("add").then(Commands.argument(ARG_TARGETS, EntityArgument.players()).then(Commands.argument(ARG_PROGRESS, ResourceLocationArgument.id()).then(Commands.argument(ARG_AMOUNT, IntegerArgumentType.integer()).executes(SpellCommand::spellsProgressAdd)))))
+                        .then(Commands.literal("reset").then(Commands.argument(ARG_TARGETS, EntityArgument.players())
+                                .executes(SpellCommand::spellsProgressResetAll)
+                                .then(Commands.argument(ARG_PROGRESS, ResourceLocationArgument.id()).executes(SpellCommand::spellsProgressReset))))
                 )
         );
     }
@@ -542,6 +567,86 @@ public class SpellCommand
         Spell spell = spellNode.getSpellDirect();
         context.getSource().sendSuccess(() -> Component.translatable(SPELLS_CAST, players.iterator().next().getDisplayName(), spell.getTitle(), spellTree.getTitle()), true);
         
+        return players.size();
+    }
+
+    private static int spellsProgressList(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
+    {
+        ServerPlayer player = EntityArgument.getPlayer(context, ARG_TARGETS);
+        ProgressHolder holder = ProgressHolder.getHolder(player).orElseThrow();
+
+        if(holder.getAll().isEmpty())
+        {
+            context.getSource().sendSuccess(() -> Component.translatable(SPELLS_PROGRESS_LIST_EMPTY, player.getDisplayName()), false);
+            return 0;
+        }
+
+        context.getSource().sendSuccess(() -> Component.translatable(SPELLS_PROGRESS_LIST, player.getDisplayName()), false);
+        holder.getAll().forEach((id, amount) -> context.getSource().sendSuccess(() -> Component.translatable(SPELLS_PROGRESS_LIST_ENTRY, id.toString(), amount), false));
+        return holder.getAll().size();
+    }
+
+    private static int spellsProgressGet(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
+    {
+        ServerPlayer player = EntityArgument.getPlayer(context, ARG_TARGETS);
+        ResourceLocation id = ResourceLocationArgument.getId(context, ARG_PROGRESS);
+        int amount = ProgressHolder.getHolder(player).map(holder -> holder.get(id)).orElse(0);
+        context.getSource().sendSuccess(() -> Component.translatable(SPELLS_PROGRESS_GET, player.getDisplayName(), id.toString(), amount), false);
+        return amount;
+    }
+
+    private static int spellsProgressSet(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
+    {
+        int amount = IntegerArgumentType.getInteger(context, ARG_AMOUNT);
+        return changeProgress(context, holder -> holder.set(ResourceLocationArgument.getId(context, ARG_PROGRESS), amount), SPELLS_PROGRESS_SET_SINGLE, SPELLS_PROGRESS_SET_MULTIPLE, amount);
+    }
+
+    private static int spellsProgressAdd(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
+    {
+        int amount = IntegerArgumentType.getInteger(context, ARG_AMOUNT);
+        return changeProgress(context, holder -> holder.add(ResourceLocationArgument.getId(context, ARG_PROGRESS), amount), SPELLS_PROGRESS_ADD_SINGLE, SPELLS_PROGRESS_ADD_MULTIPLE, amount);
+    }
+
+    private static int spellsProgressReset(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
+    {
+        return changeProgress(context, holder -> holder.reset(ResourceLocationArgument.getId(context, ARG_PROGRESS)), SPELLS_PROGRESS_RESET_SINGLE, SPELLS_PROGRESS_RESET_MULTIPLE, 0);
+    }
+
+    private static int spellsProgressResetAll(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
+    {
+        Collection<ServerPlayer> players = EntityArgument.getPlayers(context, ARG_TARGETS);
+        players.forEach(player -> ProgressHolder.getHolder(player).ifPresent(ProgressHolder::resetAll));
+
+        if(players.size() == 1)
+        {
+            context.getSource().sendSuccess(() -> Component.translatable(SPELLS_PROGRESS_RESET_ALL_SINGLE, players.iterator().next().getDisplayName()), true);
+        }
+        else
+        {
+            context.getSource().sendSuccess(() -> Component.translatable(SPELLS_PROGRESS_RESET_ALL_MULTIPLE, players.size()), true);
+        }
+
+        return players.size();
+    }
+
+    /**
+     * Applies {@code change} to the progress of every target player; messages get (progress id, player or player count, amount).
+     */
+    private static int changeProgress(CommandContext<CommandSourceStack> context, Consumer<ProgressHolder> change, String singleKey, String multipleKey, int amount) throws CommandSyntaxException
+    {
+        Collection<ServerPlayer> players = EntityArgument.getPlayers(context, ARG_TARGETS);
+        String id = ResourceLocationArgument.getId(context, ARG_PROGRESS).toString();
+        players.forEach(player -> ProgressHolder.getHolder(player).ifPresent(change));
+
+        if(players.size() == 1)
+        {
+            context.getSource().sendSuccess(() -> Component.translatable(singleKey, id, players.iterator().next().getDisplayName(), amount), true);
+        }
+        else
+        {
+            context.getSource().sendSuccess(() -> Component.translatable(multipleKey, id, players.size(), amount), true);
+        }
+
         return players.size();
     }
 }

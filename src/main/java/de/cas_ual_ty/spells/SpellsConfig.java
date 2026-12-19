@@ -12,6 +12,7 @@ public class SpellsConfig
     public static final ModConfigSpec.BooleanValue RESPAWN_WITH_FULL_MANA;
     public static final ModConfigSpec.BooleanValue CLEAR_SLOTS_ON_DEATH;
     public static final ModConfigSpec.BooleanValue FORGET_SPELLS_ON_DEATH;
+    public static final ModConfigSpec.BooleanValue RESET_PROGRESS_ON_DEATH;
     
     public static final ModConfigSpec.ConfigValue<List<? extends String>> ENCHANTING_TABLE;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> PROGRESSION_BLOCK;
@@ -41,6 +42,9 @@ public class SpellsConfig
         FORGET_SPELLS_ON_DEATH = configBuilder
                 .comment("Make a player forget all learned spells on death (true) or not (false). Forgotten spells are still visible in spell trees but must be relearned before you can equip them.")
                 .define("forgetSpells", true);
+        RESET_PROGRESS_ON_DEATH = configBuilder
+                .comment("Reset all progress counters of a player on death (true) or keep them (false). Progress counters are counted by spells and checked by the progress requirement to learn spells.")
+                .define("resetProgress", false);
         configBuilder.pop();
         
         configBuilder.push("misc");

@@ -27,6 +27,7 @@ import de.cas_ual_ty.spells.spell.action.level.*;
 import de.cas_ual_ty.spells.spell.action.mana.*;
 import de.cas_ual_ty.spells.spell.action.server.ExecuteCommandAction;
 import de.cas_ual_ty.spells.spell.action.server.ExecutePlayerCommandAction;
+import de.cas_ual_ty.spells.spell.action.progress.*;
 import de.cas_ual_ty.spells.spell.action.target.*;
 import de.cas_ual_ty.spells.spell.action.team.FilterAlliedTargetsAction;
 import de.cas_ual_ty.spells.spell.action.team.FilterEnemyTargetsAction;
@@ -119,6 +120,10 @@ public class SpellActionTypes
     public static final DeferredHolder<SpellActionType<?>, SpellActionType<UnlockSlotsAction>> UNLOCK_SLOTS = DEFERRED_REGISTER.register("unlock_slots", () -> new SpellActionType<>(UnlockSlotsAction::new, UnlockSlotsAction::makeCodec));
     public static final DeferredHolder<SpellActionType<?>, SpellActionType<HasSlotLockAction>> HAS_SLOT_LOCK = DEFERRED_REGISTER.register("has_slot_lock", () -> new SpellActionType<>(HasSlotLockAction::new, HasSlotLockAction::makeCodec));
     public static final DeferredHolder<SpellActionType<?>, SpellActionType<GetSlotLockAction>> GET_SLOT_LOCK = DEFERRED_REGISTER.register("get_slot_lock", () -> new SpellActionType<>(GetSlotLockAction::new, GetSlotLockAction::makeCodec));
+
+    public static final DeferredHolder<SpellActionType<?>, SpellActionType<AddProgressAction>> ADD_PROGRESS = DEFERRED_REGISTER.register("add_progress", () -> new SpellActionType<>(AddProgressAction::new, AddProgressAction::makeCodec));
+    public static final DeferredHolder<SpellActionType<?>, SpellActionType<SetProgressAction>> SET_PROGRESS = DEFERRED_REGISTER.register("set_progress", () -> new SpellActionType<>(SetProgressAction::new, SetProgressAction::makeCodec));
+    public static final DeferredHolder<SpellActionType<?>, SpellActionType<GetProgressAction>> GET_PROGRESS = DEFERRED_REGISTER.register("get_progress", () -> new SpellActionType<>(GetProgressAction::new, GetProgressAction::makeCodec));
 
     // delayed
     public static final DeferredHolder<SpellActionType<?>, SpellActionType<AddDelayedSpellAction>> ADD_DELAYED_SPELL = DEFERRED_REGISTER.register("add_delayed_spell", () -> new SpellActionType<>(AddDelayedSpellAction::new, AddDelayedSpellAction::makeCodec));

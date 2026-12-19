@@ -112,6 +112,7 @@ public class LangGen extends LanguageProvider
         addRequirement(RequirementTypes.LEARNED, LearnedRequirement.ERROR_TREE_SUFFIX, "Unknown Spell Tree '%s' (Data Pack Error)");
         addRequirement(RequirementTypes.LEARNED, LearnedRequirement.ERROR_NODE_SUFFIX, "Unknown Node ID '%s' in Spell Tree '%s' (Data Pack Error)");
         addRequirement(RequirementTypes.TEAM, "Member of Team '%s'");
+        addRequirement(RequirementTypes.PROGRESS, "%s: %s/%s");
         addRequirement(RequirementTypes.TEAM_SIZE, "Team has at least %2$s Members (%1$s/%2$s)");
         addRequirement(RequirementTypes.TEAM_COLOR, "Team Color is '%s'");
         
@@ -147,6 +148,18 @@ public class LangGen extends LanguageProvider
         add(SpellCommand.SPELLS_SLOT_CLEAR_MULTIPLE, "Cleared active spells of %s players");
         add(SpellCommand.SPELLS_CAST_DIRECT, "%s cast spell '%s'");
         add(SpellCommand.SPELLS_CAST, "%s cast spell '%s' from spell tree '%s'");
+        add(SpellCommand.SPELLS_PROGRESS_LIST, "Progress of %s:");
+        add(SpellCommand.SPELLS_PROGRESS_LIST_EMPTY, "%s has no progress");
+        add(SpellCommand.SPELLS_PROGRESS_LIST_ENTRY, "- %s: %s");
+        add(SpellCommand.SPELLS_PROGRESS_GET, "Progress '%2$s' of %1$s: %3$s");
+        add(SpellCommand.SPELLS_PROGRESS_SET_SINGLE, "Set progress '%s' of %s to %s");
+        add(SpellCommand.SPELLS_PROGRESS_SET_MULTIPLE, "Set progress '%s' of %s players to %s");
+        add(SpellCommand.SPELLS_PROGRESS_ADD_SINGLE, "Added %3$s to progress '%1$s' of %2$s");
+        add(SpellCommand.SPELLS_PROGRESS_ADD_MULTIPLE, "Added %3$s to progress '%1$s' of %2$s players");
+        add(SpellCommand.SPELLS_PROGRESS_RESET_SINGLE, "Reset progress '%s' of %s");
+        add(SpellCommand.SPELLS_PROGRESS_RESET_MULTIPLE, "Reset progress '%s' of %s players");
+        add(SpellCommand.SPELLS_PROGRESS_RESET_ALL_SINGLE, "Reset all progress of %s");
+        add(SpellCommand.SPELLS_PROGRESS_RESET_ALL_MULTIPLE, "Reset all progress of %s players");
         add(SpellCommand.UNKNOWN_NODE, "Spell tree '%s' does not have a spell node '%s'");
         
         add(SpellProgressionScreen.KEY_LEARN, "Learn");
