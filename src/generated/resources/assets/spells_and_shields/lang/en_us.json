@@ -131,7 +131,7 @@
   "spell.spells_and_shields.health_boost": "Health Boost",
   "spell.spells_and_shields.health_boost.desc": "Increases your maximum health.",
   "spell.spells_and_shields.ice_spike": "Ice Spike",
-  "spell.spells_and_shields.ice_spike.desc": "Shoot a spike of ice that slows the target on hit.",
+  "spell.spells_and_shields.ice_spike.desc": "Shoot a spike of ice that damages and slows the target on hit.",
   "spell.spells_and_shields.instant_mine": "Instant Mine",
   "spell.spells_and_shields.instant_mine.desc": "Breaks the block you are looking at using the tool in your hand.",
   "spell.spells_and_shields.instant_mine.desc.requirement": "The tool to break the block with",

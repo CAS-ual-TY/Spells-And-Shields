@@ -391,7 +391,7 @@ public class LangGen extends LanguageProvider
         add(Spells.KEY_MAGMA_ARMOR, "Magma Armor");
         add(Spells.KEY_MAGMA_ARMOR_DESC, "Set your attacker on fire whenever you take damage.");
         add(Spells.KEY_ICE_SPIKE, "Ice Spike");
-        add(Spells.KEY_ICE_SPIKE_DESC, "Shoot a spike of ice that slows the target on hit.");
+        add(Spells.KEY_ICE_SPIKE_DESC, "Shoot a spike of ice that damages and slows the target on hit.");
         add(Spells.KEY_TIDAL_WAVE, "Tidal Wave");
         add(Spells.KEY_TIDAL_WAVE_DESC, "Summon a wave that knocks back and slows nearby entities.");
         add(Spells.KEY_WIND_BLAST, "Wind Blast");

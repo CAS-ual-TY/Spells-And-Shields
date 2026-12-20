@@ -41,6 +41,11 @@
       "var/name": "mana_cost"
     },
     {
+      "type": "spells_and_shields:double",
+      "value": 4.0,
+      "var/name": "damage"
+    },
+    {
       "type": "spells_and_shields:int",
       "value": 100,
       "var/name": "slow_duration"
@@ -225,6 +230,13 @@
         "entity_hit": "_targets",
         "owner": "_source"
       }
+    },
+    {
+      "type": "spells_and_shields:sourced_damage",
+      "activation": "on_entity_hit",
+      "d/double/damage": "<<damage>>",
+      "t/source": "projectile",
+      "ts/targets": "entity_hit"
     },
     {
       "type": "spells_and_shields:apply_mob_effect",

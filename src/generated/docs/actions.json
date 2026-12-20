@@ -8198,7 +8198,7 @@
       "example": {
         "type": "spells_and_shields:sourced_damage",
         "activation": "on_entity_hit",
-        "d/double/damage": 2.0,
+        "d/double/damage": "<<damage>>",
         "t/source": "projectile",
         "ts/targets": "entity_hit"
       },
@@ -8244,6 +8244,7 @@
       ],
       "used_by": [
         "spell:spells_and_shields:fire_ball",
+        "spell:spells_and_shields:ice_spike",
         "spell:spells_and_shields:spit_metal",
         "spell:spells_and_shields:tutorial_charged_bolt",
         "spell:spells_and_shields:tutorial_function_strike",
