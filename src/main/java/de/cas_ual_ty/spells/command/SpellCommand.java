@@ -2,12 +2,14 @@ package de.cas_ual_ty.spells.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import de.cas_ual_ty.spells.capability.ProgressHolder;
 import de.cas_ual_ty.spells.capability.SpellHolder;
 import de.cas_ual_ty.spells.capability.SpellProgressionHolder;
+import de.cas_ual_ty.spells.progression.FullSpellNodeId;
 import de.cas_ual_ty.spells.progression.SpellNode;
 import de.cas_ual_ty.spells.progression.SpellStatus;
 import de.cas_ual_ty.spells.progression.SpellTree;
@@ -18,6 +20,7 @@ import de.cas_ual_ty.spells.spell.context.BuiltinEvents;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.core.Holder;
@@ -27,6 +30,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Collection;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
@@ -92,14 +98,14 @@ public class SpellCommand
                         .then(Commands.literal("learn")
                                 .then(Commands.argument(ARG_TARGETS, EntityArgument.players())
                                         .then(Commands.argument(ARG_SPELL_TREE, SpellTreeArgument.spellTree(cbx))
-                                                .then(Commands.argument(ARG_NODE_ID, ResourceLocationArgument.id())
+                                                .then(Commands.argument(ARG_NODE_ID, ResourceLocationArgument.id()).suggests(SpellCommand::suggestNodes)
                                                         .executes(SpellCommand::spellsProgressionLearn)
                                                 )
-                                                .then(Commands.argument("all", StringArgumentType.string())
+                                                .then(Commands.literal("all")
                                                         .executes(SpellCommand::spellsProgressionLearnTree)
                                                 )
                                         )
-                                        .then(Commands.argument("all", StringArgumentType.string())
+                                        .then(Commands.literal("all")
                                                 .executes(SpellCommand::spellsProgressionLearnAll)
                                         )
                                 )
@@ -107,14 +113,14 @@ public class SpellCommand
                         .then(Commands.literal("forget")
                                 .then(Commands.argument(ARG_TARGETS, EntityArgument.players())
                                         .then(Commands.argument(ARG_SPELL_TREE, SpellTreeArgument.spellTree(cbx))
-                                                .then(Commands.argument(ARG_NODE_ID, ResourceLocationArgument.id())
+                                                .then(Commands.argument(ARG_NODE_ID, ResourceLocationArgument.id()).suggests(SpellCommand::suggestNodes)
                                                         .executes(SpellCommand::spellsProgressionForget)
                                                 )
-                                                .then(Commands.argument("all", StringArgumentType.string())
+                                                .then(Commands.literal("all")
                                                         .executes(SpellCommand::spellsProgressionForgetTree)
                                                 )
                                         )
-                                        .then(Commands.argument("all", StringArgumentType.string())
+                                        .then(Commands.literal("all")
                                                 .executes(SpellCommand::spellsProgressionForgetAll)
                                         )
                                 )
@@ -126,7 +132,7 @@ public class SpellCommand
                                 .then(Commands.argument(ARG_TARGETS, EntityArgument.players())
                                         .then(Commands.argument(ARG_SLOT, IntegerArgumentType.integer(0, SpellHolder.SPELL_SLOTS - 1))
                                                 .then(Commands.literal("direct").then(Commands.argument(ARG_SPELL, SpellArgument.spell(cbx)).executes(SpellCommand::spellsSlotSetDirect)))
-                                                .then(Commands.argument(ARG_SPELL_TREE, SpellTreeArgument.spellTree(cbx)).then(Commands.argument(ARG_NODE_ID, ResourceLocationArgument.id()).executes(SpellCommand::spellsSlotSet)))
+                                                .then(Commands.argument(ARG_SPELL_TREE, SpellTreeArgument.spellTree(cbx)).then(Commands.argument(ARG_NODE_ID, ResourceLocationArgument.id()).suggests(SpellCommand::suggestNodes).executes(SpellCommand::spellsSlotSet)))
                                         )
                                 )
                         )
@@ -136,19 +142,54 @@ public class SpellCommand
                 .then(Commands.literal("cast")
                         .then(Commands.argument(ARG_TARGETS, EntityArgument.player())
                                 .then(Commands.literal("direct").then(Commands.argument(ARG_SPELL, SpellArgument.spell(cbx)).executes(SpellCommand::spellsCastDirect)))
-                                .then(Commands.argument(ARG_SPELL_TREE, SpellTreeArgument.spellTree(cbx)).then(Commands.argument(ARG_NODE_ID, ResourceLocationArgument.id()).executes(SpellCommand::spellsCast)))
+                                .then(Commands.argument(ARG_SPELL_TREE, SpellTreeArgument.spellTree(cbx)).then(Commands.argument(ARG_NODE_ID, ResourceLocationArgument.id()).suggests(SpellCommand::suggestNodes).executes(SpellCommand::spellsCast)))
                         )
                 )
                 .then(Commands.literal("progress")
                         .then(Commands.literal("list").then(Commands.argument(ARG_TARGETS, EntityArgument.player()).executes(SpellCommand::spellsProgressList)))
-                        .then(Commands.literal("get").then(Commands.argument(ARG_TARGETS, EntityArgument.player()).then(Commands.argument(ARG_PROGRESS, ResourceLocationArgument.id()).executes(SpellCommand::spellsProgressGet))))
-                        .then(Commands.literal("set").then(Commands.argument(ARG_TARGETS, EntityArgument.players()).then(Commands.argument(ARG_PROGRESS, ResourceLocationArgument.id()).then(Commands.argument(ARG_AMOUNT, IntegerArgumentType.integer(0)).executes(SpellCommand::spellsProgressSet)))))
-                        .then(Commands.literal("add").then(Commands.argument(ARG_TARGETS, EntityArgument.players()).then(Commands.argument(ARG_PROGRESS, ResourceLocationArgument.id()).then(Commands.argument(ARG_AMOUNT, IntegerArgumentType.integer()).executes(SpellCommand::spellsProgressAdd)))))
+                        .then(Commands.literal("get").then(Commands.argument(ARG_TARGETS, EntityArgument.player()).then(Commands.argument(ARG_PROGRESS, ResourceLocationArgument.id()).suggests(SpellCommand::suggestNodes).executes(SpellCommand::spellsProgressGet))))
+                        .then(Commands.literal("set").then(Commands.argument(ARG_TARGETS, EntityArgument.players()).then(Commands.argument(ARG_PROGRESS, ResourceLocationArgument.id()).suggests(SpellCommand::suggestNodes).then(Commands.argument(ARG_AMOUNT, IntegerArgumentType.integer(0)).executes(SpellCommand::spellsProgressSet)))))
+                        .then(Commands.literal("add").then(Commands.argument(ARG_TARGETS, EntityArgument.players()).then(Commands.argument(ARG_PROGRESS, ResourceLocationArgument.id()).suggests(SpellCommand::suggestNodes).then(Commands.argument(ARG_AMOUNT, IntegerArgumentType.integer()).executes(SpellCommand::spellsProgressAdd)))))
                         .then(Commands.literal("reset").then(Commands.argument(ARG_TARGETS, EntityArgument.players())
                                 .executes(SpellCommand::spellsProgressResetAll)
-                                .then(Commands.argument(ARG_PROGRESS, ResourceLocationArgument.id()).executes(SpellCommand::spellsProgressReset))))
+                                .then(Commands.argument(ARG_PROGRESS, ResourceLocationArgument.id()).suggests(SpellCommand::suggestNodes).executes(SpellCommand::spellsProgressReset))))
                 )
         );
+    }
+    
+    /**
+     * Sets the status of one node, returns whether it changed. Forgetting only affects learned nodes, so locked
+     * (possibly hidden) nodes are not revealed as forgotten.
+     */
+    private static boolean applyStatus(SpellProgressionHolder spellProgressionHolder, FullSpellNodeId nodeId, SpellStatus status)
+    {
+        SpellStatus current = spellProgressionHolder.getSpellStatus(nodeId);
+        
+        if(current == status || (status == SpellStatus.FORGOTTEN && current != SpellStatus.LEARNED))
+        {
+            return false;
+        }
+        
+        spellProgressionHolder.setSpellStatus(nodeId, status);
+        return true;
+    }
+    
+    /**
+     * Suggests the node IDs of the spell tree argument entered before.
+     */
+    private static CompletableFuture<Suggestions> suggestNodes(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder)
+    {
+        try
+        {
+            SpellTree spellTree = SpellTreeArgument.getSpellTree(context, ARG_SPELL_TREE);
+            List<ResourceLocation> ids = new LinkedList<>();
+            spellTree.forEach(node -> ids.add(node.getNodeId()));
+            return SharedSuggestionProvider.suggestResource(ids, builder);
+        }
+        catch(IllegalArgumentException e)
+        {
+            return builder.buildFuture();
+        }
     }
     
     private static int setOneOfTree(CommandContext<CommandSourceStack> context, SpellStatus status, String singleKey, String singleFailedKey, String multipleKey) throws CommandSyntaxException
@@ -179,12 +220,10 @@ public class SpellCommand
         {
             lazyOptional.ifPresent(spellProgressionHolder ->
             {
-                if(spellProgressionHolder.getSpellStatus(node.getFullNodeId(treeId)) != status)
+                if(applyStatus(spellProgressionHolder, node.getFullNodeId(treeId), status))
                 {
                     changed.set(true);
                 }
-                
-                spellProgressionHolder.setSpellStatus(node.getFullNodeId(treeId), status);
             });
         });
         
@@ -228,12 +267,10 @@ public class SpellCommand
             {
                 spellTree.forEach(node ->
                 {
-                    if(single && spellProgressionHolder.getSpellStatus(node.getFullNodeId(treeId)) != status)
+                    if(applyStatus(spellProgressionHolder, node.getFullNodeId(treeId), status))
                     {
                         changed.getAndIncrement();
                     }
-                    
-                    spellProgressionHolder.setSpellStatus(node.getFullNodeId(treeId), status);
                 });
             });
         });
@@ -285,12 +322,10 @@ public class SpellCommand
 
                     spellTree.forEach(spellNode ->
                     {
-                        if(single && spellProgressionHolder.getSpellStatus(spellNode.getFullNodeId(treeId)) != status)
+                        if(applyStatus(spellProgressionHolder, spellNode.getFullNodeId(treeId), status))
                         {
                             learned.getAndIncrement();
                         }
-                        
-                        spellProgressionHolder.setSpellStatus(spellNode.getFullNodeId(treeId), status);
                     });
                 });
             });
@@ -304,12 +339,12 @@ public class SpellCommand
             }
             else
             {
-                context.getSource().sendFailure(Component.translatable(singleFailedKey, players.iterator().next().getDisplayName()));
+                context.getSource().sendFailure(Component.translatable(singleFailedKey, players.iterator().next().getDisplayName(), totalSpells.get(), totalTrees));
             }
         }
         else
         {
-            context.getSource().sendSuccess(() -> Component.translatable(multipleKey, totalSpells, totalTrees, players.size()), true);
+            context.getSource().sendSuccess(() -> Component.translatable(multipleKey, totalSpells.get(), totalTrees, players.size()), true);
         }
         
         return players.size();
@@ -377,7 +412,7 @@ public class SpellCommand
             context.getSource().sendSuccess(() -> Component.translatable(SPELLS_PROGRESSION_RESET_MULTIPLE, players.size()), true);
         }
         
-        return 0;
+        return players.size();
     }
     
     private static int spellsSlotSetDirect(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
