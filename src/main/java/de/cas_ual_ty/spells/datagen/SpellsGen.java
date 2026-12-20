@@ -47,6 +47,8 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.FloatTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
@@ -462,7 +464,7 @@ public class SpellsGen
         }
         // every spell cast by key checks silence and the slot lock first (Java doesn't, spells may choose to ignore them)
         String activeActivation = spell.getEvents().get(ACTIVE.toString());
-        if(activeActivation != null)
+        if(activeActivation != null && !ownCastCheckSpells.contains(key))
         {
             spell.getSpellActions().add(0, CallFunctionAction.make(activeActivation, getFunction(SpellFunctions.CHECK_CAN_CAST), Map.of(activeActivation, ACTIVE_INTERNAL), Map.of(), Map.of()));
         }
@@ -482,6 +484,26 @@ public class SpellsGen
      * Spells for testing/development only. Their tooltip starts with a red "DEBUG" line. Call before {@link #addSpell}.
      */
     protected final Set<ResourceLocation> debugSpells = new HashSet<>();
+
+    /**
+     * Castable spells that call check_can_cast themselves (eg. to allow a second cast while casting). Call before {@link #addSpell}.
+     */
+    protected final Set<ResourceLocation> ownCastCheckSpells = new HashSet<>();
+
+    public void markOwnCastCheck(ResourceLocation key)
+    {
+        ownCastCheckSpells.add(key);
+    }
+
+    public static ListTag floatList(float... values)
+    {
+        ListTag list = new ListTag();
+        for(float value : values)
+        {
+            list.add(FloatTag.valueOf(value));
+        }
+        return list;
+    }
 
     public void markDebug(ResourceLocation key)
     {
@@ -2090,6 +2112,159 @@ public class SpellsGen
                 .addParameter(DOUBLE, "pull_speed", 2D)
                 .addEventHook(ACTIVE)
                 .addTooltip(Component.translatable(Spells.KEY_MAGNETISM_DESC))
+        );
+
+        // stone grip: pull a block out (cast while holding it in front of you), cast again to throw it, it lands as a block again
+        CompoundTag gripDisplayTag = new CompoundTag();
+        CompoundTag gripTransformation = new CompoundTag();
+        gripTransformation.put("translation", floatList(-0.5F, -0.5F, -0.5F));
+        gripTransformation.put("left_rotation", floatList(0F, 0F, 0F, 1F));
+        gripTransformation.put("right_rotation", floatList(0F, 0F, 0F, 1F));
+        gripTransformation.put("scale", floatList(1F, 1F, 1F));
+        gripDisplayTag.put("transformation", gripTransformation);
+        // the pull-out: one teleport, smoothed over 10 ticks by the client
+        gripDisplayTag.putInt("teleport_duration", 10);
+        CompoundTag gripHoldTag = new CompoundTag();
+        gripHoldTag.putInt("teleport_duration", 3);
+        // riding the projectile puts the display 0.5 above it (the projectile's height): lower the block onto the projectile
+        CompoundTag gripThrowTag = new CompoundTag();
+        CompoundTag gripThrowTransformation = gripTransformation.copy();
+        gripThrowTransformation.put("translation", floatList(-0.5F, -0.75F, -0.5F));
+        gripThrowTag.put("transformation", gripThrowTransformation);
+        String gripKey = " 'stone_grip_' + " + SPELL_SLOT + " ";
+        DynamicCtxVar<String> gripLoopUuid = STRING.immediate("");
+        Map<String, String> gripLoopEvents = eventHookMap(OWNER_LEFT_DIMENSION.event, "owner_left", HOLDER_UNLOADED.event, "owner_left");
+        String[] gripColors = new String[] {"6B4F2A", "8A8A8A"};
+        markOwnCastCheck(Spells.STONE_GRIP);
+        addSpell(Spells.STONE_GRIP, new Spell(ItemSpellIcon.make(new ItemStack(Items.COBBLESTONE)), Spells.KEY_STONE_GRIP).addParameter(DOUBLE, MANA_COST, 5D)
+                .addParameter(INT, CAST_TIME, 200)
+                .addParameter(DOUBLE, "damage", 5D)
+                .addParameter(DOUBLE, "speed", 2D)
+                .addParameter(DOUBLE, "gravity", 0.05D)
+                .addParameter(DOUBLE, "range", 5D)
+                .addParameter(DOUBLE, "pull_distance", 1D)
+                .addParameter(DOUBLE, "hold_distance", 2D)
+                .addParameter(STRING, "liftable_tag", SpellsAndShields.MOD_ID + ":stone_grip_liftable")
+
+                // already holding a block (= casting): this cast throws it instead (so no slot lock check, see markOwnCastCheck)
+                .addAction(ActivateAction.make(ACTIVE, "throw"))
+                .addAction(CheckHasDelayedSpellAction.make("throw", OWNER, STRING.compile(" uuid_from_string('cast' + " + SPELL_SLOT + ") ")))
+                .addAction(DeactivateAction.make("throw", ACTIVE))
+                .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_CAN_CAST), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL), Map.of(), Map.of()))
+
+                // grab: the looked at block, if liftable and the player may break it (no drops: it comes back as a block)
+                .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_MANA_COST), Map.of(), Map.of(), Map.of()))
+                .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_COOLDOWN_COST), Map.of(), Map.of(), Map.of()))
+                .addAction(LookAtTargetAction.make(ACTIVE, OWNER, DOUBLE.reference("range"), 0F, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, "grab", "", "").withBlockFace("face"))
+                .addAction(GetBlockAction.make("grab", BLOCK_HIT, "block_id", "", ""))
+                .addAction(CheckTagAction.make("grab", BuiltInRegistries.BLOCK.key().location().toString(), STRING.reference("liftable_tag"), STRING.reference("block_id")))
+                .addAction(PlayerHarvestBlockAction.make("grab", OWNER, BLOCK_HIT, Direction.UP).withDrops(FALSE))
+                .addAction(GetBlockAction.make("grab", BLOCK_HIT, "", "", "is_air"))
+                .addAction(BooleanActivationAction.make("grab", "grabbed", BOOLEAN.reference("is_air"), TRUE, FALSE))
+                .addAction(CallFunctionAction.make("grabbed", getFunction(SpellFunctions.BURN_MANA_COST), Map.of(), Map.of(), Map.of()))
+                .addAction(PutVarAction.makeTag("grabbed", gripDisplayTag, "display_tag"))
+                .addAction(SpawnEntityAction.make("grabbed", "display", SpellsUtil.objectToString(EntityType.BLOCK_DISPLAY, BuiltInRegistries.ENTITY_TYPE), BLOCK_HIT, ZERO_VEC3, ZERO_VEC3, TAG.compile(" put_nbt_tag(display_tag, 'block_state', put_nbt_string(new_tag(), 'Name', block_id)) ")))
+                .addAction(GetEntityUUIDAction.make("grabbed", "display", "display_uuid"))
+                // remembered on the player (per slot), so the next cast can throw it and the cast's end can put it down
+                .addAction(ApplyEntityExtraTagAction.make("grabbed", OWNER, TAG.compile(" put_nbt_tag(new_tag(), " + gripKey + ", put_nbt_string(put_nbt_string(new_tag(), 'block', block_id), 'display', display_uuid)) ")))
+                .addAction(CallFunctionAction.make("grabbed", getFunction(SpellFunctions.START_CAST), Map.of("grabbed", ACTIVE_INTERNAL), Map.of(), Map.of()))
+                .addAction(GetPositionAction.make("grabbed", BLOCK_HIT, "block_center"))
+                .addAction(PutVarAction.makeVec3("grabbed", VEC3.compile(" block_center + face * pull_distance "), "pull_pos"))
+                // next tick, so the client has seen the display at the block's place first and smooths the way out
+                .addAction(AddDelayedSpellAction.make("grabbed", OWNER, "pull", INT.immediate(1), gripLoopUuid, gripLoopEvents, List.of(SPELL_SLOT.name, "display_uuid", "pull_pos")))
+                .addAction(PlaySoundAction.make("grabbed", BLOCK_HIT, SoundEvents.STONE_BREAK, ONE_D, ONE_D))
+                .addAction(fxBurst("grabbed", BLOCK_HIT, gripColors, 14, 0.12, 0.0, 14, 0.02))
+
+                .addAction(EntityUUIDTargetAction.make("pull", "display", STRING.reference("display_uuid")))
+                .addAction(PositionToTargetAction.make("pull", "pull_target", VEC3.reference("pull_pos")))
+                .addAction(TeleportToAction.make("pull", "display", "pull_target"))
+                .addAction(AddDelayedSpellAction.make("pull", HOLDER, "hold", INT.immediate(10), gripLoopUuid, gripLoopEvents, List.of(SPELL_SLOT.name, "display_uuid")))
+
+                // held: every tick, as long as the cast goes on, the block floats in front of the player
+                .addAction(CheckHasDelayedSpellAction.make("hold", HOLDER, STRING.compile(" uuid_from_string('cast' + " + SPELL_SLOT + ") ")))
+                .addAction(EntityUUIDTargetAction.make("hold", "display", STRING.reference("display_uuid")))
+                .addAction(ApplyEntityTagAction.make("hold", "display", TAG.immediate(gripHoldTag)))
+                .addAction(GetEntityEyePositionAction.make("hold", HOLDER, "eye"))
+                .addAction(GetPositionAction.make("hold", "eye", "eye_pos"))
+                .addAction(GetEntityPositionDirectionMotionAction.make("hold", HOLDER, "", "look", ""))
+                .addAction(PositionToTargetAction.make("hold", "hold_target", VEC3.compile(" eye_pos + look * hold_distance ")))
+                .addAction(TeleportToAction.make("hold", "display", "hold_target"))
+                .addAction(AddDelayedSpellAction.make("hold", HOLDER, "hold", INT.immediate(1), gripLoopUuid, gripLoopEvents, List.of(SPELL_SLOT.name, "display_uuid")))
+
+                // throw: ends the cast (forced, so "cast" does not put the block down), the block rides the projectile
+                .addAction(GetEntityExtraTagAction.make("throw", OWNER, "extra"))
+                .addAction(BooleanActivationAction.make("throw", "throw", BOOLEAN.compile(" nbt_contains(extra, " + gripKey + ") && nbt_contains(get_nbt_tag(extra, " + gripKey + "), 'block') "), FALSE, TRUE))
+                .addAction(PutVarAction.makeTag("throw", TAG.compile(" get_nbt_tag(extra, " + gripKey + ") "), "grip"))
+                .addAction(PutVarAction.makeString("throw", STRING.compile(" get_nbt_string(grip, 'block') "), "block_id"))
+                .addAction(PutVarAction.makeString("throw", STRING.compile(" get_nbt_string(grip, 'display') "), "display_uuid"))
+                .addAction(ApplyEntityExtraTagAction.make("throw", OWNER, TAG.compile(" put_nbt_tag(new_tag(), " + gripKey + ", new_tag()) ")))
+                .addAction(CallFunctionAction.make("throw", getFunction(SpellFunctions.FINISH_CAST), Map.of("throw", ACTIVE_INTERNAL), Map.of(), Map.of()))
+                .addAction(CallFunctionAction.make("throw", getFunction(SpellFunctions.SET_COOLDOWN_COST), Map.of("throw", ACTIVE_INTERNAL), Map.of(), Map.of()))
+                .addAction(ShootAction.make("throw", OWNER, DOUBLE.reference("speed"), ZERO_D, INT.immediate(100), "", "on_entity_hit", "", "projectile", null, List.of("block_id", "display_uuid"), "landed").withGravity(DOUBLE.reference("gravity")))
+                .addAction(EntityUUIDTargetAction.make("throw", "display", STRING.reference("display_uuid")))
+                .addAction(ApplyEntityTagAction.make("throw", "display", TAG.immediate(gripThrowTag)))
+                .addAction(MountAction.make("throw", "display", "projectile"))
+                .addAction(PlaySoundAction.make("throw", OWNER, SoundEvents.PLAYER_ATTACK_SWEEP, ONE_D, ONE_D))
+                .addAction(playAnimation("throw", OWNER, PlayerAnimations.STAB_BOTH, PlayerAnimations.STAB_BOTH_1P))
+
+                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PROTECTED_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets", OWNER.toString(), "_source")))
+                .addAction(SourcedDamageAction.make("on_entity_hit", ENTITY_HIT, DOUBLE.reference("damage"), PROJECTILE))
+
+                // any end of the flight: the block goes down a bit before where the projectile stopped
+                .addAction(CopyTargetsAction.make("landed", "player", OWNER))
+                .addAction(GetPositionAction.make("landed", HIT_POSITION, "place_pos"))
+                .addAction(GetEntityPositionDirectionMotionAction.make("landed", PROJECTILE, "", "", "projectile_motion"))
+                .addAction(PutVarAction.makeVec3("landed", VEC3.compile(" place_pos - normalize(projectile_motion) * 0.5 "), "place_pos"))
+                .addAction(ActivateAction.make("landed", "place_block"))
+
+                // the cast's delayed runs, unequip and leaving work on "player"
+                .addAction(CopyTargetsAction.make(CAST_FINISHED, "player", HOLDER))
+                .addAction(CopyTargetsAction.make(CAST_INTERRUPTED, "player", HOLDER))
+                .addAction(CopyTargetsAction.make(ON_UNEQUIP, "player", OWNER))
+                .addAction(CopyTargetsAction.make("owner_left", "player", HOLDER))
+                // cast time over (not forced by throwing): put the block down where it floats
+                .addAction(CallFunctionAction.make(CAST_FINISHED, getFunction(SpellFunctions.END_CAST), Map.of(CAST_FINISHED, ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
+                .addAction(CallFunctionAction.make(CAST_FINISHED, getFunction(SpellFunctions.SET_COOLDOWN_COST), Map.of(CAST_FINISHED, ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
+                .addAction(ActivateAction.make(CAST_FINISHED, "release"))
+                // damage: the block drops where it floats
+                .addAction(CallFunctionAction.make(CAST_INTERRUPTED, getFunction(SpellFunctions.INTERRUPT_CAST), Map.of(CAST_INTERRUPTED, ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
+                .addAction(CallFunctionAction.make(CAST_INTERRUPTED, getFunction(SpellFunctions.SET_COOLDOWN_COST), Map.of(CAST_INTERRUPTED, ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
+                .addAction(PlaySoundAction.make(CAST_INTERRUPTED, "player", SoundEvents.GLASS_BREAK, ONE_D, ONE_D))
+                .addAction(ActivateAction.make(CAST_INTERRUPTED, "release"))
+                // unequipped or the player left (logout, death, other dimension) while holding: same, without cooldown
+                .addAction(CallFunctionAction.make(ON_UNEQUIP, getFunction(SpellFunctions.INTERRUPT_CAST), Map.of(ON_UNEQUIP.toString(), ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
+                .addAction(ActivateAction.make(ON_UNEQUIP, "release"))
+                .addAction(CallFunctionAction.make("owner_left", getFunction(SpellFunctions.INTERRUPT_CAST), Map.of("owner_left", ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL), List.<CtxVar<?>>of(new CtxVar<>(BOOLEAN, "_interrupt_on_zero_damage", true))))
+                .addAction(ActivateAction.make("owner_left", "release"))
+
+                // release: whatever the player still holds goes down where it floats (once: the memory is cleared)
+                .addAction(GetEntityExtraTagAction.make("release", "player", "extra"))
+                .addAction(BooleanActivationAction.make("release", "release", BOOLEAN.compile(" nbt_contains(extra, " + gripKey + ") && nbt_contains(get_nbt_tag(extra, " + gripKey + "), 'block') "), FALSE, TRUE))
+                .addAction(PutVarAction.makeTag("release", TAG.compile(" get_nbt_tag(extra, " + gripKey + ") "), "grip"))
+                .addAction(PutVarAction.makeString("release", STRING.compile(" get_nbt_string(grip, 'block') "), "block_id"))
+                .addAction(PutVarAction.makeString("release", STRING.compile(" get_nbt_string(grip, 'display') "), "display_uuid"))
+                .addAction(ApplyEntityExtraTagAction.make("release", "player", TAG.compile(" put_nbt_tag(new_tag(), " + gripKey + ", new_tag()) ")))
+                // where the block floats; the player's eyes if the display is gone (eg. unloaded)
+                .addAction(GetEntityEyePositionAction.make("release", "player", "eye"))
+                .addAction(GetPositionAction.make("release", "eye", "place_pos"))
+                .addAction(EntityUUIDTargetAction.make("release", "display", STRING.reference("display_uuid")))
+                .addAction(GetPositionAction.make("release", "display", "place_pos"))
+                .addAction(ActivateAction.make("release", "place_block"))
+
+                // place_block: the display goes, the block is placed at place_pos as "player" - or drops as an item if it can't be
+                .addAction(EntityUUIDTargetAction.make("place_block", "display", STRING.reference("display_uuid")))
+                .addAction(KillEntityAction.make("place_block", "display"))
+                .addAction(PositionToTargetAction.make("place_block", "place", VEC3.reference("place_pos")))
+                .addAction(PlayerPlaceBlockAction.make("place_block", "player", "place", STRING.reference("block_id")))
+                .addAction(GetBlockAction.make("place_block", "place", "placed_block", "", ""))
+                .addAction(BooleanActivationAction.make("place_block", "placed", BOOLEAN.compile(" placed_block == block_id "), TRUE, FALSE))
+                .addAction(BooleanActivationAction.make("place_block", "drop", BOOLEAN.compile(" placed_block != block_id "), TRUE, FALSE))
+                .addAction(PlaySoundAction.make("placed", "place", SoundEvents.STONE_PLACE, ONE_D, ONE_D))
+                .addAction(fxBurst("placed", "place", gripColors, 12, 0.1, 0.0, 12, 0.02))
+                .addAction(SpawnEntityAction.make("drop", "dropped", SpellsUtil.objectToString(EntityType.ITEM, BuiltInRegistries.ENTITY_TYPE), "place", ZERO_VEC3, ZERO_VEC3, TAG.compile(" put_nbt_tag(new_tag(), 'Item', put_nbt_int(put_nbt_string(new_tag(), 'id', block_id), 'count', 1)) ")))
+                .addEventHook(ACTIVE)
+                .addEventHook(ON_UNEQUIP)
+                .addTooltip(Component.translatable(Spells.KEY_STONE_GRIP_DESC))
         );
 
         ResourceLocation petrifyResistRL = BuiltInRegistries.MOB_EFFECT.getKey(MobEffects.DAMAGE_RESISTANCE.value());

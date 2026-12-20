@@ -125,7 +125,20 @@
                       "bookshelves": 20
                     }
                   ],
-                  "n8/child_nodes": []
+                  "n8/child_nodes": [
+                    {
+                      "n1/node_id": "spells_and_shields:stone_grip",
+                      "n2/spell_id": "spells_and_shields:stone_grip",
+                      "n4/level_cost": 25,
+                      "n6/learn_requirements": [
+                        {
+                          "type": "spells_and_shields:bookshelves",
+                          "bookshelves": 24
+                        }
+                      ],
+                      "n8/child_nodes": []
+                    }
+                  ]
                 },
                 {
                   "n1/node_id": "spells_and_shields:evoker_fangs",

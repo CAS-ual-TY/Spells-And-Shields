@@ -198,6 +198,8 @@ public class SpellTrees
                 .add(spellGetter.apply(Spells.SPIT_METAL)).levelCost(10).learnRequirements(bookshelves(12))
                 .add(spellGetter.apply(Spells.TREMOR)).levelCost(15).learnRequirements(bookshelves(16))
                 .add(spellGetter.apply(Spells.MAGNETISM)).levelCost(20).learnRequirements(bookshelves(20))
+                .add(spellGetter.apply(Spells.STONE_GRIP)).levelCost(25).learnRequirements(bookshelves(24))
+                .leaf()
                 .leaf()
                 .add(spellGetter.apply(Spells.EVOKER_FANGS)).levelCost(20).learnRequirements(bookshelves(20))
                 .leaf()

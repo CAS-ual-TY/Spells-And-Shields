@@ -1,0 +1,906 @@
+{
+  "s1/title": {
+    "translate": "spell.spells_and_shields.stone_grip"
+  },
+  "s2/icon": {
+    "type": "spells_and_shields:item",
+    "item": {
+      "count": 1,
+      "id": "minecraft:cobblestone"
+    }
+  },
+  "s3/tooltip": [
+    {
+      "extra": [
+        ": ",
+        {
+          "color": "yellow",
+          "text": "{keybind}"
+        }
+      ],
+      "translate": "controls.keybinds.title"
+    },
+    "{bar:mana:mana_cost}{bar_half:mana_half:mana_cost}",
+    {
+      "color": "gray",
+      "extra": [
+        {
+          "translate": "spells_and_shields.tooltip.cast_time",
+          "with": [
+            "{icon:clock} {sec:cast_time}s"
+          ]
+        }
+      ],
+      "text": "{nonzero:cast_time}"
+    },
+    {
+      "color": "gray",
+      "extra": [
+        {
+          "translate": "spells_and_shields.tooltip.cooldown",
+          "with": [
+            "{icon:clock} {sec:cooldown}s"
+          ]
+        }
+      ],
+      "text": "{nonzero:cooldown}"
+    },
+    {
+      "translate": "spell.spells_and_shields.stone_grip.desc"
+    }
+  ],
+  "s4/spell_parameters": [
+    {
+      "type": "spells_and_shields:double",
+      "value": 5.0,
+      "var/name": "mana_cost"
+    },
+    {
+      "type": "spells_and_shields:int",
+      "value": 200,
+      "var/name": "cast_time"
+    },
+    {
+      "type": "spells_and_shields:double",
+      "value": 5.0,
+      "var/name": "damage"
+    },
+    {
+      "type": "spells_and_shields:double",
+      "value": 2.0,
+      "var/name": "speed"
+    },
+    {
+      "type": "spells_and_shields:double",
+      "value": 0.05,
+      "var/name": "gravity"
+    },
+    {
+      "type": "spells_and_shields:double",
+      "value": 5.0,
+      "var/name": "range"
+    },
+    {
+      "type": "spells_and_shields:double",
+      "value": 1.0,
+      "var/name": "pull_distance"
+    },
+    {
+      "type": "spells_and_shields:double",
+      "value": 2.0,
+      "var/name": "hold_distance"
+    },
+    {
+      "type": "spells_and_shields:string",
+      "value": "spells_and_shields:stone_grip_liftable",
+      "var/name": "liftable_tag"
+    },
+    {
+      "type": "spells_and_shields:int",
+      "value": 0,
+      "var/name": "cooldown"
+    }
+  ],
+  "s5/spell_events": {
+    "active": "active",
+    "on_unequip": "on_unequip"
+  },
+  "s6/spell_actions": [
+    {
+      "type": "spells_and_shields:activate",
+      "a/to_activate": "throw",
+      "activation": "active"
+    },
+    {
+      "type": "spells_and_shields:check_has_delayed_spell",
+      "activation": "throw",
+      "d/string/uuid": "<< uuid_from_string('cast' + spell_slot) >>",
+      "t/target": "owner"
+    },
+    {
+      "type": "spells_and_shields:deactivate",
+      "a/to_deactivate": "active",
+      "activation": "throw"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "active",
+      "activations": {
+        "active": "_active"
+      },
+      "function": "spells_and_shields:check_can_cast"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "active",
+      "function": "spells_and_shields:has_mana_cost"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "active",
+      "function": "spells_and_shields:has_cooldown_cost"
+    },
+    {
+      "type": "spells_and_shields:look_at_target",
+      "a/block_hit_activation": "grab",
+      "activation": "active",
+      "d/double/range": "<<range>>",
+      "t/source": "owner",
+      "var/block_face": "face"
+    },
+    {
+      "type": "spells_and_shields:get_block",
+      "activation": "grab",
+      "t/target": "block_hit",
+      "var/block": "block_id"
+    },
+    {
+      "type": "spells_and_shields:check_tag",
+      "activation": "grab",
+      "d/string/entry_id": "<<block_id>>",
+      "d/string/tag": "<<liftable_tag>>",
+      "string/registry_id": "minecraft:block"
+    },
+    {
+      "type": "spells_and_shields:player_harvest_block",
+      "activation": "grab",
+      "d/boolean/drops": false,
+      "t/source": "owner",
+      "ts/blocks": "block_hit"
+    },
+    {
+      "type": "spells_and_shields:get_block",
+      "activation": "grab",
+      "t/target": "block_hit",
+      "var/is_air": "is_air"
+    },
+    {
+      "type": "spells_and_shields:boolean_activation",
+      "a/to_activate": "grabbed",
+      "activation": "grab",
+      "d/boolean/input": "<<is_air>>"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "grabbed",
+      "function": "spells_and_shields:burn_mana_cost"
+    },
+    {
+      "type": "spells_and_shields:put_tag",
+      "activation": "grabbed",
+      "d/tag/source": {
+        "teleport_duration": 10,
+        "transformation": {
+          "left_rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "right_rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "translation": [
+            -0.5,
+            -0.5,
+            -0.5
+          ]
+        }
+      },
+      "var/result": "display_tag"
+    },
+    {
+      "type": "spells_and_shields:spawn_entity",
+      "activation": "grabbed",
+      "d/string/entity_type": "minecraft:block_display",
+      "d/tag/tag": "<< put_nbt_tag(display_tag, 'block_state', put_nbt_string(new_tag(), 'Name', block_id)) >>",
+      "d/vec3/direction": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "t/position": "block_hit",
+      "td/entity": "display"
+    },
+    {
+      "type": "spells_and_shields:get_entity_uuid",
+      "activation": "grabbed",
+      "t/source": "display",
+      "var/uuid": "display_uuid"
+    },
+    {
+      "type": "spells_and_shields:apply_entity_extra_tag",
+      "activation": "grabbed",
+      "d/tag/tag": "<< put_nbt_tag(new_tag(),  'stone_grip_' + spell_slot , put_nbt_string(put_nbt_string(new_tag(), 'block', block_id), 'display', display_uuid)) >>",
+      "ts/targets": "owner"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "grabbed",
+      "activations": {
+        "grabbed": "_active"
+      },
+      "function": "spells_and_shields:start_cast"
+    },
+    {
+      "type": "spells_and_shields:get_position",
+      "activation": "grabbed",
+      "t/source": "block_hit",
+      "var/position": "block_center"
+    },
+    {
+      "type": "spells_and_shields:put_vec3",
+      "activation": "grabbed",
+      "d/vec3/source": "<< block_center + face * pull_distance >>",
+      "var/result": "pull_pos"
+    },
+    {
+      "type": "spells_and_shields:add_delayed_spell",
+      "activation": "grabbed",
+      "ad/on_remove": "pull",
+      "captured_variables": [
+        "spell_slot",
+        "display_uuid",
+        "pull_pos"
+      ],
+      "d/int/tick_time": 1,
+      "events_map": {
+        "holder_unloaded": "owner_left",
+        "owner_left_dimension": "owner_left"
+      },
+      "ts/targets": "owner"
+    },
+    {
+      "type": "spells_and_shields:play_sound",
+      "activation": "grabbed",
+      "d/string/sound_event": "minecraft:block.stone.break",
+      "ts/targets": "block_hit"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "grabbed",
+      "activations": {
+        "grabbed": "_active"
+      },
+      "function": "spells_and_shields:fx_burst",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "6B4F2A",
+          "var/name": "fx_color_from"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "8A8A8A",
+          "var/name": "fx_color_to"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 14,
+          "var/name": "fx_count"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 14,
+          "var/name": "fx_lifetime"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.12,
+          "var/name": "fx_speed"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.0,
+          "var/name": "fx_y_offset"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.02,
+          "var/name": "fx_gravity"
+        }
+      ],
+      "targets": {
+        "block_hit": "_target"
+      }
+    },
+    {
+      "type": "spells_and_shields:entity_uuid_target",
+      "activation": "pull",
+      "d/string/uuid": "<<display_uuid>>",
+      "td/destination": "display"
+    },
+    {
+      "type": "spells_and_shields:position_to_target",
+      "activation": "pull",
+      "d/vec3/position": "<<pull_pos>>",
+      "td/result": "pull_target"
+    },
+    {
+      "type": "spells_and_shields:teleport_to",
+      "activation": "pull",
+      "t/position": "pull_target",
+      "ts/targets": "display"
+    },
+    {
+      "type": "spells_and_shields:add_delayed_spell",
+      "activation": "pull",
+      "ad/on_remove": "hold",
+      "captured_variables": [
+        "spell_slot",
+        "display_uuid"
+      ],
+      "d/int/tick_time": 10,
+      "events_map": {
+        "holder_unloaded": "owner_left",
+        "owner_left_dimension": "owner_left"
+      },
+      "ts/targets": "holder"
+    },
+    {
+      "type": "spells_and_shields:check_has_delayed_spell",
+      "activation": "hold",
+      "d/string/uuid": "<< uuid_from_string('cast' + spell_slot) >>",
+      "t/target": "holder"
+    },
+    {
+      "type": "spells_and_shields:entity_uuid_target",
+      "activation": "hold",
+      "d/string/uuid": "<<display_uuid>>",
+      "td/destination": "display"
+    },
+    {
+      "type": "spells_and_shields:apply_entity_tag",
+      "activation": "hold",
+      "d/tag/tag": {
+        "teleport_duration": 3
+      },
+      "ts/targets": "display"
+    },
+    {
+      "type": "spells_and_shields:get_entity_eye_position",
+      "activation": "hold",
+      "t/source": "holder",
+      "td/eye_position": "eye"
+    },
+    {
+      "type": "spells_and_shields:get_position",
+      "activation": "hold",
+      "t/source": "eye",
+      "var/position": "eye_pos"
+    },
+    {
+      "type": "spells_and_shields:get_entity_position_direction",
+      "activation": "hold",
+      "t/source": "holder",
+      "var/direction": "look"
+    },
+    {
+      "type": "spells_and_shields:position_to_target",
+      "activation": "hold",
+      "d/vec3/position": "<< eye_pos + look * hold_distance >>",
+      "td/result": "hold_target"
+    },
+    {
+      "type": "spells_and_shields:teleport_to",
+      "activation": "hold",
+      "t/position": "hold_target",
+      "ts/targets": "display"
+    },
+    {
+      "type": "spells_and_shields:add_delayed_spell",
+      "activation": "hold",
+      "ad/on_remove": "hold",
+      "captured_variables": [
+        "spell_slot",
+        "display_uuid"
+      ],
+      "d/int/tick_time": 1,
+      "events_map": {
+        "holder_unloaded": "owner_left",
+        "owner_left_dimension": "owner_left"
+      },
+      "ts/targets": "holder"
+    },
+    {
+      "type": "spells_and_shields:get_entity_extra_tag",
+      "activation": "throw",
+      "t/source": "owner",
+      "var/tag": "extra"
+    },
+    {
+      "type": "spells_and_shields:boolean_activation",
+      "a/to_activate": "throw",
+      "activation": "throw",
+      "d/boolean/activate_if_true": false,
+      "d/boolean/deactivate_if_false": true,
+      "d/boolean/input": "<< nbt_contains(extra,  'stone_grip_' + spell_slot ) && nbt_contains(get_nbt_tag(extra,  'stone_grip_' + spell_slot ), 'block') >>"
+    },
+    {
+      "type": "spells_and_shields:put_tag",
+      "activation": "throw",
+      "d/tag/source": "<< get_nbt_tag(extra,  'stone_grip_' + spell_slot ) >>",
+      "var/result": "grip"
+    },
+    {
+      "type": "spells_and_shields:put_string",
+      "activation": "throw",
+      "d/string/source": "<< get_nbt_string(grip, 'block') >>",
+      "var/result": "block_id"
+    },
+    {
+      "type": "spells_and_shields:put_string",
+      "activation": "throw",
+      "d/string/source": "<< get_nbt_string(grip, 'display') >>",
+      "var/result": "display_uuid"
+    },
+    {
+      "type": "spells_and_shields:apply_entity_extra_tag",
+      "activation": "throw",
+      "d/tag/tag": "<< put_nbt_tag(new_tag(),  'stone_grip_' + spell_slot , new_tag()) >>",
+      "ts/targets": "owner"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "throw",
+      "activations": {
+        "throw": "_active"
+      },
+      "function": "spells_and_shields:finish_cast"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "throw",
+      "activations": {
+        "throw": "_active"
+      },
+      "function": "spells_and_shields:set_cooldown_cost"
+    },
+    {
+      "type": "spells_and_shields:shoot",
+      "activation": "throw",
+      "ad/entity_hit_activation": "on_entity_hit",
+      "ad/hit_activation": "landed",
+      "captured_variables": [
+        "block_id",
+        "display_uuid"
+      ],
+      "d/double/gravity": "<<gravity>>",
+      "d/double/velocity": "<<speed>>",
+      "d/int/timeout": 100,
+      "t/source": "owner",
+      "td/projectile": "projectile"
+    },
+    {
+      "type": "spells_and_shields:entity_uuid_target",
+      "activation": "throw",
+      "d/string/uuid": "<<display_uuid>>",
+      "td/destination": "display"
+    },
+    {
+      "type": "spells_and_shields:apply_entity_tag",
+      "activation": "throw",
+      "d/tag/tag": {
+        "transformation": {
+          "left_rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "right_rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "translation": [
+            -0.5,
+            -0.75,
+            -0.5
+          ]
+        }
+      },
+      "ts/targets": "display"
+    },
+    {
+      "type": "spells_and_shields:mount",
+      "activation": "throw",
+      "t/vehicle": "projectile",
+      "ts/targets": "display"
+    },
+    {
+      "type": "spells_and_shields:play_sound",
+      "activation": "throw",
+      "d/string/sound_event": "minecraft:entity.player.attack.sweep",
+      "ts/targets": "owner"
+    },
+    {
+      "type": "spells_and_shields:play_animation",
+      "activation": "throw",
+      "d/string/first_person_animation": "spells_and_shields:stab_both_1p",
+      "d/string/third_person_animation": "spells_and_shields:stab_both",
+      "ts/targets": "owner"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "on_entity_hit",
+      "activations": {
+        "on_entity_hit": "_active"
+      },
+      "function": "spells_and_shields:filter_protected_targets",
+      "targets": {
+        "entity_hit": "_targets",
+        "owner": "_source"
+      }
+    },
+    {
+      "type": "spells_and_shields:sourced_damage",
+      "activation": "on_entity_hit",
+      "d/double/damage": "<<damage>>",
+      "t/source": "projectile",
+      "ts/targets": "entity_hit"
+    },
+    {
+      "type": "spells_and_shields:copy_targets",
+      "activation": "landed",
+      "td/destination": "player",
+      "ts/source": "owner"
+    },
+    {
+      "type": "spells_and_shields:get_position",
+      "activation": "landed",
+      "t/source": "hit_position",
+      "var/position": "place_pos"
+    },
+    {
+      "type": "spells_and_shields:get_entity_position_direction",
+      "activation": "landed",
+      "t/source": "projectile",
+      "var/motion": "projectile_motion"
+    },
+    {
+      "type": "spells_and_shields:put_vec3",
+      "activation": "landed",
+      "d/vec3/source": "<< place_pos - normalize(projectile_motion) * 0.5 >>",
+      "var/result": "place_pos"
+    },
+    {
+      "type": "spells_and_shields:activate",
+      "a/to_activate": "place_block",
+      "activation": "landed"
+    },
+    {
+      "type": "spells_and_shields:copy_targets",
+      "activation": "cast",
+      "td/destination": "player",
+      "ts/source": "holder"
+    },
+    {
+      "type": "spells_and_shields:copy_targets",
+      "activation": "interrupted",
+      "td/destination": "player",
+      "ts/source": "holder"
+    },
+    {
+      "type": "spells_and_shields:copy_targets",
+      "activation": "on_unequip",
+      "td/destination": "player",
+      "ts/source": "owner"
+    },
+    {
+      "type": "spells_and_shields:copy_targets",
+      "activation": "owner_left",
+      "td/destination": "player",
+      "ts/source": "holder"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "cast",
+      "activations": {
+        "cast": "_active"
+      },
+      "function": "spells_and_shields:end_cast",
+      "targets": {
+        "player": "_owner"
+      }
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "cast",
+      "activations": {
+        "cast": "_active"
+      },
+      "function": "spells_and_shields:set_cooldown_cost",
+      "targets": {
+        "player": "_owner"
+      }
+    },
+    {
+      "type": "spells_and_shields:activate",
+      "a/to_activate": "release",
+      "activation": "cast"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "interrupted",
+      "activations": {
+        "interrupted": "_active"
+      },
+      "function": "spells_and_shields:interrupt_cast",
+      "targets": {
+        "player": "_owner"
+      }
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "interrupted",
+      "activations": {
+        "interrupted": "_active"
+      },
+      "function": "spells_and_shields:set_cooldown_cost",
+      "targets": {
+        "player": "_owner"
+      }
+    },
+    {
+      "type": "spells_and_shields:play_sound",
+      "activation": "interrupted",
+      "d/string/sound_event": "minecraft:block.glass.break",
+      "ts/targets": "player"
+    },
+    {
+      "type": "spells_and_shields:activate",
+      "a/to_activate": "release",
+      "activation": "interrupted"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "on_unequip",
+      "activations": {
+        "on_unequip": "_active"
+      },
+      "function": "spells_and_shields:interrupt_cast",
+      "targets": {
+        "player": "_owner"
+      }
+    },
+    {
+      "type": "spells_and_shields:activate",
+      "a/to_activate": "release",
+      "activation": "on_unequip"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "owner_left",
+      "activations": {
+        "owner_left": "_active"
+      },
+      "function": "spells_and_shields:interrupt_cast",
+      "parameters": [
+        {
+          "type": "spells_and_shields:boolean",
+          "value": true,
+          "var/name": "_interrupt_on_zero_damage"
+        }
+      ],
+      "targets": {
+        "player": "_owner"
+      }
+    },
+    {
+      "type": "spells_and_shields:activate",
+      "a/to_activate": "release",
+      "activation": "owner_left"
+    },
+    {
+      "type": "spells_and_shields:get_entity_extra_tag",
+      "activation": "release",
+      "t/source": "player",
+      "var/tag": "extra"
+    },
+    {
+      "type": "spells_and_shields:boolean_activation",
+      "a/to_activate": "release",
+      "activation": "release",
+      "d/boolean/activate_if_true": false,
+      "d/boolean/deactivate_if_false": true,
+      "d/boolean/input": "<< nbt_contains(extra,  'stone_grip_' + spell_slot ) && nbt_contains(get_nbt_tag(extra,  'stone_grip_' + spell_slot ), 'block') >>"
+    },
+    {
+      "type": "spells_and_shields:put_tag",
+      "activation": "release",
+      "d/tag/source": "<< get_nbt_tag(extra,  'stone_grip_' + spell_slot ) >>",
+      "var/result": "grip"
+    },
+    {
+      "type": "spells_and_shields:put_string",
+      "activation": "release",
+      "d/string/source": "<< get_nbt_string(grip, 'block') >>",
+      "var/result": "block_id"
+    },
+    {
+      "type": "spells_and_shields:put_string",
+      "activation": "release",
+      "d/string/source": "<< get_nbt_string(grip, 'display') >>",
+      "var/result": "display_uuid"
+    },
+    {
+      "type": "spells_and_shields:apply_entity_extra_tag",
+      "activation": "release",
+      "d/tag/tag": "<< put_nbt_tag(new_tag(),  'stone_grip_' + spell_slot , new_tag()) >>",
+      "ts/targets": "player"
+    },
+    {
+      "type": "spells_and_shields:get_entity_eye_position",
+      "activation": "release",
+      "t/source": "player",
+      "td/eye_position": "eye"
+    },
+    {
+      "type": "spells_and_shields:get_position",
+      "activation": "release",
+      "t/source": "eye",
+      "var/position": "place_pos"
+    },
+    {
+      "type": "spells_and_shields:entity_uuid_target",
+      "activation": "release",
+      "d/string/uuid": "<<display_uuid>>",
+      "td/destination": "display"
+    },
+    {
+      "type": "spells_and_shields:get_position",
+      "activation": "release",
+      "t/source": "display",
+      "var/position": "place_pos"
+    },
+    {
+      "type": "spells_and_shields:activate",
+      "a/to_activate": "place_block",
+      "activation": "release"
+    },
+    {
+      "type": "spells_and_shields:entity_uuid_target",
+      "activation": "place_block",
+      "d/string/uuid": "<<display_uuid>>",
+      "td/destination": "display"
+    },
+    {
+      "type": "spells_and_shields:kill_entity",
+      "activation": "place_block",
+      "ts/targets": "display"
+    },
+    {
+      "type": "spells_and_shields:position_to_target",
+      "activation": "place_block",
+      "d/vec3/position": "<<place_pos>>",
+      "td/result": "place"
+    },
+    {
+      "type": "spells_and_shields:player_place_block",
+      "activation": "place_block",
+      "d/string/block": "<<block_id>>",
+      "t/source": "player",
+      "ts/blocks": "place"
+    },
+    {
+      "type": "spells_and_shields:get_block",
+      "activation": "place_block",
+      "t/target": "place",
+      "var/block": "placed_block"
+    },
+    {
+      "type": "spells_and_shields:boolean_activation",
+      "a/to_activate": "placed",
+      "activation": "place_block",
+      "d/boolean/input": "<< placed_block == block_id >>"
+    },
+    {
+      "type": "spells_and_shields:boolean_activation",
+      "a/to_activate": "drop",
+      "activation": "place_block",
+      "d/boolean/input": "<< placed_block != block_id >>"
+    },
+    {
+      "type": "spells_and_shields:play_sound",
+      "activation": "placed",
+      "d/string/sound_event": "minecraft:block.stone.place",
+      "ts/targets": "place"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "placed",
+      "activations": {
+        "placed": "_active"
+      },
+      "function": "spells_and_shields:fx_burst",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "6B4F2A",
+          "var/name": "fx_color_from"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "8A8A8A",
+          "var/name": "fx_color_to"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 12,
+          "var/name": "fx_count"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 12,
+          "var/name": "fx_lifetime"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.1,
+          "var/name": "fx_speed"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.0,
+          "var/name": "fx_y_offset"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.02,
+          "var/name": "fx_gravity"
+        }
+      ],
+      "targets": {
+        "place": "_target"
+      }
+    },
+    {
+      "type": "spells_and_shields:spawn_entity",
+      "activation": "drop",
+      "d/string/entity_type": "minecraft:item",
+      "d/tag/tag": "<< put_nbt_tag(new_tag(), 'Item', put_nbt_int(put_nbt_string(new_tag(), 'id', block_id), 'count', 1)) >>",
+      "d/vec3/direction": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "t/position": "place",
+      "td/entity": "dropped"
+    }
+  ]
+}

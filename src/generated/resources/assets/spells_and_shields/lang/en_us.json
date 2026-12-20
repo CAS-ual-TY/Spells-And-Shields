@@ -203,6 +203,8 @@
   "spell.spells_and_shields.silence_target.desc": "Silence the target you are looking at within a certain range.",
   "spell.spells_and_shields.spit_metal": "Spit Metal",
   "spell.spells_and_shields.spit_metal.desc": "Spit a nugget that deals damage (from your hand).",
+  "spell.spells_and_shields.stone_grip": "Stone Grip",
+  "spell.spells_and_shields.stone_grip.desc": "Pull a block out of the ground and hold it in front of you. Cast again to throw it. It lands as a block again.",
   "spell.spells_and_shields.summon_animal": "Summon Animal",
   "spell.spells_and_shields.summon_animal.desc": "Create life based on the item in your hand.",
   "spell.spells_and_shields.summon_blaze": "Summon Blaze",

@@ -357,6 +357,10 @@ public class Spells
     public static final String KEY_MAGNETISM = key(MAGNETISM);
     public static final String KEY_MAGNETISM_DESC = descKey(MAGNETISM);
 
+    public static final ResourceLocation STONE_GRIP = rl("stone_grip");
+    public static final String KEY_STONE_GRIP = key(STONE_GRIP);
+    public static final String KEY_STONE_GRIP_DESC = descKey(STONE_GRIP);
+
     public static final ResourceLocation PETRIFY = rl("petrify");
     public static final String KEY_PETRIFY = key(PETRIFY);
     public static final String KEY_PETRIFY_DESC = descKey(PETRIFY);
