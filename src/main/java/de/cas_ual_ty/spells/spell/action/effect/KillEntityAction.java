@@ -9,9 +9,13 @@ import de.cas_ual_ty.spells.spell.action.base.AffectTypeAction;
 import de.cas_ual_ty.spells.spell.context.SpellContext;
 import de.cas_ual_ty.spells.spell.context.TargetGroup;
 import de.cas_ual_ty.spells.spell.target.ITargetType;
-import de.cas_ual_ty.spells.spell.target.LivingEntityTarget;
+import de.cas_ual_ty.spells.spell.target.EntityTarget;
 
-public class KillEntityAction extends AffectTypeAction<LivingEntityTarget>
+/**
+ * Kills entities via {@link net.minecraft.world.entity.Entity#kill()}: living entities die (drops, death message),
+ * other entities (items, display entities, projectiles...) are just removed.
+ */
+public class KillEntityAction extends AffectTypeAction<EntityTarget>
 {
     public static Codec<KillEntityAction> makeCodec(SpellActionType<KillEntityAction> type)
     {
@@ -42,13 +46,13 @@ public class KillEntityAction extends AffectTypeAction<LivingEntityTarget>
     }
 
     @Override
-    public ITargetType<LivingEntityTarget> getAffectedType()
+    public ITargetType<EntityTarget> getAffectedType()
     {
-        return TargetTypes.LIVING_ENTITY.get();
+        return TargetTypes.ENTITY.get();
     }
 
     @Override
-    public void affectTarget(SpellContext ctx, TargetGroup group, LivingEntityTarget target)
+    public void affectTarget(SpellContext ctx, TargetGroup group, EntityTarget target)
     {
         target.getEntity().kill();
     }

@@ -3,7 +3,9 @@ package de.cas_ual_ty.spells.spell.action.level;
 import de.cas_ual_ty.spells.spell.action.ActionCodecBuilder;
 import com.mojang.serialization.Codec;
 import de.cas_ual_ty.spells.SpellsUtil;
+import de.cas_ual_ty.spells.registers.CtxVarTypes;
 import de.cas_ual_ty.spells.registers.SpellActionTypes;
+import de.cas_ual_ty.spells.spell.variable.DynamicCtxVar;
 import de.cas_ual_ty.spells.registers.TargetTypes;
 import de.cas_ual_ty.spells.spell.action.ParamNames;
 import de.cas_ual_ty.spells.spell.action.SpellActionType;
@@ -30,13 +32,17 @@ public class PlayerHarvestBlockAction extends AffectSingleTypeAction<PlayerTarge
         var field1 = codecBuilder.field(sourceCodec());
         var field2 = codecBuilder.field(Codec.STRING.fieldOf(ParamNames.multiTarget("blocks")), PlayerHarvestBlockAction::getBlocks);
         var field3 = codecBuilder.optionalField(SpellsUtil.namedEnumCodec(Direction::byName, Direction::getName), "direction", Direction.UP, PlayerHarvestBlockAction::getDirection);
+        var field4 = codecBuilder.optionalField(CtxVarTypes.BOOLEAN.get().refCodec(), ParamNames.paramBoolean("drops"), CtxVarTypes.BOOLEAN.get().immediate(true), PlayerHarvestBlockAction::getDrops);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);
             var source = values.get(field1);
             var blocks = values.get(field2);
             var direction = values.get(field3);
-            return new PlayerHarvestBlockAction(type, activation, source, blocks, direction);
+            var drops = values.get(field4);
+            PlayerHarvestBlockAction action = new PlayerHarvestBlockAction(type, activation, source, blocks, direction);
+            action.drops = drops;
+            return action;
         });
     }
     
@@ -47,6 +53,8 @@ public class PlayerHarvestBlockAction extends AffectSingleTypeAction<PlayerTarge
     
     protected String blocks;
     protected Direction direction;
+    // false: the block is removed without drops (still only where the player may break it)
+    protected DynamicCtxVar<Boolean> drops = CtxVarTypes.BOOLEAN.get().immediate(true);
     
     public PlayerHarvestBlockAction(SpellActionType<?> type)
     {
@@ -69,6 +77,17 @@ public class PlayerHarvestBlockAction extends AffectSingleTypeAction<PlayerTarge
     {
         return direction;
     }
+
+    public DynamicCtxVar<Boolean> getDrops()
+    {
+        return drops;
+    }
+
+    public PlayerHarvestBlockAction withDrops(DynamicCtxVar<Boolean> drops)
+    {
+        this.drops = drops;
+        return this;
+    }
     
     @Override
     public ITargetType<PlayerTarget> getAffectedType()
@@ -82,6 +101,7 @@ public class PlayerHarvestBlockAction extends AffectSingleTypeAction<PlayerTarge
         if(playerTarget.getPlayer() instanceof ServerPlayer player)
         {
             Level level = ctx.level;
+            boolean drops = this.drops.getValue(ctx).orElse(true);
             
             ctx.getTargetGroup(blocks).forEachType(TargetTypes.POSITION.get(), positionTarget ->
             {
@@ -98,7 +118,14 @@ public class PlayerHarvestBlockAction extends AffectSingleTypeAction<PlayerTarge
                         !player.blockActionRestricted(level, pos, player.gameMode.getGameModeForPlayer()) &&
                         block.getDestroySpeed(level, pos) != -1F)
                 {
-                    player.gameMode.destroyBlock(pos);
+                    if(drops)
+                    {
+                        player.gameMode.destroyBlock(pos);
+                    }
+                    else if(!CommonHooks.fireBlockBreak(level, player.gameMode.getGameModeForPlayer(), player, pos, block).isCanceled())
+                    {
+                        level.destroyBlock(pos, false, player);
+                    }
                 }
             });
         }

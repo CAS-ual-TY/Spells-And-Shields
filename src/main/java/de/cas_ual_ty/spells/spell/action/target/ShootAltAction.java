@@ -44,6 +44,7 @@ public class ShootAltAction extends AffectSingleTypeAction<PositionTarget>
         var field10 = codecBuilder.field(Codec.STRING.optionalFieldOf(ParamNames.singleTarget("shooter")).xmap(o -> o.orElse(""), s -> s.isEmpty() ? Optional.empty() : Optional.of(s)), ShootAltAction::getShooter, ParamNames.singleTarget("shooter"), Codec.STRING, "");
         var field11 = codecBuilder.optionalField(Codec.STRING.listOf(), "captured_variables", List.of(), ShootAltAction::getCapturedVariables);
         var field12 = codecBuilder.optionalField(Codec.STRING, ParamNames.asynchronousActivation("hit_activation"), "", ShootAltAction::getHitActivation);
+        var field13 = codecBuilder.optionalField(CtxVarTypes.DOUBLE.get().refCodec(), ParamNames.paramDouble("gravity"), CtxVarTypes.DOUBLE.get().immediate(0D), ShootAltAction::getGravity);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);
@@ -59,7 +60,9 @@ public class ShootAltAction extends AffectSingleTypeAction<PositionTarget>
             var shooter = values.get(field10);
             var capturedVariables = values.get(field11);
             var hitActivation = values.get(field12);
-            return new ShootAltAction(type, activation, source, velocity, inaccuracy, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, particle, shooter, capturedVariables, hitActivation);
+            ShootAltAction action = new ShootAltAction(type, activation, source, velocity, inaccuracy, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, particle, shooter, capturedVariables, hitActivation);
+            action.gravity = values.get(field13);
+            return action;
         });
     }
 
@@ -99,6 +102,8 @@ public class ShootAltAction extends AffectSingleTypeAction<PositionTarget>
 
     protected List<String> capturedVariables;
     protected String hitActivation;
+    // blocks/tick² pulled down every tick, 0 = flies straight (arrows: 0.05)
+    protected DynamicCtxVar<Double> gravity = CtxVarTypes.DOUBLE.get().immediate(0D);
 
     public ShootAltAction(SpellActionType<?> type)
     {
@@ -171,6 +176,17 @@ public class ShootAltAction extends AffectSingleTypeAction<PositionTarget>
         return capturedVariables;
     }
 
+    public DynamicCtxVar<Double> getGravity()
+    {
+        return gravity;
+    }
+
+    public ShootAltAction withGravity(DynamicCtxVar<Double> gravity)
+    {
+        this.gravity = gravity;
+        return this;
+    }
+
     public String getHitActivation()
     {
         return hitActivation;
@@ -191,6 +207,7 @@ public class ShootAltAction extends AffectSingleTypeAction<PositionTarget>
                     {
                         e.setCapturedVariables(PackTagAction.packCapturedVariables(ctx, capturedVariables));
                         e.setHitActivation(hitActivation);
+                        e.setProjectileGravity(gravity.getValue(ctx).orElse(0D).floatValue());
                         ctx.getOrCreateTargetGroup(projectileDestination).addTargets(Target.of(e));
                     }
                 });

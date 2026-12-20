@@ -39,6 +39,7 @@ public class ShootAction extends AffectSingleTypeAction<EntityTarget>
         var field9 = codecBuilder.field(ParticleTypes.CODEC.optionalFieldOf("particle"), ShootAction::getParticle);
         var field10 = codecBuilder.optionalField(Codec.STRING.listOf(), "captured_variables", List.of(), ShootAction::getCapturedVariables);
         var field11 = codecBuilder.optionalField(Codec.STRING, ParamNames.asynchronousActivation("hit_activation"), "", ShootAction::getHitActivation);
+        var field12 = codecBuilder.optionalField(CtxVarTypes.DOUBLE.get().refCodec(), ParamNames.paramDouble("gravity"), CtxVarTypes.DOUBLE.get().immediate(0D), ShootAction::getGravity);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);
@@ -53,7 +54,9 @@ public class ShootAction extends AffectSingleTypeAction<EntityTarget>
             var particle = values.get(field9);
             var capturedVariables = values.get(field10);
             var hitActivation = values.get(field11);
-            return new ShootAction(type, activation, source, velocity, inaccuracy, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, particle, capturedVariables, hitActivation);
+            ShootAction action = new ShootAction(type, activation, source, velocity, inaccuracy, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, particle, capturedVariables, hitActivation);
+            action.gravity = values.get(field12);
+            return action;
         });
     }
 
@@ -91,6 +94,8 @@ public class ShootAction extends AffectSingleTypeAction<EntityTarget>
 
     protected List<String> capturedVariables;
     protected String hitActivation;
+    // blocks/tick² pulled down every tick, 0 = flies straight (arrows: 0.05)
+    protected DynamicCtxVar<Double> gravity = CtxVarTypes.DOUBLE.get().immediate(0D);
 
     public ShootAction(SpellActionType<?> type)
     {
@@ -157,6 +162,17 @@ public class ShootAction extends AffectSingleTypeAction<EntityTarget>
         return capturedVariables;
     }
 
+    public DynamicCtxVar<Double> getGravity()
+    {
+        return gravity;
+    }
+
+    public ShootAction withGravity(DynamicCtxVar<Double> gravity)
+    {
+        this.gravity = gravity;
+        return this;
+    }
+
     public String getHitActivation()
     {
         return hitActivation;
@@ -176,6 +192,7 @@ public class ShootAction extends AffectSingleTypeAction<EntityTarget>
                     {
                         e.setCapturedVariables(PackTagAction.packCapturedVariables(ctx, capturedVariables));
                         e.setHitActivation(hitActivation);
+                        e.setProjectileGravity(gravity.getValue(ctx).orElse(0D).floatValue());
                         ctx.getOrCreateTargetGroup(projectileDestination).addTargets(Target.of(e));
                     }
                 });

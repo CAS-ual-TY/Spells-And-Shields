@@ -16,6 +16,9 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -51,6 +54,9 @@ public class SpellProjectile extends AbstractHurtingProjectile
     // with hit_position always set - so a spell can react to "the projectile is done" in one place
     protected String hitActivation = "";
 
+    // pulled down by this much every tick (blocks/tick²), synced so the client predicts the same curve
+    protected static final EntityDataAccessor<Float> GRAVITY = SynchedEntityData.defineId(SpellProjectile.class, EntityDataSerializers.FLOAT);
+
     public SpellProjectile(EntityType<? extends SpellProjectile> entityType, Level level)
     {
         this(entityType, level, null, -1, null, null, null, null);
@@ -69,6 +75,23 @@ public class SpellProjectile extends AbstractHurtingProjectile
     }
 
     @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder)
+    {
+        super.defineSynchedData(builder);
+        builder.define(GRAVITY, 0F);
+    }
+
+    public float getProjectileGravity()
+    {
+        return entityData.get(GRAVITY);
+    }
+
+    public void setProjectileGravity(float gravity)
+    {
+        entityData.set(GRAVITY, gravity);
+    }
+
+    @Override
     protected float getInertia()
     {
         return 1F;
@@ -83,6 +106,13 @@ public class SpellProjectile extends AbstractHurtingProjectile
     @Override
     public void tick()
     {
+        float gravity = getProjectileGravity();
+
+        if(gravity != 0F)
+        {
+            setDeltaMovement(getDeltaMovement().add(0D, -gravity, 0D));
+        }
+
         super.tick();
 
         lockRotationToVelocity();
@@ -285,6 +315,7 @@ public class SpellProjectile extends AbstractHurtingProjectile
         nbt.putString("TimeoutActivation", timeoutActivation);
         nbt.put("CapturedVariables", capturedVariables);
         nbt.putString("HitActivation", hitActivation);
+        nbt.putFloat("Gravity", getProjectileGravity());
     }
 
     @Override
@@ -324,6 +355,7 @@ public class SpellProjectile extends AbstractHurtingProjectile
         timeoutActivation = nbt.getString("TimeoutActivation");
         capturedVariables = nbt.getCompound("CapturedVariables");
         hitActivation = nbt.getString("HitActivation");
+        setProjectileGravity(nbt.getFloat("Gravity"));
     }
 
     public static SpellProjectile shoot(Level level0, Vec3 position, Vec3 direction, @Nullable Entity source, SpellInstance spell, float velocity, float inaccuracy, int timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, ParticleOptions particle)

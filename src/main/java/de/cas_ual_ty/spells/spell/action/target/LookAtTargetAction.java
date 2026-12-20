@@ -17,6 +17,7 @@ import de.cas_ual_ty.spells.spell.target.ITargetType;
 import de.cas_ual_ty.spells.spell.target.Target;
 import de.cas_ual_ty.spells.spell.variable.DynamicCtxVar;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -36,6 +37,7 @@ public class LookAtTargetAction extends AffectSingleTypeAction<EntityTarget>
         var field6 = codecBuilder.optionalField(Codec.STRING, ParamNames.interactedActivation("block_hit_activation"), "", LookAtTargetAction::getBlockHitActivation);
         var field7 = codecBuilder.optionalField(Codec.STRING, ParamNames.interactedActivation("entity_hit_activation"), "", LookAtTargetAction::getEntityHitActivation);
         var field8 = codecBuilder.optionalField(Codec.STRING, ParamNames.interactedActivation("miss_activation"), "", LookAtTargetAction::getMissActivation);
+        var field9 = codecBuilder.optionalField(Codec.STRING, ParamNames.var("block_face"), "", LookAtTargetAction::getBlockFace);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);
@@ -47,7 +49,10 @@ public class LookAtTargetAction extends AffectSingleTypeAction<EntityTarget>
             var blockHitActivation = values.get(field6);
             var entityHitActivation = values.get(field7);
             var missActivation = values.get(field8);
-            return new LookAtTargetAction(type, activation, source, range, bbInflation, block, fluid, blockHitActivation, entityHitActivation, missActivation);
+            var blockFace = values.get(field9);
+            LookAtTargetAction action = new LookAtTargetAction(type, activation, source, range, bbInflation, block, fluid, blockHitActivation, entityHitActivation, missActivation);
+            action.blockFace = blockFace;
+            return action;
         });
     }
     
@@ -56,6 +61,8 @@ public class LookAtTargetAction extends AffectSingleTypeAction<EntityTarget>
         return new LookAtTargetAction(SpellActionTypes.LOOK_AT_TARGET.get(), activation.toString(), source.toString(), range, bbInflation, block, fluid, blockHitActivation, entityHitActivation, missActivation);
     }
     
+    /** variable for the unit normal (vec3) of the block face that was hit, written on block hits only; empty = none */
+    protected String blockFace = "";
     protected DynamicCtxVar<Double> range;
     protected float bbInflation;
     protected ClipContext.Block block;
@@ -122,6 +129,17 @@ public class LookAtTargetAction extends AffectSingleTypeAction<EntityTarget>
     {
         return missActivation;
     }
+
+    public String getBlockFace()
+    {
+        return blockFace;
+    }
+
+    public LookAtTargetAction withBlockFace(String blockFace)
+    {
+        this.blockFace = blockFace;
+        return this;
+    }
     
     @Override
     public void affectSingleTarget(SpellContext ctx, TargetGroup group, EntityTarget entityTarget)
@@ -138,6 +156,10 @@ public class LookAtTargetAction extends AffectSingleTypeAction<EntityTarget>
             else if(hitResult instanceof BlockHitResult blockHitResult)
             {
                 ctx.activate(blockHitActivation);
+                if(!blockFace.isEmpty())
+                {
+                    ctx.setCtxVar(CtxVarTypes.VEC3.get(), blockFace, Vec3.atLowerCornerOf(blockHitResult.getDirection().getNormal()));
+                }
                 ctx.getOrCreateTargetGroup(BuiltinTargetGroups.BLOCK_HIT.targetGroup).addTargets(Target.of(entityTarget.getLevel(), blockHitResult.getBlockPos()));
                 ctx.getOrCreateTargetGroup(BuiltinTargetGroups.HIT_POSITION.targetGroup).addTargets(Target.of(entityTarget.getLevel(), hitResult.getLocation()));
             }
