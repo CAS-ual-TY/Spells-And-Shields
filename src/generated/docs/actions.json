@@ -64,6 +64,7 @@
         "spell:spells_and_shields:growth",
         "spell:spells_and_shields:lightning_strike",
         "spell:spells_and_shields:pocket_rocket",
+        "spell:spells_and_shields:stone_grip",
         "spell:spells_and_shields:summon_blaze",
         "spell:spells_and_shields:summon_guardian",
         "spell:spells_and_shields:teleport",
@@ -309,6 +310,7 @@
         "spell:spells_and_shields:flamethrower",
         "spell:spells_and_shields:magnetism",
         "spell:spells_and_shields:pocket_rocket",
+        "spell:spells_and_shields:stone_grip",
         "spell:spells_and_shields:summon_blaze",
         "spell:spells_and_shields:summon_guardian",
         "spell:spells_and_shields:tremor",
@@ -357,6 +359,12 @@
     "spells_and_shields:apply_entity_extra_tag": {
       "category": "effect",
       "class": "ApplyEntityExtraTagAction",
+      "example": {
+        "type": "spells_and_shields:apply_entity_extra_tag",
+        "activation": "grabbed",
+        "d/tag/tag": "<< put_nbt_tag(new_tag(),  'stone_grip_' + spell_slot , put_nbt_string(put_nbt_string(new_tag(), 'block', block_id), 'display', display_uuid)) >>",
+        "ts/targets": "owner"
+      },
       "params": [
         {
           "dynamic": false,
@@ -381,11 +389,21 @@
           "value_type": "tag"
         }
       ],
-      "used_by": []
+      "used_by": [
+        "spell:spells_and_shields:stone_grip"
+      ]
     },
     "spells_and_shields:apply_entity_tag": {
       "category": "effect",
       "class": "ApplyEntityTagAction",
+      "example": {
+        "type": "spells_and_shields:apply_entity_tag",
+        "activation": "hold",
+        "d/tag/tag": {
+          "teleport_duration": 3
+        },
+        "ts/targets": "display"
+      },
       "params": [
         {
           "dynamic": false,
@@ -410,7 +428,9 @@
           "value_type": "tag"
         }
       ],
-      "used_by": []
+      "used_by": [
+        "spell:spells_and_shields:stone_grip"
+      ]
     },
     "spells_and_shields:apply_mob_effect": {
       "category": "effect",
@@ -723,6 +743,7 @@
         "spell:spells_and_shields:permanent_frost_walker",
         "spell:spells_and_shields:permanent_lava_walker",
         "spell:spells_and_shields:spit_metal",
+        "spell:spells_and_shields:stone_grip",
         "spell:spells_and_shields:summon_animal",
         "spell:spells_and_shields:temporary_frost_walker",
         "spell:spells_and_shields:temporary_lava_walker",
@@ -950,6 +971,7 @@
         "spell:spells_and_shields:random_teleport",
         "spell:spells_and_shields:silence_target",
         "spell:spells_and_shields:spit_metal",
+        "spell:spells_and_shields:stone_grip",
         "spell:spells_and_shields:summon_animal",
         "spell:spells_and_shields:summon_blaze",
         "spell:spells_and_shields:summon_guardian",
@@ -1185,9 +1207,9 @@
       "class": "CheckHasDelayedSpellAction",
       "example": {
         "type": "spells_and_shields:check_has_delayed_spell",
-        "activation": "_animation_offhand",
-        "d/string/uuid": "<<_animation_uuid>>",
-        "t/target": "_owner"
+        "activation": "throw",
+        "d/string/uuid": "<< uuid_from_string('cast' + spell_slot) >>",
+        "t/target": "owner"
       },
       "params": [
         {
@@ -1214,6 +1236,7 @@
         }
       ],
       "used_by": [
+        "spell:spells_and_shields:stone_grip",
         "function:spells_and_shields:alternate_hand_animation",
         "function:spells_and_shields:finish_cast",
         "function:spells_and_shields:interrupt_cast",
@@ -1223,6 +1246,13 @@
     "spells_and_shields:check_tag": {
       "category": "entity",
       "class": "CheckTagAction",
+      "example": {
+        "type": "spells_and_shields:check_tag",
+        "activation": "grab",
+        "d/string/entry_id": "<<block_id>>",
+        "d/string/tag": "<<liftable_tag>>",
+        "string/registry_id": "minecraft:block"
+      },
       "params": [
         {
           "dynamic": false,
@@ -1256,7 +1286,9 @@
           "value_type": "string"
         }
       ],
-      "used_by": []
+      "used_by": [
+        "spell:spells_and_shields:stone_grip"
+      ]
     },
     "spells_and_shields:clear_cooldown": {
       "category": "cooldown",
@@ -1548,6 +1580,7 @@
         "spell:spells_and_shields:permanent_water_breathing",
         "spell:spells_and_shields:petrify",
         "spell:spells_and_shields:pocket_rocket",
+        "spell:spells_and_shields:stone_grip",
         "spell:spells_and_shields:teleport",
         "spell:spells_and_shields:temporary_frost_walker",
         "spell:spells_and_shields:temporary_lava_walker",
@@ -2093,6 +2126,7 @@
         "spell:spells_and_shields:drain_flame",
         "spell:spells_and_shields:ender_army",
         "spell:spells_and_shields:evoker_fangs",
+        "spell:spells_and_shields:stone_grip",
         "spell:spells_and_shields:toggle_conduit_power",
         "spell:spells_and_shields:toggle_dolphins_grace",
         "spell:spells_and_shields:toggle_fire_resistance",
@@ -2123,6 +2157,27 @@
         "function:spells_and_shields:toggle",
         "function:spells_and_shields:tutorial_strike_target"
       ]
+    },
+    "spells_and_shields:dismount": {
+      "category": "effect",
+      "class": "DismountAction",
+      "params": [
+        {
+          "dynamic": false,
+          "key": "activation",
+          "kind": "trigger",
+          "name": "activation",
+          "required": true
+        },
+        {
+          "dynamic": false,
+          "key": "ts/targets",
+          "kind": "targets",
+          "name": "targets",
+          "required": true
+        }
+      ],
+      "used_by": []
     },
     "spells_and_shields:div": {
       "category": "variable",
@@ -2164,9 +2219,9 @@
       "class": "EntityUUIDTargetAction",
       "example": {
         "type": "spells_and_shields:entity_uuid_target",
-        "activation": "return",
-        "d/string/uuid": "<<owner_uuid_return>>",
-        "td/destination": "return_target"
+        "activation": "pull",
+        "d/string/uuid": "<<display_uuid>>",
+        "td/destination": "display"
       },
       "params": [
         {
@@ -2193,6 +2248,7 @@
         }
       ],
       "used_by": [
+        "spell:spells_and_shields:stone_grip",
         "spell:spells_and_shields:water_whip"
       ]
     },
@@ -2771,6 +2827,7 @@
         "spell:spells_and_shields:instant_mine",
         "spell:spells_and_shields:permanent_frost_walker",
         "spell:spells_and_shields:permanent_lava_walker",
+        "spell:spells_and_shields:stone_grip",
         "spell:spells_and_shields:temporary_frost_walker",
         "spell:spells_and_shields:temporary_lava_walker",
         "spell:spells_and_shields:toggle_frost_walker",
@@ -2871,6 +2928,12 @@
     "spells_and_shields:get_entity_extra_tag": {
       "category": "entity",
       "class": "GetEntityExtraTagAction",
+      "example": {
+        "type": "spells_and_shields:get_entity_extra_tag",
+        "activation": "throw",
+        "t/source": "owner",
+        "var/tag": "extra"
+      },
       "params": [
         {
           "dynamic": false,
@@ -2894,7 +2957,9 @@
           "required": true
         }
       ],
-      "used_by": []
+      "used_by": [
+        "spell:spells_and_shields:stone_grip"
+      ]
     },
     "spells_and_shields:get_entity_eye_position": {
       "category": "entity",
@@ -2934,6 +2999,7 @@
         "spell:spells_and_shields:fire_charge",
         "spell:spells_and_shields:ghast",
         "spell:spells_and_shields:permanent_aqua_resistance",
+        "spell:spells_and_shields:stone_grip",
         "spell:spells_and_shields:water_leap",
         "spell:spells_and_shields:wind_blast"
       ]
@@ -2994,6 +3060,7 @@
         "spell:spells_and_shields:ghast",
         "spell:spells_and_shields:jump",
         "spell:spells_and_shields:leap",
+        "spell:spells_and_shields:stone_grip",
         "spell:spells_and_shields:summon_animal",
         "spell:spells_and_shields:water_leap",
         "spell:spells_and_shields:wind_blast"
@@ -3119,6 +3186,7 @@
         "spell:spells_and_shields:evoker_fangs",
         "spell:spells_and_shields:fire_charge",
         "spell:spells_and_shields:ghast",
+        "spell:spells_and_shields:stone_grip",
         "spell:spells_and_shields:water_whip"
       ]
     },
@@ -3845,6 +3913,7 @@
       "used_by": [
         "spell:spells_and_shields:evoker_fangs",
         "spell:spells_and_shields:magnetism",
+        "spell:spells_and_shields:stone_grip",
         "spell:spells_and_shields:tutorial_long_shot",
         "function:spells_and_shields:find_teleport_position"
       ]
@@ -4744,8 +4813,8 @@
       "class": "KillEntityAction",
       "example": {
         "type": "spells_and_shields:kill_entity",
-        "activation": "on_remove",
-        "ts/targets": "holder"
+        "activation": "place_block",
+        "ts/targets": "display"
       },
       "params": [
         {
@@ -4764,6 +4833,7 @@
         }
       ],
       "used_by": [
+        "spell:spells_and_shields:stone_grip",
         "spell:spells_and_shields:summon_blaze",
         "spell:spells_and_shields:summon_guardian"
       ]
@@ -5044,6 +5114,14 @@
           "kind": "activation",
           "name": "miss_activation",
           "required": false
+        },
+        {
+          "default": "",
+          "dynamic": false,
+          "key": "var/block_face",
+          "kind": "output_variable",
+          "name": "block_face",
+          "required": false
         }
       ],
       "used_by": [
@@ -5054,6 +5132,7 @@
         "spell:spells_and_shields:instant_mine",
         "spell:spells_and_shields:lightning_strike",
         "spell:spells_and_shields:silence_target",
+        "spell:spells_and_shields:stone_grip",
         "spell:spells_and_shields:teleport",
         "spell:spells_and_shields:transfer_mana",
         "spell:spells_and_shields:tutorial_long_shot",
@@ -5286,6 +5365,42 @@
         }
       ],
       "used_by": []
+    },
+    "spells_and_shields:mount": {
+      "category": "effect",
+      "class": "MountAction",
+      "example": {
+        "type": "spells_and_shields:mount",
+        "activation": "throw",
+        "t/vehicle": "projectile",
+        "ts/targets": "display"
+      },
+      "params": [
+        {
+          "dynamic": false,
+          "key": "activation",
+          "kind": "trigger",
+          "name": "activation",
+          "required": true
+        },
+        {
+          "dynamic": false,
+          "key": "ts/targets",
+          "kind": "targets",
+          "name": "targets",
+          "required": true
+        },
+        {
+          "dynamic": false,
+          "key": "t/vehicle",
+          "kind": "target",
+          "name": "vehicle",
+          "required": true
+        }
+      ],
+      "used_by": [
+        "spell:spells_and_shields:stone_grip"
+      ]
     },
     "spells_and_shields:move_x": {
       "category": "variable",
@@ -6017,6 +6132,7 @@
         "spell:spells_and_shields:pressurize",
         "spell:spells_and_shields:random_teleport",
         "spell:spells_and_shields:silence_target",
+        "spell:spells_and_shields:stone_grip",
         "spell:spells_and_shields:summon_animal",
         "spell:spells_and_shields:teleport",
         "spell:spells_and_shields:temporary_conduit_power",
@@ -6147,6 +6263,7 @@
         "spell:spells_and_shields:random_teleport",
         "spell:spells_and_shields:silence_target",
         "spell:spells_and_shields:spit_metal",
+        "spell:spells_and_shields:stone_grip",
         "spell:spells_and_shields:summon_animal",
         "spell:spells_and_shields:summon_blaze",
         "spell:spells_and_shields:summon_guardian",
@@ -6245,10 +6362,20 @@
           "kind": "parameter",
           "name": "direction",
           "required": false
+        },
+        {
+          "default": true,
+          "dynamic": true,
+          "key": "d/boolean/drops",
+          "kind": "parameter",
+          "name": "drops",
+          "required": false,
+          "value_type": "boolean"
         }
       ],
       "used_by": [
         "spell:spells_and_shields:instant_mine",
+        "spell:spells_and_shields:stone_grip",
         "spell:spells_and_shields:vein_mine"
       ]
     },
@@ -6381,6 +6508,51 @@
       ],
       "used_by": []
     },
+    "spells_and_shields:player_place_block": {
+      "category": "level",
+      "class": "PlayerPlaceBlockAction",
+      "example": {
+        "type": "spells_and_shields:player_place_block",
+        "activation": "place_block",
+        "d/string/block": "<<block_id>>",
+        "t/source": "player",
+        "ts/blocks": "place"
+      },
+      "params": [
+        {
+          "dynamic": false,
+          "key": "activation",
+          "kind": "trigger",
+          "name": "activation",
+          "required": true
+        },
+        {
+          "dynamic": false,
+          "key": "t/source",
+          "kind": "target",
+          "name": "source",
+          "required": true
+        },
+        {
+          "dynamic": false,
+          "key": "ts/blocks",
+          "kind": "targets",
+          "name": "blocks",
+          "required": true
+        },
+        {
+          "dynamic": true,
+          "key": "d/string/block",
+          "kind": "parameter",
+          "name": "block",
+          "required": true,
+          "value_type": "string"
+        }
+      ],
+      "used_by": [
+        "spell:spells_and_shields:stone_grip"
+      ]
+    },
     "spells_and_shields:position_to_target": {
       "category": "level",
       "class": "PositionToTargetAction",
@@ -6415,7 +6587,8 @@
         }
       ],
       "used_by": [
-        "spell:spells_and_shields:evoker_fangs"
+        "spell:spells_and_shields:evoker_fangs",
+        "spell:spells_and_shields:stone_grip"
       ]
     },
     "spells_and_shields:put_boolean": {
@@ -6849,9 +7022,9 @@
       "class": "PutVarAction",
       "example": {
         "type": "spells_and_shields:put_string",
-        "activation": "active",
-        "d/string/source": "<< uuid_from_string('temporary_walker' + 'spells_and_shields:temporary_frost_walker' + spell_slot) >>",
-        "var/result": "uuid"
+        "activation": "throw",
+        "d/string/source": "<< get_nbt_string(grip, 'block') >>",
+        "var/result": "block_id"
       },
       "params": [
         {
@@ -6878,6 +7051,7 @@
         }
       ],
       "used_by": [
+        "spell:spells_and_shields:stone_grip",
         "spell:spells_and_shields:temporary_frost_walker",
         "spell:spells_and_shields:temporary_lava_walker",
         "spell:spells_and_shields:toggle_flight",
@@ -6929,6 +7103,7 @@
         "spell:spells_and_shields:evoker_fangs",
         "spell:spells_and_shields:fire_charge",
         "spell:spells_and_shields:ghast",
+        "spell:spells_and_shields:stone_grip",
         "function:spells_and_shields:start_cast"
       ]
     },
@@ -6968,6 +7143,7 @@
       "used_by": [
         "spell:spells_and_shields:evoker_fangs",
         "spell:spells_and_shields:leap",
+        "spell:spells_and_shields:stone_grip",
         "spell:spells_and_shields:water_leap",
         "function:spells_and_shields:potion_color"
       ]
@@ -7759,6 +7935,15 @@
           "kind": "delayed_activation",
           "name": "hit_activation",
           "required": false
+        },
+        {
+          "default": 0.0,
+          "dynamic": true,
+          "key": "d/double/gravity",
+          "kind": "parameter",
+          "name": "gravity",
+          "required": false,
+          "value_type": "double"
         }
       ],
       "used_by": [
@@ -7771,6 +7956,7 @@
         "spell:spells_and_shields:rainbow_test_ra",
         "spell:spells_and_shields:rainbow_test_rr",
         "spell:spells_and_shields:spit_metal",
+        "spell:spells_and_shields:stone_grip",
         "spell:spells_and_shields:tutorial_charged_bolt",
         "spell:spells_and_shields:tutorial_magic_bolt",
         "spell:spells_and_shields:tutorial_polished_bolt"
@@ -7881,6 +8067,15 @@
           "kind": "delayed_activation",
           "name": "hit_activation",
           "required": false
+        },
+        {
+          "default": 0.0,
+          "dynamic": true,
+          "key": "d/double/gravity",
+          "kind": "parameter",
+          "name": "gravity",
+          "required": false,
+          "value_type": "double"
         }
       ],
       "used_by": []
@@ -8264,6 +8459,7 @@
         "spell:spells_and_shields:fire_ball",
         "spell:spells_and_shields:ice_spike",
         "spell:spells_and_shields:spit_metal",
+        "spell:spells_and_shields:stone_grip",
         "spell:spells_and_shields:tutorial_charged_bolt",
         "spell:spells_and_shields:tutorial_function_strike",
         "spell:spells_and_shields:tutorial_long_shot",
@@ -8401,6 +8597,7 @@
         "spell:spells_and_shields:fire_charge",
         "spell:spells_and_shields:ghast",
         "spell:spells_and_shields:lightning_strike",
+        "spell:spells_and_shields:stone_grip",
         "spell:spells_and_shields:summon_animal",
         "spell:spells_and_shields:summon_blaze",
         "spell:spells_and_shields:summon_guardian"
@@ -8567,6 +8764,7 @@
       "used_by": [
         "spell:spells_and_shields:forced_teleport",
         "spell:spells_and_shields:random_teleport",
+        "spell:spells_and_shields:stone_grip",
         "spell:spells_and_shields:teleport"
       ]
     },
