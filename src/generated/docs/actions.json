@@ -8024,6 +8024,15 @@
           "kind": "delayed_activation",
           "name": "guidance_lost_activation",
           "required": false
+        },
+        {
+          "default": false,
+          "dynamic": true,
+          "key": "d/boolean/match_distance",
+          "kind": "parameter",
+          "name": "match_distance",
+          "required": false,
+          "value_type": "boolean"
         }
       ],
       "used_by": [
@@ -8160,6 +8169,15 @@
           "kind": "delayed_activation",
           "name": "guidance_lost_activation",
           "required": false
+        },
+        {
+          "default": false,
+          "dynamic": true,
+          "key": "d/boolean/match_distance",
+          "kind": "parameter",
+          "name": "match_distance",
+          "required": false,
+          "value_type": "boolean"
         }
       ],
       "used_by": []

@@ -27,6 +27,10 @@ import java.util.UUID;
  * that line, and turns towards it by at most {@link #turnRate} degrees, keeping its speed. The point is one turning
  * radius ({@code speed / turn rate}) ahead, which joins the line smoothly without overshooting.
  * <p>
+ * With {@link #matchDistance}, the point on the line of sight is instead taken at the projectile's own distance from
+ * the guide's eyes (plus the same lookahead), so the projectile is pulled along an arc around the guide rather than
+ * straight onto the line, which reacts less aggressively.
+ * <p>
  * Guidance is lost for good (the projectile then flies straight on) if the guide is gone, dead or in another
  * dimension, further away than {@link #maxRange}, or looks away from the projectile by more than {@link #maxAngle}
  * degrees.
@@ -43,6 +47,8 @@ public class LosSpellProjectile extends SpellProjectile
     protected double maxAngle = 180D;
     protected String guidanceLostActivation = "";
     protected boolean guided = true;
+    // aim at the projectile's own distance on the line of sight instead of its projection onto it
+    protected boolean matchDistance = false;
 
     public LosSpellProjectile(EntityType<? extends LosSpellProjectile> entityType, Level level)
     {
@@ -118,9 +124,10 @@ public class LosSpellProjectile extends SpellProjectile
             return;
         }
 
-        // aim one turning radius ahead of the projectile's projection onto the line of sight
+        // aim one turning radius ahead of the projectile's projection onto the line of sight (default),
+        // or of the point on the line of sight at the projectile's own distance from the guide (matchDistance)
         double lookahead = Math.max(1D, speed / maxTurn);
-        double projection = Math.max(0D, relative.dot(look));
+        double projection = matchDistance ? distance : Math.max(0D, relative.dot(look));
         Vec3 aim = origin.add(look.scale(projection + lookahead));
         Vec3 desired = aim.subtract(position);
 
@@ -165,6 +172,11 @@ public class LosSpellProjectile extends SpellProjectile
         }
     }
 
+    public void setMatchDistance(boolean matchDistance)
+    {
+        this.matchDistance = matchDistance;
+    }
+
     public boolean isGuided()
     {
         return guided;
@@ -185,6 +197,7 @@ public class LosSpellProjectile extends SpellProjectile
         nbt.putDouble("MaxAngle", maxAngle);
         nbt.putString("GuidanceLostActivation", guidanceLostActivation);
         nbt.putBoolean("Guided", guided);
+        nbt.putBoolean("MatchDistance", matchDistance);
     }
 
     @Override
@@ -202,6 +215,7 @@ public class LosSpellProjectile extends SpellProjectile
         maxAngle = nbt.getDouble("MaxAngle");
         guidanceLostActivation = nbt.getString("GuidanceLostActivation");
         guided = nbt.getBoolean("Guided");
+        matchDistance = nbt.getBoolean("MatchDistance");
     }
 
     public static LosSpellProjectile shoot(Level level0, Vec3 position, Vec3 direction, Entity guide, SpellInstance spell, float velocity, int timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, ParticleOptions particle, float turnRate, double maxRange, double maxAngle, String guidanceLostActivation)

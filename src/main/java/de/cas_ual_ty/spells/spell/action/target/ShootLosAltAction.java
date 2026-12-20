@@ -50,6 +50,7 @@ public class ShootLosAltAction extends AffectSingleTypeAction<PositionTarget>
         var field13 = codecBuilder.optionalField(Codec.STRING.listOf(), "captured_variables", List.of(), ShootLosAltAction::getCapturedVariables);
         var field14 = codecBuilder.optionalField(Codec.STRING, ParamNames.asynchronousActivation("hit_activation"), "", ShootLosAltAction::getHitActivation);
         var field15 = codecBuilder.optionalField(Codec.STRING, ParamNames.asynchronousActivation("guidance_lost_activation"), "", ShootLosAltAction::getGuidanceLostActivation);
+        var field16 = codecBuilder.optionalField(CtxVarTypes.BOOLEAN.get().refCodec(), ParamNames.paramBoolean("match_distance"), CtxVarTypes.BOOLEAN.get().immediate(false), ShootLosAltAction::getMatchDistance);
         return codecBuilder.build(values ->
         {
             var activation = values.get(field0);
@@ -68,13 +69,23 @@ public class ShootLosAltAction extends AffectSingleTypeAction<PositionTarget>
             var capturedVariables = values.get(field13);
             var hitActivation = values.get(field14);
             var guidanceLostActivation = values.get(field15);
-            return new ShootLosAltAction(type, activation, source, velocity, guide, turnRate, maxRange, maxAngle, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, particle, capturedVariables, hitActivation, guidanceLostActivation);
+            var matchDistance = values.get(field16);
+            ShootLosAltAction action = new ShootLosAltAction(type, activation, source, velocity, guide, turnRate, maxRange, maxAngle, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, particle, capturedVariables, hitActivation, guidanceLostActivation);
+            action.matchDistance = matchDistance;
+            return action;
         });
     }
 
     public static ShootLosAltAction make(Object activation, Object source, DynamicCtxVar<Vec3> velocity, Object guide, DynamicCtxVar<Double> turnRate, DynamicCtxVar<Double> maxRange, DynamicCtxVar<Double> maxAngle, DynamicCtxVar<Integer> timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, String projectileDestination, ParticleOptions particle, List<String> capturedVariables, String hitActivation, String guidanceLostActivation)
     {
         return new ShootLosAltAction(SpellActionTypes.SHOOT_LOS_ALT.get(), activation.toString(), source.toString(), velocity, guide.toString(), turnRate, maxRange, maxAngle, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, Optional.ofNullable(particle), capturedVariables, hitActivation, guidanceLostActivation);
+    }
+
+    public static ShootLosAltAction make(Object activation, Object source, DynamicCtxVar<Vec3> velocity, Object guide, DynamicCtxVar<Double> turnRate, DynamicCtxVar<Double> maxRange, DynamicCtxVar<Double> maxAngle, DynamicCtxVar<Integer> timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, String projectileDestination, ParticleOptions particle, List<String> capturedVariables, String hitActivation, String guidanceLostActivation, DynamicCtxVar<Boolean> matchDistance)
+    {
+        ShootLosAltAction action = make(activation, source, velocity, guide, turnRate, maxRange, maxAngle, timeout, blockHitActivation, entityHitActivation, timeoutActivation, projectileDestination, particle, capturedVariables, hitActivation, guidanceLostActivation);
+        action.matchDistance = matchDistance;
+        return action;
     }
 
     protected DynamicCtxVar<Vec3> velocity;
@@ -95,6 +106,7 @@ public class ShootLosAltAction extends AffectSingleTypeAction<PositionTarget>
     protected List<String> capturedVariables;
     protected String hitActivation;
     protected String guidanceLostActivation;
+    protected DynamicCtxVar<Boolean> matchDistance = CtxVarTypes.BOOLEAN.get().immediate(false);
 
     public ShootLosAltAction(SpellActionType<?> type)
     {
@@ -190,6 +202,11 @@ public class ShootLosAltAction extends AffectSingleTypeAction<PositionTarget>
         return guidanceLostActivation;
     }
 
+    public DynamicCtxVar<Boolean> getMatchDistance()
+    {
+        return matchDistance;
+    }
+
     @Override
     public void affectSingleTarget(SpellContext ctx, TargetGroup group, PositionTarget positionTarget)
     {
@@ -215,6 +232,7 @@ public class ShootLosAltAction extends AffectSingleTypeAction<PositionTarget>
                             {
                                 e.setCapturedVariables(PackTagAction.packCapturedVariables(ctx, capturedVariables));
                                 e.setHitActivation(hitActivation);
+                                e.setMatchDistance(matchDistance.getValue(ctx).orElse(false));
                                 ctx.getOrCreateTargetGroup(projectileDestination).addTargets(Target.of(e));
                             }
                         });
