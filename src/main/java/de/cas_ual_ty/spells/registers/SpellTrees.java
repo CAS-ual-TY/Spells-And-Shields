@@ -218,6 +218,8 @@ public class SpellTrees
                 .leaf()
                 .add(spellGetter.apply(Spells.JUMP)).levelCost(14).learnRequirements(bookshelves(14))
                 .add(spellGetter.apply(Spells.POCKET_ROCKET)).levelCost(25).learnRequirements(bookshelves(20))
+                .add(spellGetter.apply(Spells.TOGGLE_FLIGHT)).levelCost(30).learnRequirements(bookshelves(30))
+                .leaf()
                 .leaf()
                 .leaf()
                 .add(spellGetter.apply(Spells.MANA_SOLES)).levelCost(15).learnRequirements(bookshelves(12))

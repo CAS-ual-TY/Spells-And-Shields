@@ -2019,7 +2019,7 @@ public class SpellsGen
         MutableComponent flightComponent = Component.translatable(NeoForgeMod.CREATIVE_FLIGHT.value().getDescriptionId());
         ResourceLocation flightAttributeRL = BuiltInRegistries.ATTRIBUTE.getKey(NeoForgeMod.CREATIVE_FLIGHT.value());
         String flightModifierIDCode = " '" + SpellsAndShields.MOD_ID + ":" + flightAttributeRL.getPath() + "_' + " + SPELL_SLOT;
-        Spell flightSpell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(TOGGLE_ICON_RL), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(modId, "textures/spell/toggle_flight.png")))), Component.translatable(Spells.KEY_TOGGLE_FLIGHT)).addParameter(DOUBLE, MANA_COST, 8D)
+        Spell flightSpell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(TOGGLE_ICON_RL), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(modId, "textures/spell/flight.png")))), Component.translatable(Spells.KEY_TOGGLE_FLIGHT)).addParameter(DOUBLE, MANA_COST, 8D)
                 .addAction(HasCooldownAction.make(ACTIVE, OWNER, INT.reference(SPELL_SLOT)))
 
                 .addAction(CopyTargetsAction.make(ACTIVE, "player", OWNER))
