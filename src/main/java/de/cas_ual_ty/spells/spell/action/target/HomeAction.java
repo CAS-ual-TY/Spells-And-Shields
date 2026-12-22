@@ -13,6 +13,7 @@ import de.cas_ual_ty.spells.spell.context.SpellContext;
 import de.cas_ual_ty.spells.spell.context.TargetGroup;
 import de.cas_ual_ty.spells.spell.projectile.HomingSpellProjectile;
 import de.cas_ual_ty.spells.spell.target.ITargetType;
+import de.cas_ual_ty.spells.spell.target.EntityTarget;
 import de.cas_ual_ty.spells.spell.target.PositionTarget;
 import de.cas_ual_ty.spells.spell.target.Target;
 import de.cas_ual_ty.spells.spell.variable.DynamicCtxVar;
@@ -45,9 +46,10 @@ public class HomeAction extends AffectSingleTypeAction<PositionTarget>
         var particle = codecBuilder.field(ParticleTypes.CODEC.optionalFieldOf("particle"), HomeAction::getParticle);
         var capturedVariables = codecBuilder.optionalField(Codec.STRING.listOf(), "captured_variables", List.of(), HomeAction::getCapturedVariables);
         var hitActivation = codecBuilder.optionalField(Codec.STRING, ParamNames.asynchronousActivation("hit_activation"), "", HomeAction::getHitActivation);
+        var shooter = codecBuilder.optionalField(Codec.STRING, ParamNames.singleTarget("shooter"), "", HomeAction::getShooter);
         return codecBuilder.build(values -> new HomeAction(type, values.get(activation), values.get(source), values.get(target), values.get(velocity), values.get(turnRate), values.get(timeout),
                 values.get(blockHitActivation), values.get(entityHitActivation), values.get(timeoutActivation), values.get(guidanceLostActivation), values.get(projectileDestination),
-                values.get(particle), values.get(capturedVariables), values.get(hitActivation)));
+                values.get(particle), values.get(capturedVariables), values.get(hitActivation)).withShooter(values.get(shooter)));
     }
 
     public static HomeAction make(Object activation, Object source, Object target, DynamicCtxVar<Double> velocity, DynamicCtxVar<Double> turnRate, DynamicCtxVar<Integer> timeout, String blockHitActivation, String entityHitActivation, String timeoutActivation, String guidanceLostActivation, String projectileDestination, ParticleOptions particle, List<String> capturedVariables, String hitActivation)
@@ -61,6 +63,8 @@ public class HomeAction extends AffectSingleTypeAction<PositionTarget>
     }
 
     protected String target;
+    // credited for the projectile (kills, protection checks); empty: the source, if it is an entity
+    protected String shooter = "";
     protected DynamicCtxVar<Double> velocity;
     protected DynamicCtxVar<Double> turnRate;
     protected DynamicCtxVar<Integer> timeout;
@@ -123,11 +127,26 @@ public class HomeAction extends AffectSingleTypeAction<PositionTarget>
                             e.setHitActivation(hitActivation);
                             ctx.getOrCreateTargetGroup(projectileDestination).addTargets(Target.of(e));
                             TargetTypes.ENTITY.get().ifType(source, entitySource -> e.setOwner(entitySource.getEntity()));
+                            if(!shooter.isEmpty())
+                            {
+                                ctx.getTargetGroup(shooter).getSingleTarget().flatMap(t -> TargetTypes.ENTITY.get().ifType(t).map(EntityTarget::getEntity)).ifPresent(e::setOwner);
+                            }
                         }
                     });
                 });
             });
         });
+    }
+
+    public String getShooter()
+    {
+        return shooter;
+    }
+
+    public HomeAction withShooter(Object shooter)
+    {
+        this.shooter = shooter == null ? "" : shooter.toString();
+        return this;
     }
 
     public String getTarget()
