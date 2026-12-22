@@ -41,7 +41,7 @@ public class ShootAltAction extends AffectSingleTypeAction<PositionTarget>
         var field7 = codecBuilder.optionalField(Codec.STRING, ParamNames.asynchronousActivation("timeout_activation"), "", ShootAltAction::getTimeoutActivation);
         var field8 = codecBuilder.optionalField(Codec.STRING, ParamNames.destinationTarget("projectile"), "", ShootAltAction::getProjectileDestination);
         var field9 = codecBuilder.field(ParticleTypes.CODEC.optionalFieldOf("particle"), ShootAltAction::getParticle);
-        var field10 = codecBuilder.field(Codec.STRING.optionalFieldOf(ParamNames.singleTarget("shooter")).xmap(o -> o.orElse(""), s -> s.isEmpty() ? Optional.empty() : Optional.of(s)), ShootAltAction::getShooter, ParamNames.singleTarget("shooter"), Codec.STRING, "");
+        var field10 = codecBuilder.optionalField(Codec.STRING, ParamNames.singleTarget("shooter"), "", ShootAltAction::getShooter);
         var field11 = codecBuilder.optionalField(Codec.STRING.listOf(), "captured_variables", List.of(), ShootAltAction::getCapturedVariables);
         var field12 = codecBuilder.optionalField(Codec.STRING, ParamNames.asynchronousActivation("hit_activation"), "", ShootAltAction::getHitActivation);
         var field13 = codecBuilder.optionalField(CtxVarTypes.DOUBLE.get().refCodec(), ParamNames.paramDouble("gravity"), CtxVarTypes.DOUBLE.get().immediate(0D), ShootAltAction::getGravity);
