@@ -747,6 +747,7 @@
         "spell:spells_and_shields:evoker_fangs",
         "spell:spells_and_shields:flamethrower",
         "spell:spells_and_shields:instant_mine",
+        "spell:spells_and_shields:magic_missile",
         "spell:spells_and_shields:magnetism",
         "spell:spells_and_shields:mana_soles",
         "spell:spells_and_shields:permanent_frost_walker",
@@ -946,6 +947,7 @@
         "spell:spells_and_shields:jump",
         "spell:spells_and_shields:leap",
         "spell:spells_and_shields:lightning_strike",
+        "spell:spells_and_shields:magic_missile",
         "spell:spells_and_shields:magma_armor",
         "spell:spells_and_shields:magnetism",
         "spell:spells_and_shields:mana_soles",
@@ -1568,6 +1570,7 @@
         "spell:spells_and_shields:forced_teleport",
         "spell:spells_and_shields:ghast",
         "spell:spells_and_shields:lightning_strike",
+        "spell:spells_and_shields:magic_missile",
         "spell:spells_and_shields:permanent_conduit_power",
         "spell:spells_and_shields:permanent_dolphins_grace",
         "spell:spells_and_shields:permanent_fire_resistance",
@@ -2228,9 +2231,9 @@
       "class": "EntityUUIDTargetAction",
       "example": {
         "type": "spells_and_shields:entity_uuid_target",
-        "activation": "pull",
-        "d/string/uuid": "<<display_uuid>>",
-        "td/destination": "display"
+        "activation": "home",
+        "d/string/uuid": "<<target_uuid>>",
+        "td/destination": "target"
       },
       "params": [
         {
@@ -2257,6 +2260,7 @@
         }
       ],
       "used_by": [
+        "spell:spells_and_shields:magic_missile",
         "spell:spells_and_shields:stone_grip",
         "spell:spells_and_shields:water_whip"
       ]
@@ -2499,7 +2503,8 @@
         }
       ],
       "used_by": [
-        "spell:spells_and_shields:fire_ball"
+        "spell:spells_and_shields:fire_ball",
+        "spell:spells_and_shields:magic_missile"
       ]
     },
     "spells_and_shields:filter_player_targets": {
@@ -3016,6 +3021,7 @@
         "spell:spells_and_shields:evoker_fangs",
         "spell:spells_and_shields:fire_charge",
         "spell:spells_and_shields:ghast",
+        "spell:spells_and_shields:magic_missile",
         "spell:spells_and_shields:permanent_aqua_resistance",
         "spell:spells_and_shields:stone_grip",
         "spell:spells_and_shields:water_leap",
@@ -3204,6 +3210,7 @@
         "spell:spells_and_shields:evoker_fangs",
         "spell:spells_and_shields:fire_charge",
         "spell:spells_and_shields:ghast",
+        "spell:spells_and_shields:magic_missile",
         "spell:spells_and_shields:stone_grip",
         "spell:spells_and_shields:water_whip"
       ]
@@ -4044,6 +4051,7 @@
         "spell:spells_and_shields:drain_flame",
         "spell:spells_and_shields:ender_army",
         "spell:spells_and_shields:fire_ball",
+        "spell:spells_and_shields:magic_missile",
         "spell:spells_and_shields:magnetism",
         "spell:spells_and_shields:permanent_frost_walker",
         "spell:spells_and_shields:permanent_lava_walker",
@@ -4554,21 +4562,17 @@
       "class": "HomeAction",
       "example": {
         "type": "spells_and_shields:home",
-        "activation": "return",
-        "ad/block_hit_activation": "stream_lost",
-        "ad/entity_hit_activation": "on_entity_hit_return",
-        "ad/timeout_activation": "stream_lost",
-        "captured_variables": [
-          "owner_uuid_return",
-          "refill_allowed",
-          "spell_slot",
-          "_cast_data"
-        ],
+        "activation": "home",
+        "ad/block_hit_activation": "fizzle",
+        "ad/entity_hit_activation": "on_entity_hit",
+        "ad/timeout_activation": "fizzle",
+        "d/double/turn_rate": "<<turn_rate>>",
         "d/double/velocity": "<<speed>>",
-        "d/int/timeout": 100,
+        "d/int/timeout": "<<home_ticks>>",
+        "t/shooter": "owner",
         "t/source": "position",
-        "td/projectile": "projectile",
-        "ts/targets": "return_target"
+        "td/projectile": "missile",
+        "ts/targets": "target"
       },
       "params": [
         {
@@ -4679,9 +4683,18 @@
           "kind": "delayed_activation",
           "name": "hit_activation",
           "required": false
+        },
+        {
+          "default": "",
+          "dynamic": false,
+          "key": "t/shooter",
+          "kind": "target",
+          "name": "shooter",
+          "required": false
         }
       ],
       "used_by": [
+        "spell:spells_and_shields:magic_missile",
         "spell:spells_and_shields:water_whip"
       ]
     },
@@ -5150,6 +5163,7 @@
         "spell:spells_and_shields:forced_teleport",
         "spell:spells_and_shields:instant_mine",
         "spell:spells_and_shields:lightning_strike",
+        "spell:spells_and_shields:magic_missile",
         "spell:spells_and_shields:silence_target",
         "spell:spells_and_shields:stone_grip",
         "spell:spells_and_shields:teleport",
@@ -6273,6 +6287,7 @@
         "spell:spells_and_shields:ice_spike",
         "spell:spells_and_shields:jump",
         "spell:spells_and_shields:leap",
+        "spell:spells_and_shields:magic_missile",
         "spell:spells_and_shields:magma_armor",
         "spell:spells_and_shields:magnetism",
         "spell:spells_and_shields:permanent_frost_walker",
@@ -7984,6 +7999,19 @@
     "spells_and_shields:shoot_alt": {
       "category": "target",
       "class": "ShootAltAction",
+      "example": {
+        "type": "spells_and_shields:shoot_alt",
+        "activation": "launch",
+        "ad/hit_activation": "home",
+        "captured_variables": [
+          "target_uuid"
+        ],
+        "d/int/timeout": "<<rise_ticks>>",
+        "d/vec3/velocity": "<< vec3(0.0, rise_speed, 0.0) >>",
+        "t/shooter": "owner",
+        "t/source": "eye",
+        "td/projectile": "riser"
+      },
       "params": [
         {
           "dynamic": false,
@@ -8097,7 +8125,9 @@
           "value_type": "double"
         }
       ],
-      "used_by": []
+      "used_by": [
+        "spell:spells_and_shields:magic_missile"
+      ]
     },
     "spells_and_shields:shoot_los": {
       "category": "target",
@@ -8477,6 +8507,7 @@
       "used_by": [
         "spell:spells_and_shields:fire_ball",
         "spell:spells_and_shields:ice_spike",
+        "spell:spells_and_shields:magic_missile",
         "spell:spells_and_shields:spit_metal",
         "spell:spells_and_shields:stone_grip",
         "spell:spells_and_shields:tutorial_charged_bolt",

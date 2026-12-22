@@ -387,6 +387,8 @@ public class LangGen extends LanguageProvider
         add(Spells.KEY_TREMOR_DESC, "Cause a ground tremor, knocking back all nearby entities.");
         add(Spells.KEY_MAGNETISM, "Magnetism");
         add(Spells.KEY_MAGNETISM_DESC, "Pull all nearby dropped items toward you.");
+        add(Spells.KEY_MAGIC_MISSILE, "Magic Missile");
+        add(Spells.KEY_MAGIC_MISSILE_DESC, "Lock on to the creature you look at. A purple missile rises above you, then hunts it down.");
         add(Spells.KEY_STONE_GRIP, "Stone Grip");
         add(Spells.KEY_STONE_GRIP_DESC, "Pull a block out of the ground and hold it in front of you. Cast again to throw it. It lands as a block again.");
         add(Spells.KEY_PETRIFY, "Petrify");

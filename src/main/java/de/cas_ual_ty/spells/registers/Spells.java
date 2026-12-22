@@ -403,6 +403,10 @@ public class Spells
     public static final String KEY_TOGGLE_FLIGHT = key(TOGGLE_FLIGHT);
     public static final String KEY_TOGGLE_FLIGHT_DESC = descKey(TOGGLE_FLIGHT);
 
+    public static final ResourceLocation MAGIC_MISSILE = rl("magic_missile");
+    public static final String KEY_MAGIC_MISSILE = key(MAGIC_MISSILE);
+    public static final String KEY_MAGIC_MISSILE_DESC = descKey(MAGIC_MISSILE);
+
     public static void register(IEventBus modEventBus)
     {
         modEventBus.addListener(Spells::newDataPackRegistry);

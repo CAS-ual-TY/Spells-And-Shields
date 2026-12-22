@@ -2122,6 +2122,54 @@ public class SpellsGen
                 .addTooltip(Component.translatable(Spells.KEY_MAGNETISM_DESC))
         );
 
+        // magic missile: lock on to the looked at living entity, a missile rises above the caster, then homes in on it
+        String[] missileColors = new String[] {"8A2BE2", "D17BFF"};
+        addSpell(Spells.MAGIC_MISSILE, new Spell(ItemSpellIcon.make(new ItemStack(Items.AMETHYST_SHARD)), Spells.KEY_MAGIC_MISSILE).addParameter(DOUBLE, MANA_COST, 4D)
+                .addParameter(DOUBLE, "damage", 4D)
+                .addParameter(DOUBLE, "range", 64D)
+                .addParameter(DOUBLE, "rise_speed", 0.4D)
+                .addParameter(INT, "rise_ticks", 20)
+                .addParameter(DOUBLE, "speed", 2D)
+                .addParameter(DOUBLE, "turn_rate", 15D)
+                .addParameter(INT, "home_ticks", 100)
+                .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_MANA_COST), Map.of(), Map.of(), Map.of()))
+                .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_COOLDOWN_COST), Map.of(), Map.of(), Map.of()))
+                // lock on: only a living entity counts (no costs otherwise)
+                .addAction(LookAtTargetAction.make(ACTIVE, OWNER, DOUBLE.reference("range"), 0.5F, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, "", "lock", ""))
+                .addAction(FilterLivingTargetsAction.make("lock", "target", ENTITY_HIT, FALSE))
+                .addAction(GetTargetGroupSizeAction.make("lock", "target", "target_count"))
+                .addAction(BooleanActivationAction.make("lock", "launch", BOOLEAN.compile(" target_count > 0 "), TRUE, FALSE))
+                .addAction(CallFunctionAction.make("launch", getFunction(SpellFunctions.BURN_MANA_COST), Map.of(), Map.of(), Map.of()))
+                .addAction(CallFunctionAction.make("launch", getFunction(SpellFunctions.SET_COOLDOWN_COST), Map.of("launch", ACTIVE_INTERNAL), Map.of(), Map.of()))
+                .addAction(GetEntityUUIDAction.make("launch", "target", "target_uuid"))
+                // rise: straight up from the caster's eyes, the target's UUID travels with it
+                .addAction(GetEntityEyePositionAction.make("launch", OWNER, "eye"))
+                .addAction(ShootAltAction.make("launch", "eye", VEC3.compile(" vec3(0.0, rise_speed, 0.0) "), ZERO_D, INT.reference("rise_ticks"), "", "", "", "riser", null, OWNER, List.of("target_uuid"), "home"))
+                // emitter lifetimes cover the whole flight (rise_ticks, home_ticks); they end early with the projectile
+                .addAction(fxTrail("launch", "riser", missileColors, 4, 25, 0.02, 0.0, 0.0))
+                .addAction(fxCore("launch", "riser", missileColors, 16, 0.15, 25))
+                .addAction(PlaySoundAction.make("launch", OWNER, SoundEvents.EVOKER_CAST_SPELL, ONE_D, DOUBLE.immediate(1.5D)))
+                .addAction(alternateStab("launch", OWNER))
+                // any end of the rise (timeout, or a ceiling): the missile turns and homes in on the target
+                .addAction(CopyTargetsAction.make("home", "position", HIT_POSITION))
+                .addAction(EntityUUIDTargetAction.make("home", "target", STRING.reference("target_uuid")))
+                // the target died or is gone (eg. unloaded) during the rise: fizzle where the missile is
+                .addAction(GetTargetGroupSizeAction.make("home", "target", "target_count"))
+                .addAction(BooleanActivationAction.make("home", "fizzle", BOOLEAN.compile(" target_count == 0 "), TRUE, FALSE))
+                .addAction(HomeAction.make("home", "position", "target", DOUBLE.reference("speed"), DOUBLE.reference("turn_rate"), INT.reference("home_ticks"), "fizzle", "on_entity_hit", "fizzle", "", "missile", null, List.of(), "").withShooter(OWNER))
+                .addAction(fxTrail("home", "missile", missileColors, 6, 110, 0.02, 0.0, 0.0))
+                .addAction(fxCore("home", "missile", missileColors, 16, 0.15, 110))
+                .addAction(PlaySoundAction.make("home", "position", SoundEvents.AMETHYST_BLOCK_CHIME, ONE_D, ONE_D))
+                .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PROTECTED_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets", OWNER.toString(), "_source")))
+                .addAction(SourcedDamageAction.make("on_entity_hit", ENTITY_HIT, DOUBLE.reference("damage"), PROJECTILE))
+                .addAction(fxBurst("on_entity_hit", HIT_POSITION, missileColors, 16, 0.15, 0.0, 14, 0.0))
+                .addAction(PlaySoundAction.make("on_entity_hit", HIT_POSITION, SoundEvents.AMETHYST_BLOCK_BREAK, ONE_D, ONE_D))
+                .addAction(fxBurst("fizzle", HIT_POSITION, missileColors, 20, 0.12, 0.0, 16, 0.02))
+                .addAction(PlaySoundAction.make("fizzle", HIT_POSITION, SoundEvents.FIRE_EXTINGUISH, DOUBLE.immediate(0.5D), DOUBLE.immediate(1.5D)))
+                .addEventHook(ACTIVE)
+                .addTooltip(Component.translatable(Spells.KEY_MAGIC_MISSILE_DESC))
+        );
+
         // stone grip: pull a block out (cast while holding it in front of you), cast again to throw it, it lands as a block again
         CompoundTag gripDisplayTag = new CompoundTag();
         CompoundTag gripTransformation = new CompoundTag();

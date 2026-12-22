@@ -237,6 +237,8 @@ public class SpellTrees
                 .leaf()
                 .leaf()
                 .add(spellGetter.apply(Spells.BLOW_ARROW)).levelCost(10).learnRequirements(bookshelves(16))
+                .add(spellGetter.apply(Spells.MAGIC_MISSILE)).levelCost(20).learnRequirements(bookshelves(20))
+                .leaf()
                 .add(spellGetter.apply(Spells.PRESSURIZE)).levelCost(20).learnRequirements(bookshelves(18))
                 .add(spellGetter.apply(Spells.WIND_BLAST)).levelCost(25).learnRequirements(bookshelves(22))
                 .leaf()

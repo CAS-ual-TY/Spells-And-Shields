@@ -144,6 +144,8 @@
   "spell.spells_and_shields.leap.desc": "Leap forward.",
   "spell.spells_and_shields.lightning_strike": "Lightning Strike",
   "spell.spells_and_shields.lightning_strike.desc": "Summon a lightning strike where you are looking at. The target must see skylight.",
+  "spell.spells_and_shields.magic_missile": "Magic Missile",
+  "spell.spells_and_shields.magic_missile.desc": "Lock on to the creature you look at. A purple missile rises above you, then hunts it down.",
   "spell.spells_and_shields.magma_armor": "Magma Armor",
   "spell.spells_and_shields.magma_armor.desc": "Set your attacker on fire whenever you take damage.",
   "spell.spells_and_shields.magnetism": "Magnetism",

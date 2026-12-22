@@ -1,0 +1,565 @@
+{
+  "s1/title": {
+    "translate": "spell.spells_and_shields.magic_missile"
+  },
+  "s2/icon": {
+    "type": "spells_and_shields:item",
+    "item": {
+      "count": 1,
+      "id": "minecraft:amethyst_shard"
+    }
+  },
+  "s3/tooltip": [
+    {
+      "extra": [
+        ": ",
+        {
+          "color": "yellow",
+          "text": "{keybind}"
+        }
+      ],
+      "translate": "controls.keybinds.title"
+    },
+    "{bar:mana:mana_cost}{bar_half:mana_half:mana_cost}",
+    {
+      "color": "gray",
+      "extra": [
+        {
+          "translate": "spells_and_shields.tooltip.cooldown",
+          "with": [
+            "{icon:clock} {sec:cooldown}s"
+          ]
+        }
+      ],
+      "text": "{nonzero:cooldown}"
+    },
+    {
+      "translate": "spell.spells_and_shields.magic_missile.desc"
+    }
+  ],
+  "s4/spell_parameters": [
+    {
+      "type": "spells_and_shields:double",
+      "value": 4.0,
+      "var/name": "mana_cost"
+    },
+    {
+      "type": "spells_and_shields:double",
+      "value": 4.0,
+      "var/name": "damage"
+    },
+    {
+      "type": "spells_and_shields:double",
+      "value": 64.0,
+      "var/name": "range"
+    },
+    {
+      "type": "spells_and_shields:double",
+      "value": 0.4,
+      "var/name": "rise_speed"
+    },
+    {
+      "type": "spells_and_shields:int",
+      "value": 20,
+      "var/name": "rise_ticks"
+    },
+    {
+      "type": "spells_and_shields:double",
+      "value": 2.0,
+      "var/name": "speed"
+    },
+    {
+      "type": "spells_and_shields:double",
+      "value": 15.0,
+      "var/name": "turn_rate"
+    },
+    {
+      "type": "spells_and_shields:int",
+      "value": 100,
+      "var/name": "home_ticks"
+    },
+    {
+      "type": "spells_and_shields:int",
+      "value": 0,
+      "var/name": "cooldown"
+    }
+  ],
+  "s5/spell_events": {
+    "active": "active"
+  },
+  "s6/spell_actions": [
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "active",
+      "activations": {
+        "active": "_active"
+      },
+      "function": "spells_and_shields:check_can_cast"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "active",
+      "function": "spells_and_shields:has_mana_cost"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "active",
+      "function": "spells_and_shields:has_cooldown_cost"
+    },
+    {
+      "type": "spells_and_shields:look_at_target",
+      "a/entity_hit_activation": "lock",
+      "activation": "active",
+      "d/double/range": "<<range>>",
+      "double/bb_inflation": 0.5,
+      "t/source": "owner"
+    },
+    {
+      "type": "spells_and_shields:filter_living_targets",
+      "activation": "lock",
+      "d/boolean/move": false,
+      "td/destination": "target",
+      "ts/source": "entity_hit"
+    },
+    {
+      "type": "spells_and_shields:get_target_group_size",
+      "activation": "lock",
+      "td/source": "target",
+      "var/result": "target_count"
+    },
+    {
+      "type": "spells_and_shields:boolean_activation",
+      "a/to_activate": "launch",
+      "activation": "lock",
+      "d/boolean/input": "<< target_count > 0 >>"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "launch",
+      "function": "spells_and_shields:burn_mana_cost"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "launch",
+      "activations": {
+        "launch": "_active"
+      },
+      "function": "spells_and_shields:set_cooldown_cost"
+    },
+    {
+      "type": "spells_and_shields:get_entity_uuid",
+      "activation": "launch",
+      "t/source": "target",
+      "var/uuid": "target_uuid"
+    },
+    {
+      "type": "spells_and_shields:get_entity_eye_position",
+      "activation": "launch",
+      "t/source": "owner",
+      "td/eye_position": "eye"
+    },
+    {
+      "type": "spells_and_shields:shoot_alt",
+      "activation": "launch",
+      "ad/hit_activation": "home",
+      "captured_variables": [
+        "target_uuid"
+      ],
+      "d/int/timeout": "<<rise_ticks>>",
+      "d/vec3/velocity": "<< vec3(0.0, rise_speed, 0.0) >>",
+      "t/shooter": "owner",
+      "t/source": "eye",
+      "td/projectile": "riser"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "launch",
+      "activations": {
+        "launch": "_active"
+      },
+      "function": "spells_and_shields:fx_trail",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "8A2BE2",
+          "var/name": "fx_color_from"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "D17BFF",
+          "var/name": "fx_color_to"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 4,
+          "var/name": "fx_count"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 25,
+          "var/name": "fx_lifetime"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.02,
+          "var/name": "fx_drift"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.0,
+          "var/name": "fx_rise"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.0,
+          "var/name": "fx_gravity"
+        }
+      ],
+      "targets": {
+        "riser": "_target"
+      }
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "launch",
+      "activations": {
+        "launch": "_active"
+      },
+      "function": "spells_and_shields:fx_core",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "8A2BE2",
+          "var/name": "fx_color_from"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "D17BFF",
+          "var/name": "fx_color_to"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 16,
+          "var/name": "fx_count"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 25,
+          "var/name": "fx_lifetime"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.15,
+          "var/name": "fx_radius"
+        }
+      ],
+      "targets": {
+        "riser": "_target"
+      }
+    },
+    {
+      "type": "spells_and_shields:play_sound",
+      "activation": "launch",
+      "d/double/pitch": 1.5,
+      "d/string/sound_event": "minecraft:entity.evoker.cast_spell",
+      "ts/targets": "owner"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "launch",
+      "activations": {
+        "launch": "_active"
+      },
+      "function": "spells_and_shields:alternate_hand_animation",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "spells_and_shields:stab",
+          "var/name": "_animation"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "spells_and_shields:stab_1p",
+          "var/name": "_animation_1p"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "spells_and_shields:stab_off",
+          "var/name": "_animation_off"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "spells_and_shields:stab_1p_off",
+          "var/name": "_animation_1p_off"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "_animation_stab",
+          "var/name": "_animation_key"
+        }
+      ],
+      "targets": {
+        "owner": "_owner"
+      }
+    },
+    {
+      "type": "spells_and_shields:copy_targets",
+      "activation": "home",
+      "td/destination": "position",
+      "ts/source": "hit_position"
+    },
+    {
+      "type": "spells_and_shields:entity_uuid_target",
+      "activation": "home",
+      "d/string/uuid": "<<target_uuid>>",
+      "td/destination": "target"
+    },
+    {
+      "type": "spells_and_shields:get_target_group_size",
+      "activation": "home",
+      "td/source": "target",
+      "var/result": "target_count"
+    },
+    {
+      "type": "spells_and_shields:boolean_activation",
+      "a/to_activate": "fizzle",
+      "activation": "home",
+      "d/boolean/input": "<< target_count == 0 >>"
+    },
+    {
+      "type": "spells_and_shields:home",
+      "activation": "home",
+      "ad/block_hit_activation": "fizzle",
+      "ad/entity_hit_activation": "on_entity_hit",
+      "ad/timeout_activation": "fizzle",
+      "d/double/turn_rate": "<<turn_rate>>",
+      "d/double/velocity": "<<speed>>",
+      "d/int/timeout": "<<home_ticks>>",
+      "t/shooter": "owner",
+      "t/source": "position",
+      "td/projectile": "missile",
+      "ts/targets": "target"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "home",
+      "activations": {
+        "home": "_active"
+      },
+      "function": "spells_and_shields:fx_trail",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "8A2BE2",
+          "var/name": "fx_color_from"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "D17BFF",
+          "var/name": "fx_color_to"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 6,
+          "var/name": "fx_count"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 110,
+          "var/name": "fx_lifetime"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.02,
+          "var/name": "fx_drift"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.0,
+          "var/name": "fx_rise"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.0,
+          "var/name": "fx_gravity"
+        }
+      ],
+      "targets": {
+        "missile": "_target"
+      }
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "home",
+      "activations": {
+        "home": "_active"
+      },
+      "function": "spells_and_shields:fx_core",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "8A2BE2",
+          "var/name": "fx_color_from"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "D17BFF",
+          "var/name": "fx_color_to"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 16,
+          "var/name": "fx_count"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 110,
+          "var/name": "fx_lifetime"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.15,
+          "var/name": "fx_radius"
+        }
+      ],
+      "targets": {
+        "missile": "_target"
+      }
+    },
+    {
+      "type": "spells_and_shields:play_sound",
+      "activation": "home",
+      "d/string/sound_event": "minecraft:block.amethyst_block.chime",
+      "ts/targets": "position"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "on_entity_hit",
+      "activations": {
+        "on_entity_hit": "_active"
+      },
+      "function": "spells_and_shields:filter_protected_targets",
+      "targets": {
+        "entity_hit": "_targets",
+        "owner": "_source"
+      }
+    },
+    {
+      "type": "spells_and_shields:sourced_damage",
+      "activation": "on_entity_hit",
+      "d/double/damage": "<<damage>>",
+      "t/source": "projectile",
+      "ts/targets": "entity_hit"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "on_entity_hit",
+      "activations": {
+        "on_entity_hit": "_active"
+      },
+      "function": "spells_and_shields:fx_burst",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "8A2BE2",
+          "var/name": "fx_color_from"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "D17BFF",
+          "var/name": "fx_color_to"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 16,
+          "var/name": "fx_count"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 14,
+          "var/name": "fx_lifetime"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.15,
+          "var/name": "fx_speed"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.0,
+          "var/name": "fx_y_offset"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.0,
+          "var/name": "fx_gravity"
+        }
+      ],
+      "targets": {
+        "hit_position": "_target"
+      }
+    },
+    {
+      "type": "spells_and_shields:play_sound",
+      "activation": "on_entity_hit",
+      "d/string/sound_event": "minecraft:block.amethyst_block.break",
+      "ts/targets": "hit_position"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "fizzle",
+      "activations": {
+        "fizzle": "_active"
+      },
+      "function": "spells_and_shields:fx_burst",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "8A2BE2",
+          "var/name": "fx_color_from"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "D17BFF",
+          "var/name": "fx_color_to"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 20,
+          "var/name": "fx_count"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 16,
+          "var/name": "fx_lifetime"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.12,
+          "var/name": "fx_speed"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.0,
+          "var/name": "fx_y_offset"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.02,
+          "var/name": "fx_gravity"
+        }
+      ],
+      "targets": {
+        "hit_position": "_target"
+      }
+    },
+    {
+      "type": "spells_and_shields:play_sound",
+      "activation": "fizzle",
+      "d/double/pitch": 1.5,
+      "d/double/volume": 0.5,
+      "d/string/sound_event": "minecraft:block.fire.extinguish",
+      "ts/targets": "hit_position"
+    }
+  ]
+}
