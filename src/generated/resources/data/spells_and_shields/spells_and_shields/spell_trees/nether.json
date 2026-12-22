@@ -19,6 +19,63 @@
       ],
       "n8/child_nodes": [
         {
+          "n1/node_id": "spells_and_shields:fire_ball_master",
+          "n2/spell_id": "spells_and_shields:fire_ball",
+          "n3/overrides": {
+            "s1/title": {
+              "translate": "spell.spells_and_shields.fire_ball_master"
+            },
+            "s2/icon": {
+              "type": "spells_and_shields:layered",
+              "icons_list": [
+                {
+                  "type": "spells_and_shields:default",
+                  "texture": "spells_and_shields:textures/spell/overlay/tier_crown.png"
+                },
+                {
+                  "type": "spells_and_shields:default",
+                  "texture": "spells_and_shields:textures/spell/fire_ball.png"
+                }
+              ]
+            },
+            "s4/spell_parameters": [
+              {
+                "type": "spells_and_shields:double",
+                "value": 7.0,
+                "var/name": "mana_cost"
+              },
+              {
+                "type": "spells_and_shields:double",
+                "value": 7.0,
+                "var/name": "damage"
+              },
+              {
+                "type": "spells_and_shields:int",
+                "value": 4,
+                "var/name": "fire_seconds"
+              },
+              {
+                "type": "spells_and_shields:int",
+                "value": 0,
+                "var/name": "master_hits"
+              }
+            ]
+          },
+          "n4/level_cost": 30,
+          "n6/learn_requirements": [
+            {
+              "type": "spells_and_shields:bookshelves",
+              "bookshelves": 30
+            },
+            {
+              "type": "spells_and_shields:progress",
+              "amount": 100,
+              "progress": "spells_and_shields:fire_ball_hits"
+            }
+          ],
+          "n8/child_nodes": []
+        },
+        {
           "n1/node_id": "spells_and_shields:toggle_lava_walker",
           "n2/spell_id": "spells_and_shields:toggle_lava_walker",
           "n4/level_cost": 20,

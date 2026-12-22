@@ -322,6 +322,13 @@
     "spells_and_shields:add_progress": {
       "category": "progress",
       "class": "AddProgressAction",
+      "example": {
+        "type": "spells_and_shields:add_progress",
+        "activation": "on_entity_hit",
+        "d/int/amount": "<<hits>>",
+        "d/string/progress": "spells_and_shields:fire_ball_hits",
+        "ts/targets": "owner"
+      },
       "params": [
         {
           "dynamic": false,
@@ -354,7 +361,9 @@
           "value_type": "int"
         }
       ],
-      "used_by": []
+      "used_by": [
+        "spell:spells_and_shields:fire_ball"
+      ]
     },
     "spells_and_shields:apply_entity_extra_tag": {
       "category": "effect",
@@ -2449,6 +2458,13 @@
     "spells_and_shields:filter_living_targets": {
       "category": "target",
       "class": "FilterLivingTargetsAction",
+      "example": {
+        "type": "spells_and_shields:filter_living_targets",
+        "activation": "on_entity_hit",
+        "d/boolean/move": false,
+        "td/destination": "hit_living",
+        "ts/source": "entity_hit"
+      },
       "params": [
         {
           "dynamic": false,
@@ -2482,7 +2498,9 @@
           "value_type": "boolean"
         }
       ],
-      "used_by": []
+      "used_by": [
+        "spell:spells_and_shields:fire_ball"
+      ]
     },
     "spells_and_shields:filter_player_targets": {
       "category": "target",
@@ -4025,6 +4043,7 @@
       "used_by": [
         "spell:spells_and_shields:drain_flame",
         "spell:spells_and_shields:ender_army",
+        "spell:spells_and_shields:fire_ball",
         "spell:spells_and_shields:magnetism",
         "spell:spells_and_shields:permanent_frost_walker",
         "spell:spells_and_shields:permanent_lava_walker",

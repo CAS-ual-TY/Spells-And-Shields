@@ -1,5 +1,7 @@
 package de.cas_ual_ty.spells.client;
 
+import net.minecraft.resources.ResourceLocation;
+import de.cas_ual_ty.spells.capability.ProgressHolder;
 import de.cas_ual_ty.spells.capability.ManaHolder;
 import de.cas_ual_ty.spells.progression.FullSpellNodeId;
 import de.cas_ual_ty.spells.registers.Spells;
@@ -56,6 +58,12 @@ public class SpellsClientUtil
                 // outside of a slot (eg. spell tree) there is no key: the whole line is hidden
                 return slot >= 0 ? SpellsKeyBindings.getTooltip(slot) : SpellTooltipFormatter.HIDE_LINE;
             }
+            if(name.startsWith(PROGRESS_PLACEHOLDER))
+            {
+                ResourceLocation id = ResourceLocation.tryParse(name.substring(PROGRESS_PLACEHOLDER.length()));
+                Player player = getClientPlayer();
+                return id == null || player == null ? null : ProgressHolder.getHolder(player).map(holder -> holder.get(id)).orElse(0);
+            }
             return getTooltipValue(spellInstance, name);
         });
         
@@ -74,6 +82,7 @@ public class SpellsClientUtil
     }
     
     public static final String KEYBIND_PLACEHOLDER = "keybind";
+    public static final String PROGRESS_PLACEHOLDER = "progress:";
 
     /**
      * Value for a tooltip placeholder: a parameter of the resolved spell (spell tree node overrides included).

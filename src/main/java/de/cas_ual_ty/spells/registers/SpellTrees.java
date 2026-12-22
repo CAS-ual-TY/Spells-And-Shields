@@ -7,6 +7,7 @@ import de.cas_ual_ty.spells.requirement.*;
 import de.cas_ual_ty.spells.spell.Spell;
 import de.cas_ual_ty.spells.spell.variable.CtxVar;
 import de.cas_ual_ty.spells.spell.icon.DefaultSpellIcon;
+import de.cas_ual_ty.spells.spell.icon.LayeredSpellIcon;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -126,6 +127,15 @@ public class SpellTrees
                 .icon(DefaultSpellIcon.make(ResourceLocation.withDefaultNamespace("textures/mob_effect/fire_resistance.png")))
                 .treeHiddenRequirements(config())
                 .add(spellGetter.apply(Spells.FIRE_BALL)).levelCost(15).learnRequirements(bookshelves(28))
+                .add(Spells.FIRE_BALL_MASTER, spellGetter.apply(Spells.FIRE_BALL)).levelCost(30).learnRequirements(bookshelves(30), progress(Spells.PROGRESS_FIRE_BALL_HITS, Spells.FIRE_BALL_MASTER_HITS))
+                .overrides(o -> o.setTitle(Component.translatable(Spells.KEY_FIRE_BALL_MASTER)))
+                // first layer is drawn on top
+                .overrideIcon(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/spell/overlay/tier_crown.png")), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/spell/fire_ball.png")))))
+                .manaCost(7)
+                .addParameter(new CtxVar<>(CtxVarTypes.DOUBLE.get(), "damage", 7D))
+                .addParameter(new CtxVar<>(CtxVarTypes.INT.get(), "fire_seconds", 4))
+                .addParameter(new CtxVar<>(CtxVarTypes.INT.get(), "master_hits", 0))
+                .leaf()
                 .add(spellGetter.apply(Spells.TOGGLE_LAVA_WALKER)).levelCost(20).learnRequirements(bookshelves(19))
                 .add(spellGetter.apply(Spells.TOGGLE_FIRE_RESISTANCE)).levelCost(30).learnRequirements(bookshelves(30))
                 .leaf()
@@ -256,6 +266,11 @@ public class SpellTrees
     public static Requirement advancement(String advancementRL)
     {
         return new AdvancementRequirement(RequirementTypes.ADVANCEMENT.get(), ResourceLocation.withDefaultNamespace(advancementRL));
+    }
+
+    public static Requirement progress(ResourceLocation progress, int amount)
+    {
+        return new ProgressRequirement(RequirementTypes.PROGRESS.get(), progress, amount);
     }
 
     public static Requirement item(Item item, int count, boolean consume)

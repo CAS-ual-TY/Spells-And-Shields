@@ -71,6 +71,6 @@ public class SetProgressAction extends AffectSingleTypeAction<PlayerTarget>
     public void affectSingleTarget(SpellContext ctx, TargetGroup group, PlayerTarget target)
     {
         progress.getValue(ctx).map(ResourceLocation::tryParse).ifPresent(id -> amount.getValue(ctx).ifPresent(amount ->
-                ProgressHolder.getHolder(target.getPlayer()).ifPresent(holder -> holder.set(id, amount))));
+                ProgressHolder.modify(target.getPlayer(), holder -> holder.set(id, amount))));
     }
 }

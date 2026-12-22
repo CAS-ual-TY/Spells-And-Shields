@@ -1,20 +1,25 @@
 package de.cas_ual_ty.spells.capability;
 
+import de.cas_ual_ty.spells.network.ProgressSyncMessage;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.common.util.INBTSerializable;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.function.Consumer;
 
 /**
  * Progress counters of a player: free IDs (eg. {@code mypack:fireball_hits}) to amounts, counted by spells
  * ({@code add_progress}, {@code set_progress}) and checked by the {@code progress} learn requirement. Never below 0.
- * Server side only (requirements are evaluated on the server). Kept on death unless {@code SpellsConfig.RESET_PROGRESS_ON_DEATH}.
+ * Requirements are evaluated on the server; the player's own counters are also synced to them (for tooltips, {@code {progress:<id>}}),
+ * so change them through {@link #modify}. Kept on death unless {@code SpellsConfig.RESET_PROGRESS_ON_DEATH}.
  */
 public class ProgressHolder implements INBTSerializable<CompoundTag>
 {
@@ -79,6 +84,26 @@ public class ProgressHolder implements INBTSerializable<CompoundTag>
             {
                 set(id, tag.getInt(key));
             }
+        }
+    }
+
+    /**
+     * Changes the player's counters and syncs them to the player.
+     */
+    public static void modify(Player player, Consumer<ProgressHolder> change)
+    {
+        getHolder(player).ifPresent(holder ->
+        {
+            change.accept(holder);
+            sendSync(player);
+        });
+    }
+
+    public static void sendSync(Player player)
+    {
+        if(player instanceof ServerPlayer serverPlayer)
+        {
+            getHolder(player).ifPresent(holder -> PacketDistributor.sendToPlayer(serverPlayer, new ProgressSyncMessage(holder.serializeNBT(serverPlayer.registryAccess()))));
         }
     }
 

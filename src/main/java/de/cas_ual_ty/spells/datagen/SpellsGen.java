@@ -31,6 +31,7 @@ import de.cas_ual_ty.spells.spell.action.level.*;
 import de.cas_ual_ty.spells.spell.action.mana.BurnManaAction;
 import de.cas_ual_ty.spells.spell.action.mana.GetManaAction;
 import de.cas_ual_ty.spells.spell.action.mana.ReplenishManaAction;
+import de.cas_ual_ty.spells.spell.action.progress.AddProgressAction;
 import de.cas_ual_ty.spells.spell.action.mana.TryBurnManaAction;
 import de.cas_ual_ty.spells.spell.action.target.*;
 import de.cas_ual_ty.spells.spell.action.variable.PutVarAction;
@@ -1111,6 +1112,8 @@ public class SpellsGen
                 .addParameter(DOUBLE, "speed", 2.5)
                 .addParameter(DOUBLE, "damage", 4D)
                 .addParameter(INT, "fire_seconds", 2)
+                // hits needed for fire_ball_master, only shown in the tooltip (the master node sets it to 0: line hidden)
+                .addParameter(INT, "master_hits", Spells.FIRE_BALL_MASTER_HITS)
                 .addParameter(STRING, ITEM, BuiltInRegistries.ITEM.getKey(Items.BLAZE_POWDER).toString())
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_AND_ITEM_AND_COOLDOWN_COST), Map.of(), Map.of(ITEM, ITEM), Map.of()))
                 .addAction(ActivateAction.make(ACTIVE, "shoot"))
@@ -1164,6 +1167,10 @@ public class SpellsGen
                 .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PROTECTED_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets", OWNER.toString(), "_source")))
                 .addAction(SourcedDamageAction.make("on_entity_hit", ENTITY_HIT, DOUBLE.reference("damage"), PROJECTILE))
                 .addAction(SetOnFireAction.make("on_entity_hit", ENTITY_HIT, INT.reference("fire_seconds")))
+                // every living entity hit counts toward fire_ball_master
+                .addAction(FilterLivingTargetsAction.make("on_entity_hit", "hit_living", ENTITY_HIT, FALSE))
+                .addAction(GetTargetGroupSizeAction.make("on_entity_hit", "hit_living", "hits"))
+                .addAction(AddProgressAction.make("on_entity_hit", OWNER, STRING.immediate(Spells.PROGRESS_FIRE_BALL_HITS.toString()), INT.reference("hits")))
                 .addAction(PlaySoundAction.make("fx", HIT_POSITION, SoundEvents.BLAZE_SHOOT, ONE_D, ONE_D))
                 .addAction(SpawnParticlesAction.make("fx", HIT_POSITION, ParticleTypes.LARGE_SMOKE, INT.immediate(3), DOUBLE.immediate(0.2)))
                 .addAction(SpawnParticlesAction.make("fx", HIT_POSITION, ParticleTypes.LAVA, ONE, DOUBLE.immediate(0.2)))
@@ -1171,6 +1178,7 @@ public class SpellsGen
                 .addAction(SpawnParticlesAction.make("fx", HIT_POSITION, ParticleTypes.FLAME, INT.immediate(2), DOUBLE.immediate(0.1)))
                 .addEventHook(ACTIVE)
                 .addTooltip(Component.translatable(Spells.KEY_FIRE_BALL_DESC))
+                .addTooltip(Component.translatable(Spells.KEY_FIRE_BALL_PROGRESS).withStyle(ChatFormatting.GOLD))
                 .addTooltip(Component.empty())
                 .addTooltip(itemCostTitle(KEY_HAND_ITEM_COST_TITLE))
                 .addTooltip(itemCostComponent(new ItemStack(Items.BLAZE_POWDER)))

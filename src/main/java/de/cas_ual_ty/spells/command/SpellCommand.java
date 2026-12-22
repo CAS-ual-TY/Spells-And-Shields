@@ -650,7 +650,7 @@ public class SpellCommand
     private static int spellsProgressResetAll(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
     {
         Collection<ServerPlayer> players = EntityArgument.getPlayers(context, ARG_TARGETS);
-        players.forEach(player -> ProgressHolder.getHolder(player).ifPresent(ProgressHolder::resetAll));
+        players.forEach(player -> ProgressHolder.modify(player, ProgressHolder::resetAll));
 
         if(players.size() == 1)
         {
@@ -671,7 +671,7 @@ public class SpellCommand
     {
         Collection<ServerPlayer> players = EntityArgument.getPlayers(context, ARG_TARGETS);
         String id = ResourceLocationArgument.getId(context, ARG_PROGRESS).toString();
-        players.forEach(player -> ProgressHolder.getHolder(player).ifPresent(change));
+        players.forEach(player -> ProgressHolder.modify(player, change));
 
         if(players.size() == 1)
         {

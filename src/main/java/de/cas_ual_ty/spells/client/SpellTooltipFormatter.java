@@ -25,6 +25,7 @@ import java.util.regex.Pattern;
  *     <li>{@code {bar:mana:name}}: one icon per 2 units of the parameter's value, 10 per line</li>
  *     <li>{@code {bar_half:mana_half:name}}: one icon if the value is odd, nothing otherwise; meant to follow a {@code bar}</li>
  *     <li>{@code {keybind}}: the key of the spell slot; outside of spell slots the whole line is hidden</li>
+ *     <li>{@code {progress:<id>}}: the player's progress counter, eg. {@code {progress:spells_and_shields:fire_ball_hits}}</li>
  * </ul>
  * Unknown placeholders stay visible as text, so typos are easy to spot.
  */
@@ -199,6 +200,17 @@ public class SpellTooltipFormatter
                 return true;
             }
 
+            return false;
+        }
+
+        if(prefix.equals("progress"))
+        {
+            // the whole key goes to the value function, it knows the player
+            if(values.apply(key) instanceof Number number)
+            {
+                tokens.add(new Token(formatValue(number), style));
+                return true;
+            }
             return false;
         }
 

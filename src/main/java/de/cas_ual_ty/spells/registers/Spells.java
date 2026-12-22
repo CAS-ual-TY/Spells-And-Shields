@@ -42,6 +42,12 @@ public class Spells
     public static final ResourceLocation FIRE_BALL = rl("fire_ball");
     public static final String KEY_FIRE_BALL = key(FIRE_BALL);
     public static final String KEY_FIRE_BALL_DESC = descKey(FIRE_BALL);
+    public static final String KEY_FIRE_BALL_PROGRESS = key(FIRE_BALL, "progress");
+    // tier 2: a spell tree node of fire_ball with overrides, unlocked by hitting enemies with fire balls
+    public static final ResourceLocation FIRE_BALL_MASTER = rl("fire_ball_master");
+    public static final String KEY_FIRE_BALL_MASTER = key(FIRE_BALL_MASTER);
+    public static final ResourceLocation PROGRESS_FIRE_BALL_HITS = rl("fire_ball_hits");
+    public static final int FIRE_BALL_MASTER_HITS = 100;
     
     // TODO all
     public static final ResourceLocation BLAST_SMELT = rl("blast_smelt");

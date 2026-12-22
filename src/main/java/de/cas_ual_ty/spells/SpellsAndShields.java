@@ -75,6 +75,7 @@ public class SpellsAndShields
         registrar.playToClient(SpellProgressionSyncMessage.TYPE, SpellProgressionSyncMessage.STREAM_CODEC, SpellProgressionSyncMessage::handle);
         registrar.playToClient(RunActionOnClientMessage.TYPE, RunActionOnClientMessage.STREAM_CODEC, RunActionOnClientMessage::handle);
         registrar.playToClient(ParticleEmitterSyncMessage.TYPE, ParticleEmitterSyncMessage.STREAM_CODEC, ParticleEmitterSyncMessage::handle);
+        registrar.playToClient(ProgressSyncMessage.TYPE, ProgressSyncMessage.STREAM_CODEC, ProgressSyncMessage::handle);
         // client → server
         registrar.playToServer(FireSpellMessage.TYPE, FireSpellMessage.STREAM_CODEC, FireSpellMessage::handle);
         registrar.playToServer(RequestSpellProgressionMenuMessage.TYPE, RequestSpellProgressionMenuMessage.STREAM_CODEC, RequestSpellProgressionMenuMessage::handle);

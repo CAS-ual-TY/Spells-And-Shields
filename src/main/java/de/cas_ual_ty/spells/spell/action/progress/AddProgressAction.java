@@ -71,6 +71,6 @@ public class AddProgressAction extends AffectSingleTypeAction<PlayerTarget>
     public void affectSingleTarget(SpellContext ctx, TargetGroup group, PlayerTarget target)
     {
         progress.getValue(ctx).map(ResourceLocation::tryParse).ifPresent(id -> amount.getValue(ctx).ifPresent(amount ->
-                ProgressHolder.getHolder(target.getPlayer()).ifPresent(holder -> holder.add(id, amount))));
+                ProgressHolder.modify(target.getPlayer(), holder -> holder.add(id, amount))));
     }
 }

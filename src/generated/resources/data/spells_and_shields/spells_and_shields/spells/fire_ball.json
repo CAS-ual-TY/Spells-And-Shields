@@ -33,6 +33,10 @@
     {
       "translate": "spell.spells_and_shields.fire_ball.desc"
     },
+    {
+      "color": "gold",
+      "translate": "spell.spells_and_shields.fire_ball.progress"
+    },
     "",
     {
       "color": "blue",
@@ -68,6 +72,11 @@
       "type": "spells_and_shields:int",
       "value": 2,
       "var/name": "fire_seconds"
+    },
+    {
+      "type": "spells_and_shields:int",
+      "value": 100,
+      "var/name": "master_hits"
     },
     {
       "type": "spells_and_shields:string",
@@ -292,6 +301,26 @@
       "activation": "on_entity_hit",
       "d/int/fire_seconds": "<<fire_seconds>>",
       "ts/targets": "entity_hit"
+    },
+    {
+      "type": "spells_and_shields:filter_living_targets",
+      "activation": "on_entity_hit",
+      "d/boolean/move": false,
+      "td/destination": "hit_living",
+      "ts/source": "entity_hit"
+    },
+    {
+      "type": "spells_and_shields:get_target_group_size",
+      "activation": "on_entity_hit",
+      "td/source": "hit_living",
+      "var/result": "hits"
+    },
+    {
+      "type": "spells_and_shields:add_progress",
+      "activation": "on_entity_hit",
+      "d/int/amount": "<<hits>>",
+      "d/string/progress": "spells_and_shields:fire_ball_hits",
+      "ts/targets": "owner"
     },
     {
       "type": "spells_and_shields:play_sound",

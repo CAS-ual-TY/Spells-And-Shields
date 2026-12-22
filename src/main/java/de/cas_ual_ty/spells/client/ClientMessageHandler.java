@@ -1,5 +1,6 @@
 package de.cas_ual_ty.spells.client;
 
+import de.cas_ual_ty.spells.capability.ProgressHolder;
 import de.cas_ual_ty.spells.capability.ManaHolder;
 import de.cas_ual_ty.spells.capability.ParticleEmitterHolder;
 import de.cas_ual_ty.spells.capability.SpellHolder;
@@ -93,6 +94,16 @@ public class ClientMessageHandler
         }
     }
     
+    public static void handleProgressSync(ProgressSyncMessage msg)
+    {
+        Player player = Minecraft.getInstance().player;
+
+        if(player != null)
+        {
+            ProgressHolder.getHolder(player).ifPresent(holder -> holder.deserializeNBT(player.registryAccess(), msg.progress()));
+        }
+    }
+
     public static void handleParticleEmitterSync(ParticleEmitterSyncMessage msg)
     {
         Level level = Minecraft.getInstance().level;

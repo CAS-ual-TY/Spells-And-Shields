@@ -147,6 +147,7 @@ public class SpellsCapabilities
         {
             ManaHolder.getManaHolder(player).ifPresent(ManaHolder::sendSync);
             SpellHolder.getSpellHolder(player).ifPresent(SpellHolder::sendSync);
+            ProgressHolder.sendSync(player);
         }
     }
 
@@ -156,6 +157,7 @@ public class SpellsCapabilities
         {
             ManaHolder.getManaHolder(player).ifPresent(ManaHolder::sendSync);
             SpellHolder.getSpellHolder(player).ifPresent(SpellHolder::sendSync);
+            ProgressHolder.sendSync(player);
         }
     }
 
@@ -165,6 +167,7 @@ public class SpellsCapabilities
         {
             ManaHolder.getManaHolder(player).ifPresent(ManaHolder::sendSync);
             SpellHolder.getSpellHolder(player).ifPresent(SpellHolder::sendSync);
+            ProgressHolder.sendSync(player);
         }
     }
 

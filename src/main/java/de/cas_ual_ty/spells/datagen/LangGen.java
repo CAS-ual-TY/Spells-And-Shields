@@ -190,6 +190,9 @@ public class LangGen extends LanguageProvider
         add(Spells.KEY_SUMMON_ANIMAL_DESC, "Create life based on the item in your hand.");
         add(Spells.KEY_FIRE_BALL, "Fire Ball");
         add(Spells.KEY_FIRE_BALL_DESC, "Shoot a fire ball forward.");
+        add(Spells.KEY_FIRE_BALL_PROGRESS, "{nonzero:master_hits}Enemies hit: {progress:" + Spells.PROGRESS_FIRE_BALL_HITS + "}/{master_hits}");
+        add(Spells.KEY_FIRE_BALL_MASTER, "Fire Ball Master");
+        add("progress." + Spells.PROGRESS_FIRE_BALL_HITS.getNamespace() + "." + Spells.PROGRESS_FIRE_BALL_HITS.getPath(), "Enemies hit with Fire Ball");
         add(Spells.KEY_BLAST_SMELT, "Blast Smelt");
         add(Spells.KEY_BLAST_SMELT_DESC, "Works like an instant blast furnace on the item in your hand.");
         add(Spells.KEY_BLAST_SMELT_DESC_COST, "Any item that goes into a blast furnace");
