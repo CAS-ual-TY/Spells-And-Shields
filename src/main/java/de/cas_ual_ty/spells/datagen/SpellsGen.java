@@ -95,9 +95,9 @@ import static de.cas_ual_ty.spells.spell.context.BuiltinVariables.*;
 
 public class SpellsGen
 {
-    public static final ResourceLocation PERMANENT_ICON_RL = ResourceLocation.fromNamespaceAndPath(SpellsAndShields.MOD_ID, "textures/spell/permanent.png");
-    public static final ResourceLocation TEMPORARY_ICON_RL = ResourceLocation.fromNamespaceAndPath(SpellsAndShields.MOD_ID, "textures/spell/temporary.png");
-    public static final ResourceLocation TOGGLE_ICON_RL = ResourceLocation.fromNamespaceAndPath(SpellsAndShields.MOD_ID, "textures/spell/toggle.png");
+    public static final ResourceLocation PERMANENT_ICON_RL = ResourceLocation.fromNamespaceAndPath(SpellsAndShields.MOD_ID, "textures/spell/overlay/permanent.png");
+    public static final ResourceLocation TEMPORARY_ICON_RL = ResourceLocation.fromNamespaceAndPath(SpellsAndShields.MOD_ID, "textures/spell/overlay/temporary.png");
+    public static final ResourceLocation TOGGLE_ICON_RL = ResourceLocation.fromNamespaceAndPath(SpellsAndShields.MOD_ID, "textures/spell/overlay/toggle.png");
     
     public static final String KEY_HAND_ITEM_REQUIREMENT_TITLE = "spell.generic.title.item_requirement.hand";
     public static final String KEY_HAND_ITEM_COST_TITLE = "spell.generic.title.item_cost.hand";

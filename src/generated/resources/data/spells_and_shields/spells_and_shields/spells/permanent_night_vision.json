@@ -12,7 +12,7 @@
     "icons_list": [
       {
         "type": "spells_and_shields:default",
-        "texture": "spells_and_shields:textures/spell/permanent.png"
+        "texture": "spells_and_shields:textures/spell/overlay/permanent.png"
       },
       {
         "type": "spells_and_shields:default",

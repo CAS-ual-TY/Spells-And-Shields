@@ -5,7 +5,7 @@
     "icons_list": [
       {
         "type": "spells_and_shields:default",
-        "texture": "spells_and_shields:textures/spell/temporary.png"
+        "texture": "spells_and_shields:textures/spell/overlay/temporary.png"
       },
       {
         "type": "spells_and_shields:default",
