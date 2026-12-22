@@ -235,8 +235,6 @@ public class SpellTrees
                 .leaf()
                 .add(spellGetter.apply(Spells.TOGGLE_SPEED)).levelCost(20).learnRequirements(bookshelves(20))
                 .leaf()
-                .leaf()
-                // own roots: no Jump Boost needed first
                 .add(spellGetter.apply(Spells.MANA_SOLES)).levelCost(15).learnRequirements(bookshelves(12))
                 .add(spellGetter.apply(Spells.TOGGLE_SLOW_FALLING)).levelCost(15).learnRequirements(bookshelves(16))
                 .leaf()
@@ -246,6 +244,7 @@ public class SpellTrees
                 .leaf()
                 .add(spellGetter.apply(Spells.PRESSURIZE)).levelCost(20).learnRequirements(bookshelves(18))
                 .add(spellGetter.apply(Spells.WIND_BLAST)).levelCost(25).learnRequirements(bookshelves(22))
+                .leaf()
                 .leaf()
                 .leaf()
                 .leaf()
