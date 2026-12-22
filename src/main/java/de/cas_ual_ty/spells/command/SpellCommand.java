@@ -98,6 +98,8 @@ public class SpellCommand
                         .then(Commands.literal("learn")
                                 .then(Commands.argument(ARG_TARGETS, EntityArgument.players())
                                         .then(Commands.argument(ARG_SPELL_TREE, SpellTreeArgument.spellTree(cbx))
+                                                // no node: the whole tree, same as "all"
+                                                .executes(SpellCommand::spellsProgressionLearnTree)
                                                 .then(Commands.argument(ARG_NODE_ID, ResourceLocationArgument.id()).suggests(SpellCommand::suggestNodes)
                                                         .executes(SpellCommand::spellsProgressionLearn)
                                                 )
@@ -113,6 +115,8 @@ public class SpellCommand
                         .then(Commands.literal("forget")
                                 .then(Commands.argument(ARG_TARGETS, EntityArgument.players())
                                         .then(Commands.argument(ARG_SPELL_TREE, SpellTreeArgument.spellTree(cbx))
+                                                // no node: the whole tree, same as "all"
+                                                .executes(SpellCommand::spellsProgressionForgetTree)
                                                 .then(Commands.argument(ARG_NODE_ID, ResourceLocationArgument.id()).suggests(SpellCommand::suggestNodes)
                                                         .executes(SpellCommand::spellsProgressionForget)
                                                 )
