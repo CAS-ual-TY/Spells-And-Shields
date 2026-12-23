@@ -1,5 +1,6 @@
 package de.cas_ual_ty.spells.compat.playeranimator;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import de.cas_ual_ty.spells.SpellsAndShields;
 import dev.kosmx.playerAnim.api.IPlayable;
@@ -20,11 +21,14 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -50,6 +54,10 @@ public class PlayerAnimatorHooks
     // clean up ourselves
     private static final ResourceLocation LAYER_ID = ResourceLocation.fromNamespaceAndPath(SpellsAndShields.MOD_ID, "play_animation");
     private static final int PRIORITY = 1000;
+
+    // set by onRenderPlayerPre, consumed by onRenderPlayerPost - render thread only
+    @Nullable
+    private static SavedPose savedPose;
 
     public static void play(Level clientLevel, int entityId, ResourceLocation thirdPersonAnimationId, ResourceLocation firstPersonAnimationId)
     {
@@ -175,15 +183,17 @@ public class PlayerAnimatorHooks
      * Hooked at {@link RenderPlayerEvent.Pre}/{@link RenderPlayerEvent.Post} specifically because those fire
      * (confirmed in {@code PlayerRenderer.render}) strictly outside vanilla's own
      * {@code pushPose}/{@code setupRotations}/{@code popPose} sequence - Pre before all of it, Post after - so
-     * our own push/pop pair cleanly wraps vanilla's own, with nothing left over to leak into whatever renders
-     * next on the same shared PoseStack.
+     * our own rotation cleanly wraps vanilla's own.
+     * <p>
+     * Deliberately does NOT push in Pre and pop in Post: Pre is cancellable, and if another listener cancels it
+     * after us, Post never fires - the leaked push then crashes the game with "Pose stack not empty". Instead,
+     * Pre saves the current matrices and modifies them in place, and Post restores them. If Post is skipped, the
+     * push/pop that {@code EntityRenderDispatcher.render} puts around every entity discards our change anyway.
+     * LOWEST priority additionally avoids doing any of this if another listener already cancelled Pre.
      * <p>
      * Gated on {@link FirstPersonMode#isFirstPersonPass()} (only meaningful during the up-close first-person
      * pass) and {@link #hasActiveFirstPersonAnimation} (only while this player's first-person animation is
-     * actually still playing) - both checks must agree between Pre and Post or the push/pop pair goes
-     * unbalanced; they're safe to re-evaluate independently since neither can change mid-render (the pass flag
-     * only flips between separate render calls, and nothing else mutates the layer while this synchronous call
-     * is on the stack).
+     * actually still playing). Only Pre checks these; Post just restores whatever Pre saved, if anything.
      * <p>
      * The entity's own local origin (where a naive rotation would pivot around) sits at its feet, not somewhere
      * natural like the eyes - rotating straight there swings the head/chest through a wide arc instead of
@@ -202,9 +212,12 @@ public class PlayerAnimatorHooks
      * explicitly cancel vanilla's upcoming rotation first (innermost among our own calls), apply a now-clean
      * pitch, then establish the true desired facing (outermost) - three rotations, not two.
      */
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onRenderPlayerPre(RenderPlayerEvent.Pre event)
     {
+        // drop leftovers from an earlier render whose Post never fired
+        savedPose = null;
+
         if(!(event.getEntity() instanceof AbstractClientPlayer player) || !FirstPersonMode.isFirstPersonPass() || !hasActiveFirstPersonAnimation(player))
         {
             return;
@@ -219,25 +232,40 @@ public class PlayerAnimatorHooks
         // re-establishes the same "180 - X" facing convention vanilla uses, but with view yaw instead of body yaw
         float finalYaw = (float) Math.toRadians(180F - player.getViewYRot(partialTick));
 
-        event.getPoseStack().pushPose();
-        event.getPoseStack().translate(0, eyeHeight, 0);
+        PoseStack poseStack = event.getPoseStack();
+        savedPose = new SavedPose(poseStack, new Matrix4f(poseStack.last().pose()), new Matrix3f(poseStack.last().normal()));
+
+        poseStack.translate(0, eyeHeight, 0);
         // call order matters: PoseStack appends new mulPose calls onto the right, so the LAST call here acts on
         // the (vanilla-rotated) geometry FIRST - undoVanillaYaw has to be last for that reason
-        event.getPoseStack().mulPose(Axis.YP.rotation(finalYaw));
-        event.getPoseStack().mulPose(Axis.XP.rotation(pitch));
-        event.getPoseStack().mulPose(Axis.YP.rotation(undoVanillaYaw));
-        event.getPoseStack().translate(0, -eyeHeight, 0);
+        poseStack.mulPose(Axis.YP.rotation(finalYaw));
+        poseStack.mulPose(Axis.XP.rotation(pitch));
+        poseStack.mulPose(Axis.YP.rotation(undoVanillaYaw));
+        poseStack.translate(0, -eyeHeight, 0);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRenderPlayerPost(RenderPlayerEvent.Post event)
     {
-        if(!(event.getEntity() instanceof AbstractClientPlayer player) || !FirstPersonMode.isFirstPersonPass() || !hasActiveFirstPersonAnimation(player))
+        SavedPose saved = savedPose;
+
+        if(saved == null || saved.poseStack() != event.getPoseStack())
         {
             return;
         }
 
-        event.getPoseStack().popPose();
+        savedPose = null;
+
+        PoseStack.Pose last = saved.poseStack().last();
+        last.pose().set(saved.pose());
+        last.normal().set(saved.normal());
+    }
+
+    /**
+     * Copy of the matrices on top of {@code poseStack} from before {@link #onRenderPlayerPre} changed them.
+     */
+    private record SavedPose(PoseStack poseStack, Matrix4f pose, Matrix3f normal)
+    {
     }
 
     /**
