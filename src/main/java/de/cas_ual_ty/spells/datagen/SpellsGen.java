@@ -2323,23 +2323,22 @@ public class SpellsGen
                 .addTooltip(Component.translatable(Spells.KEY_STONE_GRIP_DESC))
         );
 
-        ResourceLocation petrifyResistRL = BuiltInRegistries.MOB_EFFECT.getKey(MobEffects.DAMAGE_RESISTANCE.value());
-        addSpell(Spells.PETRIFY, new Spell(SpellsAndShields.MOD_ID, "petrify", Spells.KEY_PETRIFY)
-                .addAction(CopyTargetsAction.make(ON_EQUIP, "player", OWNER))
-                .addAction(CopyTargetsAction.make(ON_UNEQUIP, "player", OWNER))
-                .addAction(CopyTargetsAction.make("apply", "player", HOLDER))
-                .addAction(CallFunctionAction.make(ON_EQUIP, getFunction(SpellFunctions.PERMANENT), Map.of(ON_EQUIP.toString(), ACTIVE_INTERNAL, "apply", "_apply"), Map.of(), Map.of("player", OWNER_INTERNAL), List.<CtxVar<?>>of(new CtxVar<>(STRING, "_key", "petrify"), new CtxVar<>(BOOLEAN, "_equipping", true))))
-                .addAction(CallFunctionAction.make(ON_UNEQUIP, getFunction(SpellFunctions.PERMANENT), Map.of(ON_UNEQUIP.toString(), ACTIVE_INTERNAL, "remove", "_remove"), Map.of(), Map.of("player", OWNER_INTERNAL), List.<CtxVar<?>>of(new CtxVar<>(STRING, "_key", "petrify"), new CtxVar<>(BOOLEAN, "_equipping", false))))
-                .addAction(fxAura(ON_EQUIP, OWNER, new String[] {"6E6E6E", "B4B4B4"}, 24, 0.6, 24))
-                .addAction(fxBurst(ON_UNEQUIP, OWNER, new String[] {"6E6E6E", "B4B4B4"}, 16, 0.12, 1.0, 14, 0.03))
-                .addAction(CallFunctionAction.make("apply", getFunction(SpellFunctions.RENEW), Map.of("apply", ACTIVE_INTERNAL), Map.of("duration", "_interval"), Map.of("player", OWNER_INTERNAL)))
-                .addAction(ApplyMobEffectAction.make("apply", "player", SpellsUtil.objectToString(MobEffects.DAMAGE_RESISTANCE.value(), BuiltInRegistries.MOB_EFFECT), INT.compile(" duration + 1 "), ONE, FALSE, FALSE, TRUE))
-                .addAction(ApplyMobEffectAction.make("apply", "player", SpellsUtil.objectToString(MobEffects.MOVEMENT_SLOWDOWN.value(), BuiltInRegistries.MOB_EFFECT), INT.compile(" duration + 1 "), ZERO, FALSE, FALSE, TRUE))
-                .addParameter(INT, "duration", 400)
-                .addEventHook(ON_EQUIP)
-                .addEventHook(ON_UNEQUIP)
-                .addTooltip(Component.translatable(Spells.KEY_PETRIFY_DESC))
-        );
+        // petrify: cast for a temporary stone skin, much less damage taken but slowed
+        String[] petrifyColors = new String[] {"6E6E6E", "B4B4B4"};
+        addSpell(Spells.PETRIFY, new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(TEMPORARY_ICON_RL), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(modId, "textures/spell/petrify.png")))), Component.translatable(Spells.KEY_PETRIFY)).addParameter(DOUBLE, MANA_COST, 5D)
+                .addParameter(INT, PARAM_COOLDOWN, 200)
+                .addParameter(INT, "duration", 200)
+                .addParameter(INT, "resistance_amplifier", 2)
+                .addParameter(INT, "slowness_amplifier", 0)
+                .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_AND_COOLDOWN_COST), Map.of(), Map.of(), Map.of()))
+                .addAction(ApplyMobEffectAction.make(ACTIVE, OWNER, SpellsUtil.objectToString(MobEffects.DAMAGE_RESISTANCE.value(), BuiltInRegistries.MOB_EFFECT), INT.compile(" duration + 1 "), INT.reference("resistance_amplifier"), FALSE, FALSE, TRUE))
+                .addAction(ApplyMobEffectAction.make(ACTIVE, OWNER, SpellsUtil.objectToString(MobEffects.MOVEMENT_SLOWDOWN.value(), BuiltInRegistries.MOB_EFFECT), INT.compile(" duration + 1 "), INT.reference("slowness_amplifier"), FALSE, FALSE, TRUE))
+                .addAction(PlaySoundAction.make(ACTIVE, OWNER, SoundEvents.STONE_PLACE, ONE_D, DOUBLE.immediate(0.8D)))
+                .addAction(playAnimation(ACTIVE, OWNER, PlayerAnimations.RAISE, PlayerAnimations.RAISE_1P))
+                .addAction(fxAura(ACTIVE, OWNER, petrifyColors, 24, 0.6, 24))
+                .addAction(fxBurst(ACTIVE, OWNER, petrifyColors, 16, 0.12, 1.0, 14, 0.03))
+                .addEventHook(ACTIVE)
+                .addTooltip(Component.translatable(Spells.KEY_PETRIFY_DESC)), SpellKind.TEMPORARY);
 
         addSpell(Spells.VEIN_MINE, new Spell(modId, "vein_mine", Spells.KEY_VEIN_MINE).addParameter(DOUBLE, MANA_COST, 8D)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_MANA_COST), Map.of(), Map.of(), Map.of()))
