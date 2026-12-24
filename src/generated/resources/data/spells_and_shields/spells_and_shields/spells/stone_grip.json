@@ -123,6 +123,20 @@
       "activation": "throw"
     },
     {
+      "type": "spells_and_shields:get_is_silenced",
+      "activation": "throw",
+      "t/source": "owner",
+      "var/is_silenced": "is_silenced"
+    },
+    {
+      "type": "spells_and_shields:boolean_activation",
+      "a/to_activate": "throw",
+      "activation": "throw",
+      "d/boolean/activate_if_true": false,
+      "d/boolean/deactivate_if_false": true,
+      "d/boolean/input": "<< !is_silenced >>"
+    },
+    {
       "type": "spells_and_shields:call_function",
       "activation": "active",
       "activations": {

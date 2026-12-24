@@ -47,7 +47,40 @@
       "text": "{nonzero:cooldown}"
     },
     {
-      "translate": "spell.spells_and_shields.petrify.desc"
+      "translate": "spell.spells_and_shields.petrify.desc",
+      "with": [
+        {
+          "color": "blue",
+          "translate": "potion.withAmplifier",
+          "with": [
+            {
+              "translate": "effect.minecraft.resistance"
+            },
+            {
+              "translate": "potion.potency.2"
+            }
+          ]
+        },
+        {
+          "color": "red",
+          "translate": "effect.minecraft.slowness"
+        }
+      ]
+    },
+    "",
+    {
+      "color": "dark_purple",
+      "translate": "potion.whenDrank"
+    },
+    {
+      "color": "red",
+      "translate": "attribute.modifier.take.2",
+      "with": [
+        "15",
+        {
+          "translate": "effect.minecraft.slowness"
+        }
+      ]
     }
   ],
   "s4/spell_parameters": [

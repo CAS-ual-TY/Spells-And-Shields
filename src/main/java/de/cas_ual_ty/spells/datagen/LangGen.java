@@ -392,7 +392,7 @@ public class LangGen extends LanguageProvider
         add(Spells.KEY_STONE_GRIP, "Stone Grip");
         add(Spells.KEY_STONE_GRIP_DESC, "Pull a block out of the ground and hold it in front of you. Cast again to throw it. It lands as a block again.");
         add(Spells.KEY_PETRIFY, "Petrify");
-        add(Spells.KEY_PETRIFY_DESC, "Turn your skin to stone: take 60% less damage, but move slower.");
+        add(Spells.KEY_PETRIFY_DESC, "Applies the %s and %s effects for a short period of time.");
         add(Spells.KEY_VEIN_MINE, "Vein Mine");
         add(Spells.KEY_VEIN_MINE_DESC, "Instantly mine a small cube of blocks around the targeted block using the tool in your hand.");
         add(Spells.KEY_MAGMA_ARMOR, "Magma Armor");

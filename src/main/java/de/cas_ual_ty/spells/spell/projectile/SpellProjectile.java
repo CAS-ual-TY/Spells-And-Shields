@@ -117,7 +117,8 @@ public class SpellProjectile extends AbstractHurtingProjectile
 
         lockRotationToVelocity();
 
-        if(spell != null && !level().isClientSide())
+        // removed: it hit something this very tick, the flight has already ended
+        if(spell != null && !level().isClientSide() && !isRemoved())
         {
             if(tickCount >= timeout)
             {

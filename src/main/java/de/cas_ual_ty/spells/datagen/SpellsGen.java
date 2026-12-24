@@ -659,30 +659,21 @@ public class SpellsGen
         addSpell(rl, spell, SpellKind.PERMANENT);
     }
 
-    public void addTemporaryEffectSpell(ResourceLocation rl, String key, String descKey, Holder<MobEffect> mobEffect, float manaCost, int duration, int amplifier)
+    /**
+     * The effect's name with its level, eg. "Resistance III".
+     */
+    public static MutableComponent effectName(Holder<MobEffect> mobEffect, int amplifier)
     {
         MutableComponent component = mobEffect.value().getDisplayName().copy();
-        if(amplifier > 0)
-        {
-            component = Component.translatable("potion.withAmplifier", component, Component.translatable("potion.potency." + amplifier));
-        }
-        ResourceLocation mobEffectRL = BuiltInRegistries.MOB_EFFECT.getKey(mobEffect.value());
-        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(TEMPORARY_ICON_RL), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(mobEffectRL.getNamespace(), "textures/mob_effect/" + mobEffectRL.getPath() + ".png")))), Component.translatable(key, component)).addParameter(DOUBLE, MANA_COST, (double) manaCost)
-                .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_AND_COOLDOWN_COST), Map.of(), Map.of(), Map.of()))
-                .addAction(ApplyMobEffectAction.make(ACTIVE, OWNER, STRING.reference("mob_effect"), INT.compile(" duration + 1 "), INT.reference("amplifier"), BOOLEAN.reference("ambient"), BOOLEAN.reference("visible"), BOOLEAN.reference("show_icon")))
-                .addAction(PlaySoundAction.make(ACTIVE, OWNER, SoundEvents.GENERIC_DRINK, ONE_D, ONE_D))
-                .addAction(PlaySoundAction.make(ACTIVE, OWNER, SoundEvents.SPLASH_POTION_BREAK, ONE_D, ONE_D))
-                .addAction(playAnimation(ACTIVE, OWNER, PlayerAnimations.RAISE, PlayerAnimations.RAISE_1P))
-                .addAction(fxAura(ACTIVE, OWNER, fxColorOf(mobEffect.value().getColor()), 20, 0.6, 24))
-                .addAction(fxBurst(ACTIVE, OWNER, fxColorOf(mobEffect.value().getColor()), 12, 0.12, 1.0, 14, 0.0))
-                .addParameter(STRING, "mob_effect", BuiltInRegistries.MOB_EFFECT.getKey(mobEffect.value()).toString())
-                .addParameter(INT, "duration", duration)
-                .addParameter(INT, "amplifier", amplifier)
-                .addParameter(BOOLEAN, "ambient", false)
-                .addParameter(BOOLEAN, "visible", false)
-                .addParameter(BOOLEAN, "show_icon", true)
-                .addEventHook(ACTIVE)
-                .addTooltip(Component.translatable(descKey, component.copy().withStyle(mobEffect.value().getCategory().getTooltipFormatting())));
+        return amplifier > 0 ? Component.translatable("potion.withAmplifier", component, Component.translatable("potion.potency." + amplifier)) : component;
+    }
+
+    /**
+     * "When Applied:" and the attribute modifiers of the effect, like on potions. Nothing if the effect has none.
+     */
+    public static void addEffectModifierTooltip(Spell spell, Holder<MobEffect> mobEffect, int amplifier)
+    {
+        MutableComponent component = effectName(mobEffect, amplifier);
 
         Map<Holder<Attribute>, AttributeModifier> attributeModifiers = new HashMap<>();
         mobEffect.value().createModifiers(amplifier, attributeModifiers::put);
@@ -720,6 +711,30 @@ public class SpellsGen
                 }
             }
         }
+    }
+
+    public void addTemporaryEffectSpell(ResourceLocation rl, String key, String descKey, Holder<MobEffect> mobEffect, float manaCost, int duration, int amplifier)
+    {
+        MutableComponent component = effectName(mobEffect, amplifier);
+        ResourceLocation mobEffectRL = BuiltInRegistries.MOB_EFFECT.getKey(mobEffect.value());
+        Spell spell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(TEMPORARY_ICON_RL), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(mobEffectRL.getNamespace(), "textures/mob_effect/" + mobEffectRL.getPath() + ".png")))), Component.translatable(key, component)).addParameter(DOUBLE, MANA_COST, (double) manaCost)
+                .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_AND_COOLDOWN_COST), Map.of(), Map.of(), Map.of()))
+                .addAction(ApplyMobEffectAction.make(ACTIVE, OWNER, STRING.reference("mob_effect"), INT.compile(" duration + 1 "), INT.reference("amplifier"), BOOLEAN.reference("ambient"), BOOLEAN.reference("visible"), BOOLEAN.reference("show_icon")))
+                .addAction(PlaySoundAction.make(ACTIVE, OWNER, SoundEvents.GENERIC_DRINK, ONE_D, ONE_D))
+                .addAction(PlaySoundAction.make(ACTIVE, OWNER, SoundEvents.SPLASH_POTION_BREAK, ONE_D, ONE_D))
+                .addAction(playAnimation(ACTIVE, OWNER, PlayerAnimations.RAISE, PlayerAnimations.RAISE_1P))
+                .addAction(fxAura(ACTIVE, OWNER, fxColorOf(mobEffect.value().getColor()), 20, 0.6, 24))
+                .addAction(fxBurst(ACTIVE, OWNER, fxColorOf(mobEffect.value().getColor()), 12, 0.12, 1.0, 14, 0.0))
+                .addParameter(STRING, "mob_effect", BuiltInRegistries.MOB_EFFECT.getKey(mobEffect.value()).toString())
+                .addParameter(INT, "duration", duration)
+                .addParameter(INT, "amplifier", amplifier)
+                .addParameter(BOOLEAN, "ambient", false)
+                .addParameter(BOOLEAN, "visible", false)
+                .addParameter(BOOLEAN, "show_icon", true)
+                .addEventHook(ACTIVE)
+                .addTooltip(Component.translatable(descKey, component.copy().withStyle(mobEffect.value().getCategory().getTooltipFormatting())));
+
+        addEffectModifierTooltip(spell, mobEffect, amplifier);
 
         addSpell(rl, spell, SpellKind.TEMPORARY);
     }
@@ -2206,6 +2221,9 @@ public class SpellsGen
                 .addAction(ActivateAction.make(ACTIVE, "throw"))
                 .addAction(CheckHasDelayedSpellAction.make("throw", OWNER, STRING.compile(" uuid_from_string('cast' + " + SPELL_SLOT + ") ")))
                 .addAction(DeactivateAction.make("throw", ACTIVE))
+                // silenced: no throwing either, the block stays held
+                .addAction(GetIsSilencedAction.make("throw", OWNER, "is_silenced"))
+                .addAction(BooleanActivationAction.make("throw", "throw", BOOLEAN.compile(" !is_silenced "), FALSE, TRUE))
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_CAN_CAST), Map.of(ACTIVE.toString(), ACTIVE_INTERNAL), Map.of(), Map.of()))
 
                 // grab: the looked at block, if liftable and the player may break it (no drops: it comes back as a block)
@@ -2325,11 +2343,13 @@ public class SpellsGen
 
         // petrify: cast for a temporary stone skin, much less damage taken but slowed
         String[] petrifyColors = new String[] {"6E6E6E", "B4B4B4"};
-        addSpell(Spells.PETRIFY, new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(TEMPORARY_ICON_RL), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(modId, "textures/spell/petrify.png")))), Component.translatable(Spells.KEY_PETRIFY)).addParameter(DOUBLE, MANA_COST, 5D)
+        int petrifyResistance = 2;
+        int petrifySlowness = 0;
+        Spell petrifySpell = new Spell(LayeredSpellIcon.make(List.of(DefaultSpellIcon.make(TEMPORARY_ICON_RL), DefaultSpellIcon.make(ResourceLocation.fromNamespaceAndPath(modId, "textures/spell/petrify.png")))), Component.translatable(Spells.KEY_PETRIFY)).addParameter(DOUBLE, MANA_COST, 5D)
                 .addParameter(INT, PARAM_COOLDOWN, 200)
                 .addParameter(INT, "duration", 200)
-                .addParameter(INT, "resistance_amplifier", 2)
-                .addParameter(INT, "slowness_amplifier", 0)
+                .addParameter(INT, "resistance_amplifier", petrifyResistance)
+                .addParameter(INT, "slowness_amplifier", petrifySlowness)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_AND_COOLDOWN_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(ApplyMobEffectAction.make(ACTIVE, OWNER, SpellsUtil.objectToString(MobEffects.DAMAGE_RESISTANCE.value(), BuiltInRegistries.MOB_EFFECT), INT.compile(" duration + 1 "), INT.reference("resistance_amplifier"), FALSE, FALSE, TRUE))
                 .addAction(ApplyMobEffectAction.make(ACTIVE, OWNER, SpellsUtil.objectToString(MobEffects.MOVEMENT_SLOWDOWN.value(), BuiltInRegistries.MOB_EFFECT), INT.compile(" duration + 1 "), INT.reference("slowness_amplifier"), FALSE, FALSE, TRUE))
@@ -2338,7 +2358,11 @@ public class SpellsGen
                 .addAction(fxAura(ACTIVE, OWNER, petrifyColors, 24, 0.6, 24))
                 .addAction(fxBurst(ACTIVE, OWNER, petrifyColors, 16, 0.12, 1.0, 14, 0.03))
                 .addEventHook(ACTIVE)
-                .addTooltip(Component.translatable(Spells.KEY_PETRIFY_DESC)), SpellKind.TEMPORARY);
+                .addTooltip(Component.translatable(Spells.KEY_PETRIFY_DESC,
+                        effectName(MobEffects.DAMAGE_RESISTANCE, petrifyResistance).withStyle(MobEffects.DAMAGE_RESISTANCE.value().getCategory().getTooltipFormatting()),
+                        effectName(MobEffects.MOVEMENT_SLOWDOWN, petrifySlowness).withStyle(MobEffects.MOVEMENT_SLOWDOWN.value().getCategory().getTooltipFormatting())));
+        addEffectModifierTooltip(petrifySpell, MobEffects.MOVEMENT_SLOWDOWN, petrifySlowness);
+        addSpell(Spells.PETRIFY, petrifySpell, SpellKind.TEMPORARY);
 
         addSpell(Spells.VEIN_MINE, new Spell(modId, "vein_mine", Spells.KEY_VEIN_MINE).addParameter(DOUBLE, MANA_COST, 8D)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_MANA_COST), Map.of(), Map.of(), Map.of()))

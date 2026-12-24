@@ -3323,9 +3323,9 @@
       "class": "GetIsSilencedAction",
       "example": {
         "type": "spells_and_shields:get_is_silenced",
-        "activation": "_active",
-        "t/source": "_owner",
-        "var/is_silenced": "_is_silenced"
+        "activation": "throw",
+        "t/source": "owner",
+        "var/is_silenced": "is_silenced"
       },
       "params": [
         {
@@ -3351,6 +3351,7 @@
         }
       ],
       "used_by": [
+        "spell:spells_and_shields:stone_grip",
         "function:spells_and_shields:check_can_cast"
       ]
     },
