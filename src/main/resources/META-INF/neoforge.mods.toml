@@ -1,14 +1,14 @@
 modLoader="javafml"
 loaderVersion="${loader_version_range}"
 license="${mod_license}"
-issueTrackerURL="https://github.com/CAS-ual-TY/Spells-And-Shields/issues"
+issueTrackerURL="https://github.com/CAS-ual-TY/Spells-and-Shields/issues"
 
 [[mods]]
     modId="${mod_id}"
     version="${mod_version}"
     displayName="${mod_name}"
-    displayURL="https://github.com/CAS-ual-TY/Spells-And-Shields"
-    logoFile="spells_and_shields_compact.png"
+    displayURL="https://github.com/CAS-ual-TY/Spells-and-Shields"
+    logoFile="spells_and_shields_1000_compact.png"
     credits="Mojang and the NeoForged Team"
     authors="CAS_ual_TY"
     description='''Vanilla+ style magic extension that adds mana and spell trees. Fully data driven.'''
