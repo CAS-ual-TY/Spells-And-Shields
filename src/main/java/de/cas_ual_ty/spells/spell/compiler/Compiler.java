@@ -662,7 +662,7 @@ public class Compiler
         
         private void skipSpaces()
         {
-            while(getChar() == ' ')
+            while(Character.isWhitespace(getChar()))
             {
                 nextChar();
             }
@@ -739,8 +739,15 @@ public class Compiler
             }
             else
             {
-                int value = Integer.parseInt(s.substring(start, end));
-                return new ConstantPart(new CtxVar<>(CtxVarTypes.INT.get(), value));
+                try
+                {
+                    int value = Integer.parseInt(s.substring(start, end));
+                    return new ConstantPart(new CtxVar<>(CtxVarTypes.INT.get(), value));
+                }
+                catch(NumberFormatException e)
+                {
+                    throw makeException("Integer out of range: " + s.substring(start, end));
+                }
             }
         }
         
@@ -851,9 +858,9 @@ public class Compiler
                             {
                                 ref = new ConstantPart(supplier.get());
                             }
-                            else
+                            else if(supplier != null)
                             {
-                                ref = (ctx) -> Optional.ofNullable(supplier).map(Supplier::get);
+                                ref = (ctx) -> Optional.ofNullable(supplier.get());
                             }
                         }
                         else if(arguments.size() == 1)
