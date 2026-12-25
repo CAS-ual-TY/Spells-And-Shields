@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.cas_ual_ty.spells.capability.SpellProgressionHolder;
 import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -82,7 +83,7 @@ public class AdvancementRequirement extends Requirement
 
             if(a != null)
             {
-                tooltip.add(formatComponent(spellProgressionHolder, access, Component.translatable(descriptionId, a.value().display().get().getTitle())));
+                tooltip.add(formatComponent(spellProgressionHolder, access, Component.translatable(descriptionId, a.value().display().map(DisplayInfo::getTitle).orElseGet(() -> Component.literal(advancementRL.toString())))));
             }
             else
             {
