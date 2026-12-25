@@ -36,6 +36,11 @@
     {
       "translate": "spell.spells_and_shields.pocket_rocket.desc"
     },
+    "",
+    {
+      "color": "blue",
+      "translate": "spell.generic.title.item_cost.hand"
+    },
     {
       "color": "yellow",
       "translate": "spell.generic.item_cost.single",

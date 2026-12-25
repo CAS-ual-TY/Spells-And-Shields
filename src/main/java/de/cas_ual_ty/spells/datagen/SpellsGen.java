@@ -1667,6 +1667,9 @@ public class SpellsGen
                 .addParameter(DOUBLE, "range", 20D)
                 .addParameter(INT, "silence_seconds", 15)
                 .addTooltip(Component.translatable(Spells.KEY_SILENCE_TARGET_DESC))
+                .addTooltip(Component.empty())
+                .addTooltip(itemCostTitle(KEY_HAND_ITEM_COST_TITLE))
+                .addTooltip(itemCostComponent(Items.AMETHYST_SHARD))
         );
         
         addSpell(Spells.RANDOM_TELEPORT, new Spell(modId, "random_teleport", Spells.KEY_RANDOM_TELEPORT).addParameter(DOUBLE, MANA_COST, 5D)
@@ -2002,6 +2005,8 @@ public class SpellsGen
                 .addParameter(INT, "time_delay_ticks", 30)
                 .addEventHook(ACTIVE)
                 .addTooltip(Component.translatable(Spells.KEY_POCKET_ROCKET_DESC))
+                .addTooltip(Component.empty())
+                .addTooltip(itemCostTitle(KEY_HAND_ITEM_COST_TITLE))
                 .addTooltip(itemCostComponent(Items.GUNPOWDER))
         );
         

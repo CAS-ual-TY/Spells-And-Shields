@@ -32,6 +32,20 @@
     },
     {
       "translate": "spell.spells_and_shields.silence_target.desc"
+    },
+    "",
+    {
+      "color": "blue",
+      "translate": "spell.generic.title.item_cost.hand"
+    },
+    {
+      "color": "yellow",
+      "translate": "spell.generic.item_cost.single",
+      "with": [
+        {
+          "translate": "item.minecraft.amethyst_shard"
+        }
+      ]
     }
   ],
   "s4/spell_parameters": [
