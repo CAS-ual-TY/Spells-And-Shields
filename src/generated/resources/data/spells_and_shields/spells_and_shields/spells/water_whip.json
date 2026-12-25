@@ -380,10 +380,26 @@
       "ts/targets": "entity_hit"
     },
     {
+      "type": "spells_and_shields:copy_targets",
+      "activation": "return",
+      "td/destination": "position",
+      "ts/source": "hit_position"
+    },
+    {
+      "type": "spells_and_shields:spawn_particles",
+      "activation": "return",
+      "d/double/spread": 0.3,
+      "d/int/count": 20,
+      "particle": {
+        "type": "minecraft:splash"
+      },
+      "ts/targets": "position"
+    },
+    {
       "type": "spells_and_shields:call_function",
-      "activation": "on_entity_hit",
+      "activation": "return",
       "activations": {
-        "on_entity_hit": "_active"
+        "return": "_active"
       },
       "function": "spells_and_shields:fx_burst",
       "parameters": [
@@ -399,7 +415,7 @@
         },
         {
           "type": "spells_and_shields:int",
-          "value": 18,
+          "value": 20,
           "var/name": "fx_count"
         },
         {
@@ -409,12 +425,12 @@
         },
         {
           "type": "spells_and_shields:double",
-          "value": 0.18,
+          "value": 0.2,
           "var/name": "fx_speed"
         },
         {
           "type": "spells_and_shields:double",
-          "value": 1.0,
+          "value": 0.0,
           "var/name": "fx_y_offset"
         },
         {
@@ -424,24 +440,8 @@
         }
       ],
       "targets": {
-        "entity_hit": "_target"
+        "position": "_target"
       }
-    },
-    {
-      "type": "spells_and_shields:copy_targets",
-      "activation": "return",
-      "td/destination": "position",
-      "ts/source": "hit_position"
-    },
-    {
-      "type": "spells_and_shields:spawn_particles",
-      "activation": "return",
-      "d/double/spread": 0.3,
-      "d/int/count": 20,
-      "particle": {
-        "type": "minecraft:splash"
-      },
-      "ts/targets": "position"
     },
     {
       "type": "spells_and_shields:entity_uuid_target",
@@ -698,6 +698,64 @@
       ],
       "targets": {
         "player": "_target"
+      }
+    },
+    {
+      "type": "spells_and_shields:spawn_particles",
+      "activation": "stream_lost",
+      "d/double/spread": 0.3,
+      "d/int/count": 20,
+      "particle": {
+        "type": "minecraft:splash"
+      },
+      "ts/targets": "hit_position"
+    },
+    {
+      "type": "spells_and_shields:call_function",
+      "activation": "stream_lost",
+      "activations": {
+        "stream_lost": "_active"
+      },
+      "function": "spells_and_shields:fx_burst",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "2673F2",
+          "var/name": "fx_color_from"
+        },
+        {
+          "type": "spells_and_shields:string",
+          "value": "66BFFF",
+          "var/name": "fx_color_to"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 20,
+          "var/name": "fx_count"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 16,
+          "var/name": "fx_lifetime"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.2,
+          "var/name": "fx_speed"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.0,
+          "var/name": "fx_y_offset"
+        },
+        {
+          "type": "spells_and_shields:double",
+          "value": 0.05,
+          "var/name": "fx_gravity"
+        }
+      ],
+      "targets": {
+        "hit_position": "_target"
       }
     },
     {

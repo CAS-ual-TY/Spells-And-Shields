@@ -1189,6 +1189,7 @@ public class SpellsGen
                 .addAction(GetTargetGroupSizeAction.make("on_entity_hit", "hit_living", "hits"))
                 .addAction(AddProgressAction.make("on_entity_hit", OWNER, STRING.immediate(Spells.PROGRESS_FIRE_BALL_HITS.toString()), INT.reference("hits")))
                 .addAction(PlaySoundAction.make("fx", HIT_POSITION, SoundEvents.BLAZE_SHOOT, ONE_D, ONE_D))
+                .addAction(fxBurst("fx", HIT_POSITION, new String[] {"FF6A00", "FFD23F"}, 24, 0.2, 0.0, 16, 0.02))
                 .addAction(SpawnParticlesAction.make("fx", HIT_POSITION, ParticleTypes.LARGE_SMOKE, INT.immediate(3), DOUBLE.immediate(0.2)))
                 .addAction(SpawnParticlesAction.make("fx", HIT_POSITION, ParticleTypes.LAVA, ONE, DOUBLE.immediate(0.2)))
                 .addAction(SpawnParticlesAction.make("fx", HIT_POSITION, ParticleTypes.SMOKE, INT.immediate(2), DOUBLE.immediate(0.1)))
@@ -1354,9 +1355,9 @@ public class SpellsGen
                 .addAction(PlaySoundAction.make("shoot", OWNER, SoundEvents.BUCKET_EMPTY, ONE_D, ONE_D))
                 .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PROTECTED_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets", OWNER.toString(), "_source")))
                 .addAction(SourcedDamageAction.make("on_entity_hit", ENTITY_HIT, DOUBLE.reference("damage"), PROJECTILE))
-                .addAction(fxBurst("on_entity_hit", ENTITY_HIT, new String[] {"2673F2", "66BFFF"}, 18, 0.18, 1.0, 16, 0.05))
                 .addAction(CopyTargetsAction.make("return", "position", HIT_POSITION))
                 .addAction(SpawnParticlesAction.make("return", "position", ParticleTypes.SPLASH, INT.immediate(20), DOUBLE.immediate(0.3)))
+                .addAction(fxBurst("return", "position", new String[] {"2673F2", "66BFFF"}, 20, 0.2, 0.0, 16, 0.05))
                 .addAction(EntityUUIDTargetAction.make("return", "return_target", STRING.reference("owner_uuid_return")))
                 // the way back is not guided; any end other than reaching the caster loses the water
                 .addAction(HomeAction.make("return", "position", "return_target", DOUBLE.reference("speed"), DOUBLE.immediate(15D), INT.immediate(100), "stream_lost", "on_entity_hit_return", "stream_lost", "", "projectile", null, List.of("owner_uuid_return", "refill_allowed", SPELL_SLOT.name, CAST_DATA_INTERNAL), ""))
@@ -1378,6 +1379,9 @@ public class SpellsGen
                 .addAction(CallFunctionAction.make("stream_lost", getFunction(SpellFunctions.SET_COOLDOWN_COST), Map.of("stream_lost", ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
                 .addAction(PlaySoundAction.make("stream_lost", "player", SoundEvents.GLASS_BREAK, ONE_D, ONE_D))
                 .addAction(fxBurst("stream_lost", "player", new String[] {"2673F2", "66BFFF"}, 10, 0.1, 1.2, 12, 0.04))
+                // where the water was lost
+                .addAction(SpawnParticlesAction.make("stream_lost", HIT_POSITION, ParticleTypes.SPLASH, INT.immediate(20), DOUBLE.immediate(0.3)))
+                .addAction(fxBurst("stream_lost", HIT_POSITION, new String[] {"2673F2", "66BFFF"}, 20, 0.2, 0.0, 16, 0.05))
                 // damage while the water is out (delayed run: holder, not owner); the water keeps flying, but is not caught anymore
                 .addAction(CopyTargetsAction.make(CAST_INTERRUPTED, "player", HOLDER))
                 .addAction(CallFunctionAction.make(CAST_INTERRUPTED, getFunction(SpellFunctions.INTERRUPT_CAST), Map.of(CAST_INTERRUPTED, ACTIVE_INTERNAL), Map.of(), Map.of("player", OWNER_INTERNAL)))
@@ -1633,6 +1637,9 @@ public class SpellsGen
                 .addAction(PutVarAction.makeInt("repeat", INT.compile(" repetitions - 1 "), "repetitions"))
                 .addAction(AddDelayedSpellAction.make("repeat", "player", "on_timeout", INT.reference("repetition_delay"), STRING.immediate(""), eventHookMap(), List.of("repetitions")))
                 .addAction(CallFunctionAction.make("on_entity_hit", getFunction(SpellFunctions.FILTER_PROTECTED_TARGETS), Map.of("on_entity_hit", ACTIVE_INTERNAL), Map.of(), Map.of(ENTITY_HIT.toString(), "_targets", OWNER.toString(), "_source")))
+                // small bursts: many flames hit in a short time
+                .addAction(fxBurst("on_block_hit", HIT_POSITION, new String[] {"FF6A00", "FFD23F"}, 6, 0.12, 0.0, 12, 0.02))
+                .addAction(fxBurst("on_entity_hit", HIT_POSITION, new String[] {"FF6A00", "FFD23F"}, 6, 0.12, 0.0, 12, 0.02))
                 .addAction(SetOnFireAction.make("on_entity_hit", ENTITY_HIT, INT.reference("fire_seconds")))
                 .addParameter(INT, "fire_seconds", 10)
                 .addParameter(INT, "shots_per_repetition", 3)
@@ -2303,6 +2310,7 @@ public class SpellsGen
                 .addAction(SourcedDamageAction.make("on_entity_hit", ENTITY_HIT, DOUBLE.reference("damage"), PROJECTILE))
 
                 // any end of the flight: the block goes down a bit before where the projectile stopped
+                .addAction(fxBurst("landed", HIT_POSITION, gripColors, 20, 0.2, 0.0, 16, 0.04))
                 .addAction(CopyTargetsAction.make("landed", "player", OWNER))
                 .addAction(GetPositionAction.make("landed", HIT_POSITION, "place_pos"))
                 .addAction(GetEntityPositionDirectionMotionAction.make("landed", PROJECTILE, "", "", "projectile_motion"))
