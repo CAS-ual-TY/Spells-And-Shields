@@ -452,6 +452,12 @@ public class SpellCommand
         return players.size();
     }
     
+    private static SpellInstance getNodeInstance(CommandContext<CommandSourceStack> context, SpellTree spellTree, SpellNode spellNode)
+    {
+        ResourceLocation treeId = spellTree.getId(SpellTrees.getRegistry(context.getSource().registryAccess()));
+        return SpellInstance.treeNode(spellNode.getFullNodeId(treeId), spellNode.getSpellInstance());
+    }
+    
     private static int spellsSlotSet(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
     {
         Collection<ServerPlayer> players = EntityArgument.getPlayers(context, ARG_TARGETS);
@@ -473,11 +479,14 @@ public class SpellCommand
             return 0;
         }
         
+        // a reference to the node, like equipping it in the menu: only its id is saved
+        SpellInstance spellInstance = getNodeInstance(context, spellTree, spellNode);
+        
         players.stream().map(SpellHolder::getSpellHolder).forEach(lazyOptional ->
         {
             lazyOptional.ifPresent(spellHolder ->
             {
-                spellHolder.setSpell(slot, spellNode.getSpellInstance());
+                spellHolder.setSpell(slot, spellInstance);
                 spellHolder.sendSync();
             });
         });
@@ -601,7 +610,7 @@ public class SpellCommand
             return 0;
         }
         
-        spellNode.getSpellInstance().runCommand(player.level(), player, BuiltinEvents.ACTIVE.event);
+        getNodeInstance(context, spellTree, spellNode).runCommand(player.level(), player, BuiltinEvents.ACTIVE.event);
         
         Spell spell = spellNode.getSpellDirect();
         context.getSource().sendSuccess(() -> Component.translatable(SPELLS_CAST, players.iterator().next().getDisplayName(), spell.getTitle(), spellTree.getTitle()), true);
