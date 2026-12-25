@@ -68,6 +68,11 @@ public class SpellsCapabilities
         }
         if(!event.isWasDeath())
         {
+            // leaving the End: vanilla does not copy attribute modifiers to the new player, so equipped spells are
+            // ended properly on the old player and started again on the new one, see below
+            float health = event.getOriginal().getHealth();
+            SpellHolder.getSpellHolder(event.getOriginal()).ifPresent(original -> original.activateAll(BuiltinEvents.ON_UNEQUIP.event));
+
             SpellProgressionHolder.getSpellProgressionHolder(event.getEntity()).ifPresent(current ->
                     SpellProgressionHolder.getSpellProgressionHolder(event.getOriginal()).ifPresent(original ->
                             current.deserializeNBT(provider, original.serializeNBT(provider))));
@@ -97,6 +102,11 @@ public class SpellsCapabilities
             ParticleEmitterHolder.getHolder(event.getEntity()).ifPresent(current ->
                     ParticleEmitterHolder.getHolder(event.getOriginal()).ifPresent(original ->
                             current.deserializeNBT(provider, original.serializeNBT(provider))));
+
+            // after everything is copied: the delayed spells copied above must not replace the ones started here
+            SpellHolder.getSpellHolder(event.getEntity()).ifPresent(current -> current.activateAll(BuiltinEvents.ON_EQUIP.event));
+            // vanilla copied the health before max health bonuses were back, which cut it down
+            event.getEntity().setHealth(health);
         }
         else
         {
