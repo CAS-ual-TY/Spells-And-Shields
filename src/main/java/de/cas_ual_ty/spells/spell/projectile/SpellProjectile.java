@@ -12,6 +12,7 @@ import de.cas_ual_ty.spells.spell.target.Target;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -118,8 +119,16 @@ public class SpellProjectile extends AbstractHurtingProjectile
             if(spell == null)
             {
                 discard();
+                return;
             }
-            else if(tickCount >= timeout)
+
+            // the client does not know the particle
+            if(particle != null && level() instanceof ServerLevel serverLevel)
+            {
+                serverLevel.sendParticles(particle, getX(), getY(0.5D), getZ(), 1, 0D, 0D, 0D, 0D);
+            }
+
+            if(tickCount >= timeout)
             {
                 spell.forceRun(level(), getPlayerOwner(), timeoutActivation, (ctx) ->
                 {
@@ -307,6 +316,11 @@ public class SpellProjectile extends AbstractHurtingProjectile
         nbt.put("CapturedVariables", capturedVariables);
         nbt.putString("HitActivation", hitActivation);
         nbt.putFloat("Gravity", getProjectileGravity());
+
+        if(particle != null)
+        {
+            ParticleTypes.CODEC.encodeStart(level().registryAccess().createSerializationContext(NbtOps.INSTANCE), particle).result().ifPresent(t -> nbt.put("Particle", t));
+        }
     }
 
     @Override
@@ -321,6 +335,11 @@ public class SpellProjectile extends AbstractHurtingProjectile
         {
             discard();
             return;
+        }
+
+        if(nbt.contains("Particle"))
+        {
+            particle = ParticleTypes.CODEC.parse(level().registryAccess().createSerializationContext(NbtOps.INSTANCE), nbt.get("Particle")).result().orElse(null);
         }
 
         timeout = nbt.getInt("Timeout");

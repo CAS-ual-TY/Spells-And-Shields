@@ -26,6 +26,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
@@ -208,13 +209,9 @@ public class BuiltInRegisters
                         victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, 3));
 
                         Vec3 eyes = victim.getEyePosition();
-                        for(int i = 0; i < 10; i++)
+                        if(victim.level() instanceof ServerLevel serverLevel)
                         {
-                            victim.level().addParticle(ParticleTypes.ENCHANTED_HIT,
-                                    eyes.x + attacker.getRandom().nextGaussian() * 0.5,
-                                    eyes.y + attacker.getRandom().nextGaussian() * 0.5,
-                                    eyes.z + attacker.getRandom().nextGaussian() * 0.5,
-                                    0, 0, 0);
+                            serverLevel.sendParticles(ParticleTypes.ENCHANTED_HIT, eyes.x, eyes.y, eyes.z, 10, 0.5, 0.5, 0.5, 0);
                         }
                     }
                 });
