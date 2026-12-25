@@ -186,13 +186,13 @@
       "type": "spells_and_shields:get_block",
       "activation": "grab",
       "t/target": "block_hit",
-      "var/is_air": "is_air"
+      "var/block": "block_after"
     },
     {
       "type": "spells_and_shields:boolean_activation",
       "a/to_activate": "grabbed",
       "activation": "grab",
-      "d/boolean/input": "<<is_air>>"
+      "d/boolean/input": "<< block_after != block_id >>"
     },
     {
       "type": "spells_and_shields:call_function",
@@ -825,6 +825,12 @@
       "td/result": "place"
     },
     {
+      "type": "spells_and_shields:get_block",
+      "activation": "place_block",
+      "t/target": "place",
+      "var/block": "block_before"
+    },
+    {
       "type": "spells_and_shields:player_place_block",
       "activation": "place_block",
       "d/string/block": "<<block_id>>",
@@ -841,13 +847,13 @@
       "type": "spells_and_shields:boolean_activation",
       "a/to_activate": "placed",
       "activation": "place_block",
-      "d/boolean/input": "<< placed_block == block_id >>"
+      "d/boolean/input": "<< block_before != block_id && placed_block == block_id >>"
     },
     {
       "type": "spells_and_shields:boolean_activation",
       "a/to_activate": "drop",
       "activation": "place_block",
-      "d/boolean/input": "<< placed_block != block_id >>"
+      "d/boolean/input": "<< block_before == block_id || placed_block != block_id >>"
     },
     {
       "type": "spells_and_shields:play_sound",
