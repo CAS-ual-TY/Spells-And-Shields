@@ -7,7 +7,6 @@ import net.minecraft.nbt.FloatTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.player.Player;
@@ -153,13 +152,22 @@ public class ManaHolder implements INBTSerializable<ListTag>
             --changeTime;
         }
 
-        ++regenTime;
+        // every tick: a changed regeneration attribute counts right away, also when it was 0 (no regeneration) before
+        ticksUntilNextReg = calcTicksUntilReg();
+
+        if(ticksUntilNextReg == Integer.MAX_VALUE)
+        {
+            regenTime = 0;
+        }
+        else
+        {
+            ++regenTime;
+        }
 
         if(regenTime >= ticksUntilNextReg || getMana() > getMaxMana())
         {
             replenish(1F);
             regenTime = 0;
-            ticksUntilNextReg = calcTicksUntilReg();
         }
     }
 
@@ -179,7 +187,8 @@ public class ManaHolder implements INBTSerializable<ListTag>
         }
         else
         {
-            return Mth.ceil(TICKS_UNTIL_REG / attribute);
+            // the cast caps at Integer.MAX_VALUE, Mth.ceil would overflow for tiny values
+            return (int) Math.ceil(TICKS_UNTIL_REG / attribute);
         }
     }
 
