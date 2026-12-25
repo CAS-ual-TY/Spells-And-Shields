@@ -15,6 +15,7 @@ import de.cas_ual_ty.spells.progression.SpellStatus;
 import de.cas_ual_ty.spells.progression.SpellTree;
 import de.cas_ual_ty.spells.registers.SpellTrees;
 import de.cas_ual_ty.spells.spell.Spell;
+import de.cas_ual_ty.spells.requirement.ProgressRequirement;
 import de.cas_ual_ty.spells.spell.SpellInstance;
 import de.cas_ual_ty.spells.spell.context.BuiltinEvents;
 import net.minecraft.commands.CommandBuildContext;
@@ -32,10 +33,13 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.Collection;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 public class SpellCommand
 {
@@ -151,12 +155,12 @@ public class SpellCommand
                 )
                 .then(Commands.literal("progress")
                         .then(Commands.literal("list").then(Commands.argument(ARG_TARGETS, EntityArgument.player()).executes(SpellCommand::spellsProgressList)))
-                        .then(Commands.literal("get").then(Commands.argument(ARG_TARGETS, EntityArgument.player()).then(Commands.argument(ARG_PROGRESS, ResourceLocationArgument.id()).suggests(SpellCommand::suggestNodes).executes(SpellCommand::spellsProgressGet))))
-                        .then(Commands.literal("set").then(Commands.argument(ARG_TARGETS, EntityArgument.players()).then(Commands.argument(ARG_PROGRESS, ResourceLocationArgument.id()).suggests(SpellCommand::suggestNodes).then(Commands.argument(ARG_AMOUNT, IntegerArgumentType.integer(0)).executes(SpellCommand::spellsProgressSet)))))
-                        .then(Commands.literal("add").then(Commands.argument(ARG_TARGETS, EntityArgument.players()).then(Commands.argument(ARG_PROGRESS, ResourceLocationArgument.id()).suggests(SpellCommand::suggestNodes).then(Commands.argument(ARG_AMOUNT, IntegerArgumentType.integer()).executes(SpellCommand::spellsProgressAdd)))))
+                        .then(Commands.literal("get").then(Commands.argument(ARG_TARGETS, EntityArgument.player()).then(Commands.argument(ARG_PROGRESS, ResourceLocationArgument.id()).suggests(SpellCommand::suggestProgress).executes(SpellCommand::spellsProgressGet))))
+                        .then(Commands.literal("set").then(Commands.argument(ARG_TARGETS, EntityArgument.players()).then(Commands.argument(ARG_PROGRESS, ResourceLocationArgument.id()).suggests(SpellCommand::suggestProgress).then(Commands.argument(ARG_AMOUNT, IntegerArgumentType.integer(0)).executes(SpellCommand::spellsProgressSet)))))
+                        .then(Commands.literal("add").then(Commands.argument(ARG_TARGETS, EntityArgument.players()).then(Commands.argument(ARG_PROGRESS, ResourceLocationArgument.id()).suggests(SpellCommand::suggestProgress).then(Commands.argument(ARG_AMOUNT, IntegerArgumentType.integer()).executes(SpellCommand::spellsProgressAdd)))))
                         .then(Commands.literal("reset").then(Commands.argument(ARG_TARGETS, EntityArgument.players())
                                 .executes(SpellCommand::spellsProgressResetAll)
-                                .then(Commands.argument(ARG_PROGRESS, ResourceLocationArgument.id()).suggests(SpellCommand::suggestNodes).executes(SpellCommand::spellsProgressReset))))
+                                .then(Commands.argument(ARG_PROGRESS, ResourceLocationArgument.id()).suggests(SpellCommand::suggestProgress).executes(SpellCommand::spellsProgressReset))))
                 )
         );
     }
@@ -194,6 +198,30 @@ public class SpellCommand
         {
             return builder.buildFuture();
         }
+    }
+    
+    /**
+     * Suggests the counters the target players already have, and those the spell trees ask for.
+     */
+    private static CompletableFuture<Suggestions> suggestProgress(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) throws CommandSyntaxException
+    {
+        Set<ResourceLocation> ids = new TreeSet<>();
+        
+        for(ServerPlayer player : EntityArgument.getPlayers(context, ARG_TARGETS))
+        {
+            ProgressHolder.getHolder(player).ifPresent(holder -> ids.addAll(holder.getAll().keySet()));
+        }
+        
+        SpellTrees.getRegistry(context.getSource().registryAccess()).forEach(tree -> tree.forEach(node ->
+                Stream.concat(node.getHiddenRequirements().stream(), node.getLearnRequirements().stream()).forEach(requirement ->
+                {
+                    if(requirement instanceof ProgressRequirement progressRequirement)
+                    {
+                        ids.add(progressRequirement.getProgress());
+                    }
+                })));
+        
+        return SharedSuggestionProvider.suggestResource(ids, builder);
     }
     
     private static int setOneOfTree(CommandContext<CommandSourceStack> context, SpellStatus status, String singleKey, String singleFailedKey, String multipleKey) throws CommandSyntaxException
