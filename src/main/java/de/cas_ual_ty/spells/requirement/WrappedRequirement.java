@@ -77,6 +77,13 @@ public class WrappedRequirement extends Requirement
     }
 
     @Override
+    public boolean creativeModePasses()
+    {
+        // up to the wrapped requirement, already part of its result
+        return false;
+    }
+
+    @Override
     public void onSpellLearned(SpellProgressionHolder spellProgressionHolder, ContainerLevelAccess access)
     {
         requirement.onSpellLearned(spellProgressionHolder, access);
