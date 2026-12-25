@@ -72,7 +72,8 @@ public class WrappedRequirement extends Requirement
     @Override
     protected boolean doesPlayerPass(SpellProgressionHolder spellProgressionHolder, ContainerLevelAccess access)
     {
-        return status.isDecided() ? status.passes : requirement.passes(spellProgressionHolder, access);
+        // server: always checked again, things may have changed since the menu was opened. The client only knows the status
+        return requirement != null ? requirement.passes(spellProgressionHolder, access) : status.passes;
     }
 
     @Override
