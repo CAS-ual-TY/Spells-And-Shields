@@ -1,5 +1,6 @@
 package de.cas_ual_ty.spells.capability;
 
+import de.cas_ual_ty.spells.effect.ExtraManaMobEffect;
 import de.cas_ual_ty.spells.network.ManaSyncMessage;
 import de.cas_ual_ty.spells.registers.BuiltInRegisters;
 import net.minecraft.core.HolderLookup;
@@ -7,6 +8,7 @@ import net.minecraft.nbt.FloatTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.player.Player;
@@ -150,6 +152,17 @@ public class ManaHolder implements INBTSerializable<ListTag>
         if(changeTime > 0)
         {
             --changeTime;
+        }
+
+        if(extraMana > 0F)
+        {
+            // extra mana only lasts as long as its effect
+            MobEffectInstance effect = player.getEffect(BuiltInRegisters.EXTRA_MANA_EFFECT);
+            float maxExtraMana = effect == null ? 0F : ExtraManaMobEffect.getMaxExtraMana(effect.getAmplifier());
+            if(extraMana > maxExtraMana)
+            {
+                setExtraMana(maxExtraMana);
+            }
         }
 
         // every tick: a changed regeneration attribute counts right away, also when it was 0 (no regeneration) before
