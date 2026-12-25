@@ -16,6 +16,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.HashMap;
@@ -44,7 +45,8 @@ public record RequestSpellProgressionMenuMessage(BlockPos pos) implements Custom
                 return;
             }
 
-            if(player.hasContainerOpen() && SpellsUtil.isEnchantingTable(player.level().getBlockState(msg.pos()).getBlock()))
+            // the position comes from the client; same distance as SpellProgressionMenu#stillValid, checked first so no chunk gets loaded
+            if(player.hasContainerOpen() && player.distanceToSqr(Vec3.atCenterOf(msg.pos())) <= 64D && SpellsUtil.isEnchantingTable(player.level().getBlockState(msg.pos()).getBlock()))
             {
                 ContainerLevelAccess access = ContainerLevelAccess.create(player.level(), msg.pos());
 
