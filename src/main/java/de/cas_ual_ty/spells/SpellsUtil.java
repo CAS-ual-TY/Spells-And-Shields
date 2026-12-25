@@ -62,10 +62,15 @@ public class SpellsUtil
         }
         else
         {
-            Vec3 position = source.position();
+            // both measured along the line of sight, from the eyes
+            Vec3 start = source.getEyePosition();
+            Vec3 end = start.add(source.getViewVector(1F).normalize().scale(maxDist));
+            AABB aabb = entityHitResult.getEntity().getBoundingBox();
             
-            double blockDist = blockHitResult.distanceTo(source);
-            double entityDist = entityHitResult.distanceTo(source);
+            double blockDist = start.distanceTo(blockHitResult.getLocation());
+            // only the inflated box is hit: about where the real one is, so it does not reach through a wall in front of it
+            double entityDist = aabb.clip(start, end).map(start::distanceTo)
+                    .orElseGet(() -> aabb.inflate(bbInflation).clip(start, end).map(start::distanceTo).orElse(0D) + bbInflation);
             
             if(entityDist <= blockDist)
             {
@@ -80,8 +85,6 @@ public class SpellsUtil
     
     public static BlockHitResult rayTraceBlock(Level level, Entity source, double maxDist, ClipContext.Block block, ClipContext.Fluid fluid)
     {
-        final double maxDistSqr = maxDist * maxDist;
-        
         Vec3 start = source.getEyePosition();
         Vec3 direction = source.getViewVector(1F).normalize();
         Vec3 end = start.add(direction.scale(maxDist));
@@ -92,8 +95,6 @@ public class SpellsUtil
     @Nullable
     public static EntityHitResult rayTraceEntity(Level level, Entity source, double maxDist, Predicate<Entity> filter, float bbInflation)
     {
-        final double maxDistSqr = maxDist * maxDist;
-        
         double currentDistance = Double.MAX_VALUE;
         Entity currentEntity = null;
         
@@ -101,7 +102,7 @@ public class SpellsUtil
         Vec3 direction = source.getViewVector(1F).normalize();
         Vec3 end = start.add(direction.scale(maxDist));
         
-        for(Entity entity : level.getEntities(source, AABB.ofSize(start, maxDistSqr, maxDistSqr, maxDistSqr)))
+        for(Entity entity : level.getEntities(source, new AABB(start, end).inflate(bbInflation + 1D)))
         {
             if(!filter.test(entity))
             {
