@@ -13,7 +13,6 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.Item;
@@ -29,7 +28,6 @@ public class EnchantmentsGen
     private static final TagKey<Item> ENCHANTABLE_SWORD_OR_AXE = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(SpellsAndShields.MOD_ID, "enchantable/sword_or_axe"));
     private static final TagKey<Item> ENCHANTABLE_SHIELD = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(SpellsAndShields.MOD_ID, "enchantable/shield"));
     private static final TagKey<Enchantment> MANA_ARMOR_EXCLUSIVE = TagKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(SpellsAndShields.MOD_ID, "exclusive/mana_armor"));
-    private static final TagKey<DamageType> IS_MAGIC = TagKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(SpellsAndShields.MOD_ID, "is_magic"));
 
     public static void bootstrap(BootstrapContext<Enchantment> context)
     {
@@ -57,7 +55,7 @@ public class EnchantmentsGen
                 new AddValue(LevelBasedValue.perLevel(2.0f)),
                 DamageSourceCondition.hasDamageSource(
                     DamageSourcePredicate.Builder.damageType()
-                        .tag(TagPredicate.is(IS_MAGIC))
+                        .tag(TagPredicate.is(BuiltInRegisters.IS_MAGIC))
                         .tag(TagPredicate.isNot(DamageTypeTags.BYPASSES_INVULNERABILITY))
                 )
             )

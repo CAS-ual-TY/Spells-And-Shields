@@ -28,7 +28,9 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -76,6 +78,9 @@ public class BuiltInRegisters
     private static final DeferredRegister<Attribute> ATTRIBUTES = DeferredRegister.create(BuiltInRegistries.ATTRIBUTE, MOD_ID);
     public static final DeferredHolder<Attribute, RangedAttribute> MAX_MANA_ATTRIBUTE = ATTRIBUTES.register("generic.max_mana", () -> (RangedAttribute) new RangedAttribute("attribute.name.generic.max_mana", 20D, 0D, 1024D).setSyncable(true));
     public static final DeferredHolder<Attribute, RangedAttribute> MANA_REGENERATION_ATTRIBUTE = ATTRIBUTES.register("generic.mana_regeneration", () -> (RangedAttribute) new RangedAttribute("attribute.name.generic.mana_regen", 1D, 0D, 50D).setSyncable(true));
+
+    /** everything Magic Immune blocks and Magic Protection reduces (unlike neoforge:is_magic without poison, wither and thorns) */
+    public static final TagKey<DamageType> IS_MAGIC = TagKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(MOD_ID, "is_magic"));
 
     public static final ResourceKey<Enchantment> MANA_BLADE_KEY = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(MOD_ID, "mana_blade"));
     public static final ResourceKey<Enchantment> MAGIC_PROTECTION_KEY = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(MOD_ID, "magic_protection"));
@@ -156,7 +161,7 @@ public class BuiltInRegisters
         }
 
         // Magic Immune effect
-        if(event.getSource().is(DamageTypes.MAGIC) && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY) && event.getEntity().hasEffect(BuiltInRegisters.MAGIC_IMMUNE_EFFECT))
+        if(event.getSource().is(IS_MAGIC) && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY) && event.getEntity().hasEffect(BuiltInRegisters.MAGIC_IMMUNE_EFFECT))
         {
             event.setCanceled(true);
             return;
@@ -168,7 +173,8 @@ public class BuiltInRegisters
             return;
         }
 
-        if(event.getEntity() instanceof LivingEntity victim && event.getSource().getEntity() instanceof LivingEntity attacker)
+        // the hit does nothing (or only partial damage) while the victim is still invulnerable from the last one, so no Mana Blade either
+        if(event.getEntity() instanceof LivingEntity victim && victim.invulnerableTime <= 10 && event.getSource().getEntity() instanceof LivingEntity attacker)
         {
             ItemStack weapon = attacker.getMainHandItem();
 
@@ -185,7 +191,11 @@ public class BuiltInRegisters
                     {
                         float damage = Math.min(manaHolder.getMana(), (float) bladeLevel * 2F);
                         manaHolder.burn(5F);
+                        // our damage must not make the victim invulnerable to the hit it comes from,
+                        // otherwise it is subtracted from that hit instead of added to it
+                        int invulnerableTime = victim.invulnerableTime;
                         victim.hurt(victim.level().damageSources().indirectMagic(attacker, null), damage);
+                        victim.invulnerableTime = invulnerableTime;
 
                         int duration = 20 + attacker.getRandom().nextInt(10 * bladeLevel);
                         victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, 3));
