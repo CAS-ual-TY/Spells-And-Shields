@@ -137,6 +137,11 @@ public class SpellsAndShieldsClient
 
     public static BlockPos lastRightClickedBlockPos = null;
     public static Block lastRightClickedBlock = null;
+    private static long lastRightClickedTime = 0;
+
+    // the screen with the spell button: it is initialized again when the window is resized
+    private static AbstractContainerScreen<?> spellButtonScreen = null;
+    private static BlockPos spellButtonPos = null;
 
     private static void rightClickBlock(PlayerInteractEvent.RightClickBlock event)
     {
@@ -144,6 +149,7 @@ public class SpellsAndShieldsClient
         {
             lastRightClickedBlockPos = event.getPos();
             lastRightClickedBlock = event.getEntity().level().getBlockState(event.getPos()).getBlock();
+            lastRightClickedTime = event.getLevel().getGameTime();
         }
     }
 
@@ -157,17 +163,27 @@ public class SpellsAndShieldsClient
             {
                 Minecraft.getInstance().player.displayClientMessage(Component.literal("BLOCK: " + BuiltInRegistries.BLOCK.getKey(lastRightClickedBlock)), true);
             }
-            if(SpellsUtil.isTrueEnchantingTable(lastRightClickedBlock))
+            boolean isInventory = screen instanceof InventoryScreen || screen instanceof CreativeModeInventoryScreen;
+
+            if(screen != spellButtonScreen)
             {
+                // only for the screen opened by the click: the click may also have opened nothing (eg. while sneaking)
+                boolean clicked = !isInventory && SpellsUtil.isTrueEnchantingTable(lastRightClickedBlock) && Minecraft.getInstance().player.level().getGameTime() - lastRightClickedTime <= 100;
+                spellButtonScreen = clicked ? screen : null;
+                spellButtonPos = clicked ? lastRightClickedBlockPos : null;
                 lastRightClickedBlock = null;
+            }
+
+            if(screen == spellButtonScreen)
+            {
                 event.addListener(new SpellInteractButton(screen.getGuiLeft(), screen.getGuiTop() - SpellNodeWidget.FRAME_HEIGHT, Math.min(176, screen.width), SpellNodeWidget.FRAME_HEIGHT, SpellProgressionMenu.TITLE,
                         (b) ->
                         {
-                            PacketDistributor.sendToServer(new RequestSpellProgressionMenuMessage(lastRightClickedBlockPos));
+                            PacketDistributor.sendToServer(new RequestSpellProgressionMenuMessage(spellButtonPos));
                         },
                         AdvancementWidgetType.OBTAINED.boxSprite()));
             }
-            else if(screen instanceof InventoryScreen || screen instanceof CreativeModeInventoryScreen)
+            else if(isInventory)
             {
                 if(screen.getGuiLeft() == 0 && screen.getGuiTop() == 0)
                 {
