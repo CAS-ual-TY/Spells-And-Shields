@@ -70,6 +70,13 @@ public record RequestSpellProgressionMenuMessage(BlockPos pos) implements Custom
                             {
                                 return new SpellProgressionMenu(id, inventory, access, availableSpellTrees, progression);
                             }
+
+                            @Override
+                            public boolean shouldTriggerClientSideContainerClosingOnOpen()
+                            {
+                                // the client would close the enchanting screen first, which moves the mouse to the center
+                                return false;
+                            }
                         }, buf -> SpellProgressionSyncMessage.STREAM_CODEC.encode(buf, new SpellProgressionSyncMessage(blockPos, availableSpellTrees, progression)));
                     });
                 });
