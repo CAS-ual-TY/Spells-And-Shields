@@ -157,12 +157,13 @@ public class ManaRenderer implements LayeredDraw.Layer
         int totalUnits = Mth.ceil((double) manaMax / 2D);
         int totalExtraUnits = Mth.ceil((double) extra / 2D);
         int manaCeil = totalUnits * 2;
+        boolean fillFromRight = SpellsClientConfig.MANA_FILL_FROM_RIGHT.get();
 
         for(int idx = totalUnits + totalExtraUnits - 1; idx >= 0; --idx)
         {
             int row = idx / 10;
             int column = idx % 10;
-            int x = left + column * 8;
+            int x = left + (fillFromRight ? 9 - column : column) * 8;
             int y = top - row * rowHeight;
 
             if(SpellsClientConfig.MANA_JITTER.get() && mana + extra <= 4)

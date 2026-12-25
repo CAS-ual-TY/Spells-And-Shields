@@ -9,6 +9,7 @@ public class SpellsClientConfig
     public static final ModConfigSpec.IntValue MANA_HIDE_DELAY;
     public static final ModConfigSpec.BooleanValue MANA_ABOVE_FOOD;
     public static final ModConfigSpec.BooleanValue MANA_BY_HEALTH;
+    public static final ModConfigSpec.BooleanValue MANA_FILL_FROM_RIGHT;
     public static final ModConfigSpec.BooleanValue MANA_JITTER;
     public static final ModConfigSpec.BooleanValue ALWAYS_SHOW_SPELL_SLOTS;
     public static final ModConfigSpec.IntValue SPELL_SLOTS_POSITION_SURVIVAL;
@@ -39,6 +40,9 @@ public class SpellsClientConfig
         MANA_BY_HEALTH = builder
                 .comment("Put the mana bar next to the health bar (true) or else leave it next to the food bar (false).")
                 .define("guiByHealth", false);
+        MANA_FILL_FROM_RIGHT = builder
+                .comment("The mana bar starts on the right and fills to the left, like the food bar (true) or else it starts on the left and fills to the right, like the health bar (false).")
+                .define("guiFillFromRight", true);
         MANA_JITTER = builder
                 .comment("The mana bar icons jitter when your current mana is low (true) or else the icons always stay put (false).")
                 .define("jitter", true);
