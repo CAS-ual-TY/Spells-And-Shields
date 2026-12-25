@@ -325,17 +325,19 @@ public class SpellsUtil
         BlockState blockState = block.defaultBlockState();
         for(Property<?> p : blockState.getProperties())
         {
-            addPropertyFromTag(blockState, p, tag);
+            blockState = withPropertyFromTag(blockState, p, tag);
         }
         return blockState;
     }
     
-    private static <X extends Comparable<X>> void addPropertyFromTag(BlockState blockState, Property<X> p, CompoundTag tag)
+    private static <X extends Comparable<X>> BlockState withPropertyFromTag(BlockState blockState, Property<X> p, CompoundTag tag)
     {
-        p.valueCodec().decode(NbtOps.INSTANCE, tag).result().ifPresent(pair ->
+        if(!tag.contains(p.getName()))
         {
-            blockState.setValue(p, pair.getFirst().value());
-        });
+            return blockState;
+        }
+        
+        return p.valueCodec().parse(NbtOps.INSTANCE, tag.get(p.getName())).result().map(v -> blockState.setValue(p, v.value())).orElse(blockState);
     }
     
     public static CompoundTag stateToTag(StateHolder<?, ?> stateHolder)
