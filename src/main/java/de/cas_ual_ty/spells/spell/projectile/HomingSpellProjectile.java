@@ -72,6 +72,13 @@ public class HomingSpellProjectile extends SpellProjectile
         this.targetMotion = Vec3.ZERO;
     }
 
+    /** No slowdown in water: it adds up every tick and is never regained, so the projectile would get stuck. */
+    @Override
+    protected float getLiquidInertia()
+    {
+        return getInertia();
+    }
+
     @Override
     public void tick()
     {
