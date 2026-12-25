@@ -216,6 +216,11 @@
       }
     },
     {
+      "type": "spells_and_shields:deactivate",
+      "a/to_deactivate": "ran_out",
+      "activation": "apply"
+    },
+    {
       "type": "spells_and_shields:play_animation",
       "activation": "sound",
       "d/string/first_person_animation": "spells_and_shields:raise_1p",
