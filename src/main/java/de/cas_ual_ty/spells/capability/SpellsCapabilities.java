@@ -185,8 +185,11 @@ public class SpellsCapabilities
     {
         if(event.getEntity() instanceof ServerPlayer serverPlayer)
         {
-            ParticleEmitterHolder.getHolder(event.getTarget()).ifPresent(h ->
-                    PacketDistributor.sendToPlayer(serverPlayer, h.makeSyncMessage()));
+            if(event.getTarget().hasData(PARTICLE_EMITTER_HOLDER.get()))
+            {
+                ParticleEmitterHolder.getHolder(event.getTarget()).filter(ParticleEmitterHolder::hasActive).ifPresent(h ->
+                        PacketDistributor.sendToPlayer(serverPlayer, h.makeSyncMessage()));
+            }
 
             if(event.getTarget() instanceof LivingEntity livingEntity)
             {

@@ -110,6 +110,7 @@ public class ParticleEmitterHolder implements INBTSerializable<ListTag>
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, ListTag nbt)
     {
+        list.clear();
         nbt.stream()
                 .filter(t -> t instanceof CompoundTag)
                 .map(t -> new ParticleEmitter((CompoundTag) t))

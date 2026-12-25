@@ -5,6 +5,7 @@ import de.cas_ual_ty.spells.SpellsConfig;
 import de.cas_ual_ty.spells.SpellsUtil;
 import de.cas_ual_ty.spells.capability.ParticleEmitterHolder;
 import de.cas_ual_ty.spells.capability.SpellHolder;
+import de.cas_ual_ty.spells.capability.SpellsCapabilities;
 import de.cas_ual_ty.spells.client.hud.ManaRenderer;
 import de.cas_ual_ty.spells.client.hud.SlotsPosition;
 import de.cas_ual_ty.spells.client.hud.SpellIconRegistry;
@@ -348,7 +349,10 @@ public class SpellsAndShieldsClient
         {
             for(Entity entity : level.entitiesForRendering())
             {
-                ParticleEmitterHolder.getHolder(entity).ifPresent(h -> h.tick(true));
+                if(entity.hasData(SpellsCapabilities.PARTICLE_EMITTER_HOLDER.get()))
+                {
+                    ParticleEmitterHolder.getHolder(entity).ifPresent(h -> h.tick(true));
+                }
             }
         }
     }
