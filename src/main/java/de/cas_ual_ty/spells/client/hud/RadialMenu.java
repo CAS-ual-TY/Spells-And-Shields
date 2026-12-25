@@ -269,12 +269,23 @@ public class RadialMenu extends Screen
     @Override
     public boolean keyReleased(int pKeyCode, int pScanCode, int pModifiers)
     {
-        if(pKeyCode == SpellsKeyBindings.radialMenu.getKey().getValue())
+        if(SpellsKeyBindings.radialMenu.matches(pKeyCode, pScanCode))
         {
             onClose();
             return true;
         }
         return super.keyReleased(pKeyCode, pScanCode, pModifiers);
+    }
+
+    @Override
+    public boolean mouseReleased(double pMouseX, double pMouseY, int pButton)
+    {
+        if(SpellsKeyBindings.radialMenu.matchesMouse(pButton))
+        {
+            onClose();
+            return true;
+        }
+        return super.mouseReleased(pMouseX, pMouseY, pButton);
     }
 
     @Override
