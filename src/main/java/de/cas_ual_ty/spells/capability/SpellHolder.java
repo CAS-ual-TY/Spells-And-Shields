@@ -119,6 +119,21 @@ public class SpellHolder implements INBTSerializable<ListTag>
         slots[slot] = spell;
     }
 
+    /**
+     * Like {@link #setSpell}, but also changes slots that are on cooldown or locked (both are cleared), eg. for commands.
+     */
+    public void overrideSpell(int slot, @Nullable SpellInstance spell)
+    {
+        if(slot < 0 || slot >= SPELL_SLOTS)
+        {
+            return;
+        }
+
+        cooldowns[slot] = 0;
+        locks[slot] = 0;
+        setSpell(slot, spell);
+    }
+
     public int getCooldown(int slot)
     {
         return cooldowns[slot];
@@ -240,11 +255,12 @@ public class SpellHolder implements INBTSerializable<ListTag>
         setSpell(slot, null);
     }
 
+    /** all slots, also those on cooldown or locked */
     public void clear()
     {
         for(int i = 0; i < SPELL_SLOTS; i++)
         {
-            removeSpell(i);
+            overrideSpell(i, null);
         }
     }
 

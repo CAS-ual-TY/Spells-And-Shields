@@ -463,7 +463,7 @@ public class SpellCommand
         {
             lazyOptional.ifPresent(spellHolder ->
             {
-                spellHolder.setSpell(slot, SpellInstance.direct(Holder.direct(spell)));
+                spellHolder.overrideSpell(slot, SpellInstance.direct(Holder.direct(spell)));
                 spellHolder.sendSync();
             });
         });
@@ -514,7 +514,7 @@ public class SpellCommand
         {
             lazyOptional.ifPresent(spellHolder ->
             {
-                spellHolder.setSpell(slot, spellInstance);
+                spellHolder.overrideSpell(slot, spellInstance);
                 spellHolder.sendSync();
             });
         });
@@ -548,7 +548,7 @@ public class SpellCommand
         {
             lazyOptional.ifPresent(spellHolder ->
             {
-                spellHolder.setSpell(slot, null);
+                spellHolder.overrideSpell(slot, null);
                 spellHolder.sendSync();
             });
         });
