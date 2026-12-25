@@ -16,7 +16,7 @@ Spells & Shields adds magic that feels like it belongs in Minecraft. Learn spell
 *   **Toggle spells**: Keep an effect running for as long as your mana lasts
 *   **Ingredient spells**: Use items like potions, arrows or a water bucket as part of the spell
 *   **Mana**: Regenerates over time and can be boosted with new potions, effects and enchantments
-*   **Particles & animations**: Custom effects for spells, and your character actually casts. Animations need the optional Player Animator mod: <a href="https://www.curseforge.com/minecraft/mc-mods/playeranimator">[CurseForge]</a> <a href="https://modrinth.com/mod/playeranimator">[Modrinth]</a>
+*   **Particles & animations**: Custom effects for spells, and your character actually casts. Animations need the optional Player Animator mod: [\[CurseForge\]](https://www.curseforge.com/minecraft/mc-mods/playeranimator) [\[Modrinth\]](https://modrinth.com/mod/playeranimator)
 *   **Fully data-driven**: Change every spell and spell tree or create your own, all with data packs
 
 ---
