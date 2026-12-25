@@ -189,7 +189,7 @@ public class LangGen extends LanguageProvider
         add(Spells.KEY_SUMMON_ANIMAL, "Summon Animal");
         add(Spells.KEY_SUMMON_ANIMAL_DESC, "Create life based on the item in your hand.");
         add(Spells.KEY_FIRE_BALL, "Fire Ball");
-        add(Spells.KEY_FIRE_BALL_DESC, "Shoot a fire ball forward.");
+        add(Spells.KEY_FIRE_BALL_DESC, "Shoot a fire ball forward. Deals {damage} damage and sets the target on fire for {fire_seconds} seconds.");
         add(Spells.KEY_FIRE_BALL_PROGRESS, "{nonzero:master_hits}Enemies hit: {progress:" + Spells.PROGRESS_FIRE_BALL_HITS + "}/{master_hits}");
         add(Spells.KEY_FIRE_BALL_MASTER, "Fire Ball Master");
         add("progress." + Spells.PROGRESS_FIRE_BALL_HITS.getNamespace() + "." + Spells.PROGRESS_FIRE_BALL_HITS.getPath(), "Enemies hit with Fire Ball");
@@ -211,7 +211,7 @@ public class LangGen extends LanguageProvider
         add(Spells.KEY_PERMANENT_AQUA_RESISTANCE, PERMANENT_EFFECT_NAME.formatted("Aqua Resistance"));
         add(Spells.KEY_PERMANENT_AQUA_RESISTANCE_DESC, "Take less damage from most mobs while underwater.");
         add(Spells.KEY_WATER_WHIP, "Water Whip");
-        add(Spells.KEY_WATER_WHIP_DESC, "Shoots water out of the water bucket in your hand. The water returns and the bucket refills if you hold it on return");
+        add(Spells.KEY_WATER_WHIP_DESC, "Shoots water out of the water bucket in your hand. The water returns and the bucket refills if you hold it on return.");
         add(Spells.KEY_POTION_SHOT, "Potion Shot");
         add(Spells.KEY_POTION_SHOT_DESC, "Shoots the contents of the potion in your hand forward.");
         add(Spells.KEY_PERMANENT_FROST_WALKER, PERMANENT_SPELL_NAME.formatted("Frost Walker"));
@@ -234,7 +234,7 @@ public class LangGen extends LanguageProvider
         add(Spells.KEY_SPIT_METAL, "Spit Metal");
         add(Spells.KEY_SPIT_METAL_DESC, "Spit a nugget that deals damage (from your hand).");
         add(Spells.KEY_FLAMETHROWER, "Flamethrower");
-        add(Spells.KEY_FLAMETHROWER_DESC, "Breath flames from your mouth setting everything on fire.");
+        add(Spells.KEY_FLAMETHROWER_DESC, "Breathe flames from your mouth, setting everything on fire.");
         add(Spells.KEY_PERMANENT_LAVA_WALKER, PERMANENT_SPELL_NAME.formatted("Lava Walker"));
         add(Spells.KEY_PERMANENT_LAVA_WALKER_DESC, PERMANENT_SPELL_DESC.formatted("Walk on lava by turning the blocks you walk on into obsidian."));
         add(Spells.KEY_TEMPORARY_LAVA_WALKER, TEMPORARY_SPELL_NAME.formatted("Lava Walker"));
@@ -248,9 +248,9 @@ public class LangGen extends LanguageProvider
         add(Spells.KEY_FORCED_TELEPORT, "Forced Teleport");
         add(Spells.KEY_FORCED_TELEPORT_DESC, "Randomly teleport the target you are looking at away. This spell can fail.");
         add(Spells.KEY_TELEPORT, "Teleport");
-        add(Spells.KEY_TELEPORT_DESC, "Teleport to where you are looking at.");
+        add(Spells.KEY_TELEPORT_DESC, "Teleport to where you are looking.");
         add(Spells.KEY_LIGHTNING_STRIKE, "Lightning Strike");
-        add(Spells.KEY_LIGHTNING_STRIKE_DESC, "Summon a lightning strike where you are looking at. The target must see skylight.");
+        add(Spells.KEY_LIGHTNING_STRIKE_DESC, "Summon a lightning strike where you are looking. The target must see skylight.");
         add(Spells.KEY_DRAIN_FLAME, "Drain Flame");
         add(Spells.KEY_DRAIN_FLAME_DESC, "Drain fire to convert it into mana regeneration. The fire must be infinite (eg. on top of Netherrack) for this to work.");
         add(Spells.KEY_GROWTH, "Growth");
