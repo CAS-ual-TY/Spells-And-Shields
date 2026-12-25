@@ -112,13 +112,14 @@ public class GiveItemAction extends AffectTypeAction<PlayerTarget>
             
             damage.getValue(ctx).ifPresent(damage ->
             {
-                if(damage >= 0)
+                // only on items that have durability, others would not stack with normal ones anymore
+                if(damage >= 0 && itemStack.has(DataComponents.MAX_DAMAGE))
                 {
                     itemStack.setDamageValue(damage);
                 }
             });
             
-            tag.getValue(ctx).ifPresent(t -> itemStack.set(DataComponents.CUSTOM_DATA, CustomData.of(t)));
+            tag.getValue(ctx).ifPresent(t -> CustomData.set(DataComponents.CUSTOM_DATA, itemStack, t));
             
             Player player = playerTarget.getPlayer();
             

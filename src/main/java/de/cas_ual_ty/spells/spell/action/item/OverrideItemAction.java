@@ -109,13 +109,14 @@ public class OverrideItemAction extends AffectSingleTypeAction<ItemTarget>
             
             damage.getValue(ctx).ifPresent(damage ->
             {
-                if(damage >= 0)
+                // only on items that have durability, others would not stack with normal ones anymore
+                if(damage >= 0 && newStack.has(DataComponents.MAX_DAMAGE))
                 {
                     newStack.setDamageValue(damage);
                 }
             });
             
-            tag.getValue(ctx).ifPresent(t -> newStack.set(DataComponents.CUSTOM_DATA, CustomData.of(t)));
+            tag.getValue(ctx).ifPresent(t -> CustomData.set(DataComponents.CUSTOM_DATA, newStack, t));
             
             itemTarget.modify(newStack);
         });
