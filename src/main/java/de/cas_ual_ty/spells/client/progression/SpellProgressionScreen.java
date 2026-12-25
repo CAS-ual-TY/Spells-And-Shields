@@ -164,8 +164,10 @@ public class SpellProgressionScreen extends AbstractContainerScreen<SpellProgres
         {
             addRenderableWidget(Button.builder(Component.literal("<"), b -> tabPage = Math.max(tabPage - 1, 0)).bounds(getGuiLeft(), getGuiTop() - 50, 20, 20).build());
             addRenderableWidget(Button.builder(Component.literal(">"), b -> tabPage = Math.min(tabPage + 1, maxPages)).bounds(getGuiLeft() + GUI_WIDTH - 20, getGuiTop() - 50, 20, 20).build());
-            maxPages = tabs.size() / MAX_TABS;
+            maxPages = (tabs.size() - 1) / MAX_TABS;
         }
+        
+        tabPage = Math.min(tabPage, maxPages);
         
         int totalW = 280;
         int leftW = 150;
