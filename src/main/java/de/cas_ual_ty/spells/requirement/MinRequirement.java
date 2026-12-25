@@ -57,6 +57,14 @@ public class MinRequirement extends Requirement
     }
     
     @Override
+    public void onSpellLearned(SpellProgressionHolder spellProgressionHolder, ContainerLevelAccess access)
+    {
+        // only as many as needed, in the order of the list
+        list.stream().filter(r -> r.doesPlayerPass(spellProgressionHolder, access)).limit(minimum).toList()
+                .forEach(r -> r.onSpellLearned(spellProgressionHolder, access));
+    }
+    
+    @Override
     public void makeDescription(List<Component> tooltip, SpellProgressionHolder spellProgressionHolder, ContainerLevelAccess access)
     {
         int amount = getPassedAmount(spellProgressionHolder, access);
