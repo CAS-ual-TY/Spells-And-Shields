@@ -191,14 +191,14 @@ public class SpellsGen
         return CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_AND_COOLDOWN_COST), Map.of(), Map.of(), Map.of());
     }
 
-    public SpellAction checkManaItemCosts()
+    public SpellAction checkManaItemCosts(Item item)
     {
-        return CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_AND_ITEM_AND_COOLDOWN_COST), Map.of(), Map.of(), Map.of());
+        return CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_AND_ITEM_AND_COOLDOWN_COST), Map.of(), Map.of(), Map.of(), itemCostOverride(item));
     }
 
-    public SpellAction checkManaItemCooldownCosts()
+    public SpellAction checkManaItemCooldownCosts(Item item)
     {
-        return CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_AND_ITEM_AND_COOLDOWN_COST), Map.of(), Map.of(), Map.of());
+        return CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.CHECK_MANA_AND_ITEM_AND_COOLDOWN_COST), Map.of(), Map.of(), Map.of(), itemCostOverride(item));
     }
 
     /**
@@ -1520,7 +1520,7 @@ public class SpellsGen
         );
 
         addSpell(Spells.FIRE_CHARGE, new Spell(ItemSpellIcon.make(new ItemStack(Items.FIRE_CHARGE)), Spells.KEY_FIRE_CHARGE).addParameter(DOUBLE, MANA_COST, 5D)
-                .addAction(checkManaItemCosts())
+                .addAction(checkManaItemCosts(Items.FIRE_CHARGE))
                 .addAction(ActivateAction.make(ACTIVE, "shoot"))
                 .addAction(GetEntityUUIDAction.make("shoot", OWNER, "uuid"))
                 .addAction(GetEntityPositionDirectionMotionAction.make("shoot", OWNER, "", "direction", ""))

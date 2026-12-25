@@ -78,7 +78,24 @@
     {
       "type": "spells_and_shields:call_function",
       "activation": "active",
-      "function": "spells_and_shields:check_mana_and_item_and_cooldown_cost"
+      "function": "spells_and_shields:check_mana_and_item_and_cooldown_cost",
+      "parameters": [
+        {
+          "type": "spells_and_shields:string",
+          "value": "minecraft:fire_charge",
+          "var/name": "item"
+        },
+        {
+          "type": "spells_and_shields:int",
+          "value": 1,
+          "var/name": "item_amount"
+        },
+        {
+          "type": "spells_and_shields:boolean",
+          "value": true,
+          "var/name": "must_be_in_hand"
+        }
+      ]
     },
     {
       "type": "spells_and_shields:activate",
