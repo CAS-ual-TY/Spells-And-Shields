@@ -15,6 +15,7 @@ import de.cas_ual_ty.spells.spell.target.ITargetType;
 import de.cas_ual_ty.spells.spell.target.LivingEntityTarget;
 import de.cas_ual_ty.spells.spell.variable.DynamicCtxVar;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.effect.MobEffectInstance;
 
 public class ApplyPotionEffectAction extends AffectTypeAction<LivingEntityTarget>
 {
@@ -69,7 +70,8 @@ public class ApplyPotionEffectAction extends AffectTypeAction<LivingEntityTarget
         {
             potion.getEffects().forEach(effect ->
             {
-                target.getLivingEntity().addEffect(effect);
+                // copy: these instances belong to the registered potion, and the entity ticks down the one it is given
+                target.getLivingEntity().addEffect(new MobEffectInstance(effect));
             });
         });
     }
