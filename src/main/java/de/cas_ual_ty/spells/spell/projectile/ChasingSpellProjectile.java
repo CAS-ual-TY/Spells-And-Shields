@@ -6,6 +6,7 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
 import net.minecraft.world.level.Level;
@@ -44,7 +45,10 @@ public class ChasingSpellProjectile extends SpellProjectile
     @Override
     public void tick()
     {
-        if(getTarget() != null && !getTarget().isRemoved())
+        Entity target = getTarget();
+
+        // same conditions as HomingSpellProjectile
+        if(target != null && !target.isRemoved() && target.level() == level() && !(target instanceof LivingEntity living && living.isDeadOrDying()))
         {
             Vec3 movement = getDeltaMovement();
             chase((float) movement.length());

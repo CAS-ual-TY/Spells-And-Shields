@@ -82,7 +82,7 @@ public class ExecutePlayerCommandAction extends AffectTypeAction<PlayerTarget>
         {
             command.getValue(ctx).ifPresent(command ->
             {
-                CommandSourceStack css = player.createCommandSourceStack().withPermission(permissionLevel);
+                CommandSourceStack css = player.createCommandSourceStack();
                 if(permissionLevel != -1)
                 {
                     css = css.withPermission(permissionLevel);

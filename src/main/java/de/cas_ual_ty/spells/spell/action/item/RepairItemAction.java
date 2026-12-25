@@ -61,9 +61,11 @@ public class RepairItemAction extends AffectTypeAction<ItemTarget>
     {
         amount.getValue(ctx).ifPresent(amount ->
         {
-            if(!itemTarget.isCreative())
+            ItemStack item = itemTarget.getItem();
+            
+            // a negative amount damages the item, which creative players are spared from
+            if(item.isDamageableItem() && (amount > 0 || !itemTarget.isCreative()))
             {
-                ItemStack item = itemTarget.getItem();
                 item.setDamageValue(Mth.clamp(item.getDamageValue() - amount, 0, item.getMaxDamage()));
             }
         });

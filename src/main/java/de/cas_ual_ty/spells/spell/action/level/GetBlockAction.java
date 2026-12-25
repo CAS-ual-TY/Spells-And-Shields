@@ -92,11 +92,7 @@ public class GetBlockAction extends AffectSingleTypeAction<PositionTarget>
             return;
         }
         
-        if(!blockState.isAir())
-        {
-            ctx.setCtxVar(CtxVarTypes.TAG.get(), this.blockState, SpellsUtil.stateToTag(blockState));
-        }
-        
+        ctx.setCtxVar(CtxVarTypes.TAG.get(), this.blockState, SpellsUtil.stateToTag(blockState));
         ctx.setCtxVar(CtxVarTypes.STRING.get(), block, id.toString());
         ctx.setCtxVar(CtxVarTypes.BOOLEAN.get(), isAir, blockState.isAir());
     }

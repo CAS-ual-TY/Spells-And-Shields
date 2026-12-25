@@ -14,9 +14,7 @@ import de.cas_ual_ty.spells.spell.target.LivingEntityTarget;
 import de.cas_ual_ty.spells.spell.variable.DynamicCtxVar;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 
-import java.util.concurrent.atomic.AtomicBoolean;
 
 public class HasAttributeModifierAction extends GetTargetAttributeAction<LivingEntityTarget>
 {
@@ -62,24 +60,10 @@ public class HasAttributeModifierAction extends GetTargetAttributeAction<LivingE
 
         if(!isPresent.isEmpty())
         {
-            AtomicBoolean ret = new AtomicBoolean(false);
-
-            addVariableAttribute((ctx, e) ->
-            {
-                SpellsUtil.stringToHolder(ctx, attribute, BuiltInRegistries.ATTRIBUTE).ifPresent(attribute1 ->
-                {
-                    AttributeInstance a = e.getLivingEntity().getAttribute(attribute1);
-
-                    if(a != null)
-                    {
-                        id.getValue(ctx).ifPresent(id1 ->
-                        {
-                            ret.set(a.hasModifier(ResourceLocation.parse(id1)));
-                        });
-                    }
-                });
-                return ret.get();
-            }, CtxVarTypes.BOOLEAN.get(), isPresent);
+            addVariableAttribute((ctx, e) -> SpellsUtil.stringToHolder(ctx, attribute, BuiltInRegistries.ATTRIBUTE)
+                    .map(attribute1 -> e.getLivingEntity().getAttribute(attribute1))
+                    .flatMap(a -> id.getValue(ctx).map(id1 -> a.hasModifier(ResourceLocation.parse(id1))))
+                    .orElse(false), CtxVarTypes.BOOLEAN.get(), isPresent);
         }
     }
 

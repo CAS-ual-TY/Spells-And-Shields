@@ -118,11 +118,6 @@ public class PlayerItemTargetsAction extends AffectSingleTypeAction<PlayerTarget
         {
             for(int i = 0; i < player.getInventory().armor.size(); i++)
             {
-                if(i == player.getInventory().selected)
-                {
-                    continue;
-                }
-                
                 int finalI = i;
                 items.addTargets(Target.of(player.level(), player.getInventory().armor.get(i), (j) -> player.getInventory().armor.set(finalI, j), player.isCreative()));
             }

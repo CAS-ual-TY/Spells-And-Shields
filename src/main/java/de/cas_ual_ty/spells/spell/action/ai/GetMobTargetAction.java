@@ -53,7 +53,7 @@ public class GetMobTargetAction extends GetTargetAttributeAction<LivingEntityTar
         
         if(!target.isEmpty())
         {
-            addTargetAttribute(e -> e.getLivingEntity() instanceof Mob mob ? Target.of(mob.getTarget()) : null, target);
+            addTargetAttribute(e -> e.getLivingEntity() instanceof Mob mob && mob.getTarget() != null ? Target.of(mob.getTarget()) : null, target);
         }
         
         if(!hasTarget.isEmpty())

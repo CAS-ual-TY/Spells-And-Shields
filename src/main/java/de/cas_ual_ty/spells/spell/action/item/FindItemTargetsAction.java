@@ -109,6 +109,7 @@ public class FindItemTargetsAction extends AffectTypeAction<PlayerTarget>
             }
             else
             {
+                // armor and offhand included
                 for(int i = 0; i < player.getInventory().getContainerSize(); i++)
                 {
                     ItemStack itemStack = player.getInventory().getItem(i);
@@ -117,21 +118,6 @@ public class FindItemTargetsAction extends AffectTypeAction<PlayerTarget>
                     {
                         final int finalI = i;
                         foundItems.addTargets(ItemTarget.of(ctx.level, itemStack, newItem -> player.getInventory().setItem(finalI, newItem), player.isCreative()));
-                    }
-                }
-                
-                for(EquipmentSlot slot : EquipmentSlot.values())
-                {
-                    if(slot == EquipmentSlot.MAINHAND)
-                    {
-                        continue;
-                    }
-                    
-                    ItemStack itemStack = player.getItemBySlot(slot);
-                    
-                    if(itemStack.is(item.getItem()) && itemStack.getCount() >= item.getCount() && ItemStack.isSameItemSameComponents(itemStack, item))
-                    {
-                        foundItems.addTargets(ItemTarget.of(ctx.level, itemStack, newItem -> player.setItemSlot(slot, newItem), player.isCreative()));
                     }
                 }
             }
