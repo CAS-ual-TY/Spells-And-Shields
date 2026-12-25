@@ -104,9 +104,26 @@
       "type": "spells_and_shields:put_tag",
       "activation": "active",
       "d/tag/source": {
-        "crit": 1,
-        "pickup": 1
+        "crit": 1
       },
+      "var/result": "tag"
+    },
+    {
+      "type": "spells_and_shields:get_is_creative",
+      "activation": "active",
+      "t/source": "owner",
+      "var/is_creative": "is_creative"
+    },
+    {
+      "type": "spells_and_shields:put_int",
+      "activation": "active",
+      "d/int/source": "<< c_item_costs && !is_creative ? 1 : 2 >>",
+      "var/result": "pickup"
+    },
+    {
+      "type": "spells_and_shields:put_tag",
+      "activation": "active",
+      "d/tag/source": "<< put_nbt_int(tag, 'pickup', pickup) >>",
       "var/result": "tag"
     },
     {
@@ -185,7 +202,7 @@
     {
       "type": "spells_and_shields:put_tag",
       "activation": "potion",
-      "d/tag/source": "<< put_nbt_tag(tag, 'item', potion_tag) >>",
+      "d/tag/source": "<< put_nbt_tag(tag, 'item', put_nbt_int(potion_tag, 'count', 1)) >>",
       "var/result": "tag"
     },
     {

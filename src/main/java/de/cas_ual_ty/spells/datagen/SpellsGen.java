@@ -1237,11 +1237,14 @@ public class SpellsGen
         
         CompoundTag tag = new CompoundTag();
         tag.putBoolean("crit", true);
-        tag.putInt("pickup", 1);
         addSpell(Spells.BLOW_ARROW, new Spell(modId, "blow_arrow", Spells.KEY_BLOW_ARROW).addParameter(DOUBLE, MANA_COST, 5D)
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_COOLDOWN_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(PutVarAction.makeTag(ACTIVE, tag, "tag"))
+                // 1 = everybody can pick the arrow up, 2 = creative only: for shots that do not consume an arrow
+                .addAction(GetIsCreativeAction.make(ACTIVE, OWNER, "is_creative"))
+                .addAction(PutVarAction.makeInt(ACTIVE, INT.compile(" c_item_costs && !is_creative ? 1 : 2 "), "pickup"))
+                .addAction(PutVarAction.makeTag(ACTIVE, TAG.compile(" put_nbt_int(tag, 'pickup', pickup) "), "tag"))
                 .addAction(GetEntityUUIDAction.make(ACTIVE, OWNER, "uuid"))
                 .addAction(PutVarAction.makeTag(ACTIVE, TAG.compile(" put_nbt_uuid(tag, 'Owner', uuid) "), "tag"))
                 .addAction(GetEntityPositionDirectionMotionAction.make(ACTIVE, OWNER, "", "direction", ""))
@@ -1253,7 +1256,8 @@ public class SpellsGen
                 .addAction(ItemEqualsAction.make("shoot", "item", new ItemStack(Items.ARROW), TRUE, ONE, INT.immediate(-1)))
                 .addAction(ItemEqualsAction.make("potion", "item", new ItemStack(Items.TIPPED_ARROW), TRUE, ONE, INT.immediate(-1)))
                 .addAction(GetItemTagAction.make("potion", "item", "potion_tag"))
-                .addAction(PutVarAction.makeTag("potion", TAG.compile(" put_nbt_tag(tag, 'item', potion_tag) "), "tag"))
+                // the arrow gives this item back on pickup: only 1, not the whole stack in the hand
+                .addAction(PutVarAction.makeTag("potion", TAG.compile(" put_nbt_tag(tag, 'item', put_nbt_int(potion_tag, 'count', 1)) "), "tag"))
                 .addAction(ActivateAction.make("potion", "shoot"))
                 .addAction(CallFunctionAction.make("shoot", getFunction(SpellFunctions.BURN_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(CallFunctionAction.make("shoot", getFunction(SpellFunctions.SET_COOLDOWN_COST), Map.of(), Map.of(), Map.of()))

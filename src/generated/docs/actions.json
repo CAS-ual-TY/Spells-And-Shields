@@ -3286,7 +3286,7 @@
       "class": "GetIsCreativeAction",
       "example": {
         "type": "spells_and_shields:get_is_creative",
-        "activation": "shoot",
+        "activation": "active",
         "t/source": "owner",
         "var/is_creative": "is_creative"
       },
@@ -3314,6 +3314,7 @@
         }
       ],
       "used_by": [
+        "spell:spells_and_shields:blow_arrow",
         "spell:spells_and_shields:water_whip",
         "function:spells_and_shields:consume_item_with_remainder"
       ]
@@ -6719,8 +6720,8 @@
       "example": {
         "type": "spells_and_shields:put_int",
         "activation": "active",
-        "d/int/source": "<< ceil(max(get_y(player_pos), get_y(target_pos))) + 1 >>",
-        "var/result": "max_y"
+        "d/int/source": "<< c_item_costs && !is_creative ? 1 : 2 >>",
+        "var/result": "pickup"
       },
       "params": [
         {
@@ -6747,6 +6748,7 @@
         }
       ],
       "used_by": [
+        "spell:spells_and_shields:blow_arrow",
         "spell:spells_and_shields:evoker_fangs",
         "spell:spells_and_shields:flamethrower",
         "spell:spells_and_shields:pocket_rocket",
@@ -7105,8 +7107,7 @@
         "type": "spells_and_shields:put_tag",
         "activation": "active",
         "d/tag/source": {
-          "crit": 1,
-          "pickup": 1
+          "crit": 1
         },
         "var/result": "tag"
       },
