@@ -1,6 +1,5 @@
 package de.cas_ual_ty.spells.spell.projectile;
 
-import de.cas_ual_ty.spells.progression.FullSpellNodeId;
 import de.cas_ual_ty.spells.registers.BuiltInRegisters;
 import de.cas_ual_ty.spells.registers.SpellTrees;
 import de.cas_ual_ty.spells.registers.Spells;
@@ -10,8 +9,6 @@ import de.cas_ual_ty.spells.spell.action.variable.UnpackTagAction;
 import de.cas_ual_ty.spells.spell.context.BuiltinTargetGroups;
 import de.cas_ual_ty.spells.spell.context.SpellContext;
 import de.cas_ual_ty.spells.spell.target.Target;
-import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -20,8 +17,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -118,9 +113,13 @@ public class SpellProjectile extends AbstractHurtingProjectile
         lockRotationToVelocity();
 
         // removed: it hit something this very tick, the flight has already ended
-        if(spell != null && !level().isClientSide() && !isRemoved())
+        if(!level().isClientSide() && !isRemoved())
         {
-            if(tickCount >= timeout)
+            if(spell == null)
+            {
+                discard();
+            }
+            else if(tickCount >= timeout)
             {
                 spell.forceRun(level(), getPlayerOwner(), timeoutActivation, (ctx) ->
                 {
@@ -291,26 +290,17 @@ public class SpellProjectile extends AbstractHurtingProjectile
     {
         super.addAdditionalSaveData(nbt);
 
-        if(spell != null)
+        if(spell == null)
         {
-            if(spell.getNodeId() != null)
-            {
-                CompoundTag tag = new CompoundTag();
-                spell.getNodeId().toNbt(tag);
-                nbt.put("Spell", tag);
-            }
-            else
-            {
-                Registry<Spell> spellRegistry = Spells.getRegistry(level());
-                nbt.putString("spellId", spell.getSpell().unwrap().map(ResourceKey::location, spellRegistry::getKey).toString());
-            }
-        }
-        else
-        {
-            discard();
+            return;
         }
 
-        nbt.putInt("Timeout", timeout);
+        CompoundTag tag = new CompoundTag();
+        spell.toNbt(tag, Spells.getRegistry(level()));
+        nbt.put("Spell", tag);
+
+        // the time left: tickCount is not saved and starts at 0 again
+        nbt.putInt("Timeout", timeout - tickCount);
         nbt.putString("BlockHitActivation", blockHitActivation);
         nbt.putString("EntityHitActivation", entityHitActivation);
         nbt.putString("TimeoutActivation", timeoutActivation);
@@ -324,25 +314,8 @@ public class SpellProjectile extends AbstractHurtingProjectile
     {
         super.readAdditionalSaveData(nbt);
 
-        if(nbt.contains("Spell", CompoundTag.TAG_COMPOUND))
-        {
-            FullSpellNodeId fullSpellNodeId = FullSpellNodeId.fromNbt(nbt.getCompound("Spell"));
-
-            if(fullSpellNodeId != null)
-            {
-                spell = fullSpellNodeId.getSpellInstance(SpellTrees.getRegistry(level()));
-            }
-        }
-        else if(nbt.contains("spellId", Tag.TAG_STRING))
-        {
-            Registry<Spell> spellRegistry = Spells.getRegistry(level());
-            Holder<Spell> holder = spellRegistry.getHolder(ResourceKey.create(Spells.REGISTRY_KEY, ResourceLocation.parse(nbt.getString("spellId")))).orElse(null);
-
-            if(holder != null)
-            {
-                spell = SpellInstance.direct(holder);
-            }
-        }
+        // older saves have a direct spell's id outside of "Spell"
+        spell = SpellInstance.fromNbt(nbt.contains("Spell", Tag.TAG_COMPOUND) ? nbt.getCompound("Spell") : nbt, SpellTrees.getRegistry(level()), Spells.getRegistry(level()));
 
         if(spell == null)
         {
