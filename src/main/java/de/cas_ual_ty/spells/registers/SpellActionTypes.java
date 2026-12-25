@@ -349,7 +349,7 @@ public class SpellActionTypes
         UnaryOperation.TO_DEGREES.register(CtxVarTypes.DOUBLE.get(), CtxVarTypes.DOUBLE.get(), (x) -> Math.toDegrees(x));
         
         UnaryOperation.UUID_FROM_STRING.register(CtxVarTypes.STRING.get(), CtxVarTypes.STRING.get(), (x) -> SpellsUtil.generateUUIDFromName(x).toString());
-        UnaryOperation.NEXT_INT.register(CtxVarTypes.INT.get(), CtxVarTypes.INT.get(), (x) -> Compiler.RANDOM.nextInt(x));
+        UnaryOperation.NEXT_INT.register(CtxVarTypes.INT.get(), CtxVarTypes.INT.get(), (x) -> x > 0 ? Compiler.RANDOM.nextInt(x) : 0);
         UnaryOperation.TO_DOUBLE.register(CtxVarTypes.INT.get(), CtxVarTypes.DOUBLE.get(), Integer::doubleValue);
         UnaryOperation.HEX_TO_VEC3.register(CtxVarTypes.STRING.get(), CtxVarTypes.VEC3.get(), (hex) ->
         {
@@ -470,7 +470,7 @@ public class SpellActionTypes
             return x;
         });
         TernaryOperation.PUT_NBT_UUID.register(CtxVarTypes.TAG.get(), CtxVarTypes.STRING.get(), CtxVarTypes.STRING.get(), CtxVarTypes.TAG.get(), (x, y, z) -> {
-            Optional.of(SpellsUtil.uuidFromString(z)).ifPresent(uuid -> x.putUUID(y, uuid));
+            Optional.ofNullable(SpellsUtil.uuidFromString(z)).ifPresent(uuid -> x.putUUID(y, uuid));
             return x;
         });
         TernaryOperation.PUT_NBT_VEC3.register(CtxVarTypes.TAG.get(), CtxVarTypes.STRING.get(), CtxVarTypes.VEC3.get(), CtxVarTypes.TAG.get(), (x, y, z) -> {
