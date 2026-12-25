@@ -22,6 +22,11 @@ public class CustomParticleManager
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event)
     {
+        if(Minecraft.getInstance().isPaused())
+        {
+            return;
+        }
+
         int cullDistance = SpellsClientConfig.PARTICLE_CULL_DISTANCE.get();
         double cullDistanceSqr = (double) cullDistance * cullDistance;
         Vec3 cameraPos = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
