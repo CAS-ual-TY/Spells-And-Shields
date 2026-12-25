@@ -1,5 +1,7 @@
 package de.cas_ual_ty.spells.spell;
 
+import de.cas_ual_ty.spells.SpellsAndShields;
+import de.cas_ual_ty.spells.SpellsConfig;
 import de.cas_ual_ty.spells.progression.FullSpellNodeId;
 import de.cas_ual_ty.spells.progression.SpellTree;
 import de.cas_ual_ty.spells.registers.CtxVarTypes;
@@ -198,10 +200,28 @@ public abstract class SpellInstance
 
         if(activation != null && !level.isClientSide)
         {
-            SpellContext ctx = initializeContext(level, owner, activation);
-            preRun.accept(ctx);
-            ctx.run();
-            postRun.accept(ctx);
+            // a broken spell must never crash the game, no matter what started it (cast, event, delayed spell, projectile)
+            try
+            {
+                SpellContext ctx = initializeContext(level, owner, activation);
+                preRun.accept(ctx);
+                ctx.run();
+                postRun.accept(ctx);
+            }
+            catch(Exception e)
+            {
+                String message = "Error when running spell " + getSpell().unwrapKey().map(key -> key.location().toString()).orElse("?") + " (activation: " + activation + ")";
+
+                if(SpellsConfig.DEBUG_SPELLS.get())
+                {
+                    SpellsAndShields.LOGGER.error(message, e);
+                }
+                else
+                {
+                    SpellsAndShields.LOGGER.error(message + ": " + e);
+                }
+            }
+
             return true;
         }
         return false;
