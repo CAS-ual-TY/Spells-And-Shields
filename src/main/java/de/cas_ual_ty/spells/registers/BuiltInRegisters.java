@@ -197,6 +197,13 @@ public class BuiltInRegisters
                         victim.hurt(victim.level().damageSources().indirectMagic(attacker, null), damage);
                         victim.invulnerableTime = invulnerableTime;
 
+                        // already killed by our damage: the rest of the hit would make the victim die a second time
+                        if(victim.isDeadOrDying())
+                        {
+                            event.setCanceled(true);
+                            return;
+                        }
+
                         int duration = 20 + attacker.getRandom().nextInt(10 * bladeLevel);
                         victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, 3));
 
