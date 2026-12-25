@@ -12,6 +12,8 @@ import de.cas_ual_ty.spells.client.progression.SpellInteractButton;
 import de.cas_ual_ty.spells.client.progression.SpellNodeWidget;
 import de.cas_ual_ty.spells.client.progression.SpellProgressionScreen;
 import de.cas_ual_ty.spells.client.progression.SpellSlotWidget;
+import de.cas_ual_ty.spells.compat.ModCompat;
+import de.cas_ual_ty.spells.compat.playeranimator.PlayerAnimatorHooks;
 import de.cas_ual_ty.spells.network.RequestSpellProgressionMenuMessage;
 import de.cas_ual_ty.spells.progression.SpellProgressionMenu;
 import de.cas_ual_ty.spells.registers.BuiltInRegisters;
@@ -76,6 +78,11 @@ public class SpellsAndShieldsClient
         NeoForge.EVENT_BUS.addListener(SpellsAndShieldsClient::renderScreen);
         NeoForge.EVENT_BUS.addListener(SpellsAndShieldsClient::levelTick);
         //MinecraftForge.EVENT_BUS.addListener(ScreenDebugHelper::event);
+
+        if(ModCompat.PLAYER_ANIMATOR)
+        {
+            PlayerAnimatorHooks.register();
+        }
     }
 
     private static void clientSetup(FMLClientSetupEvent event)

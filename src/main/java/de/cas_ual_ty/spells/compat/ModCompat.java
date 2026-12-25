@@ -10,6 +10,8 @@ import net.neoforged.fml.ModList;
  * verifies a class's own references when that class is first loaded, so as long as nothing outside that package
  * references them directly, a missing library never crashes classloading, it just leaves this {@code false} and
  * the compat hook a no-op.
+ * This includes {@code @EventBusSubscriber}: NeoForge loads annotated classes itself, ignoring this flag, so
+ * classes in that package must register their listeners manually instead.
  */
 public class ModCompat
 {

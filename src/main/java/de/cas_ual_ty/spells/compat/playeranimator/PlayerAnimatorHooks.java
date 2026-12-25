@@ -20,11 +20,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
-import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
@@ -43,8 +42,10 @@ import org.slf4j.LoggerFactory;
  * player's own persistent {@link ModifierLayer}, discarding whatever it was already playing (a hard cut, no
  * fade). {@link #onRenderPlayerPre}/{@link #onRenderPlayerPost} additionally make the whole player model follow
  * the camera's look direction, first-person only - see their own doc.
+ * <p>
+ * Deliberately not an {@code @EventBusSubscriber}: NeoForge loads every annotated class at startup, no matter
+ * whether Player Animator is installed, which crashes without it. {@link #register} is called behind the flag.
  */
-@EventBusSubscriber(modid = SpellsAndShields.MOD_ID, value = Dist.CLIENT)
 public class PlayerAnimatorHooks
 {
     private static final Logger LOGGER = LoggerFactory.getLogger(PlayerAnimatorHooks.class);
@@ -58,6 +59,11 @@ public class PlayerAnimatorHooks
     // set by onRenderPlayerPre, consumed by onRenderPlayerPost - render thread only
     @Nullable
     private static SavedPose savedPose;
+
+    public static void register()
+    {
+        NeoForge.EVENT_BUS.register(PlayerAnimatorHooks.class);
+    }
 
     public static void play(Level clientLevel, int entityId, ResourceLocation thirdPersonAnimationId, ResourceLocation firstPersonAnimationId)
     {
