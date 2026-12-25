@@ -1559,9 +1559,11 @@ public class SpellsGen
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(CallFunctionAction.make(ACTIVE, getFunction(SpellFunctions.HAS_COOLDOWN_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(LookAtTargetAction.make(ACTIVE, OWNER, DOUBLE.reference("range"), 0F, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, "on_block_hit", "", ""))
+                .addAction(GetBlockAction.make("on_block_hit", BLOCK_HIT, "block_before", "", ""))
                 .addAction(PlayerHarvestBlockAction.make("on_block_hit", OWNER, BLOCK_HIT, Direction.UP))
-                .addAction(GetBlockAction.make("on_block_hit", BLOCK_HIT, "", "", "is_air"))
-                .addAction(BooleanActivationAction.make("on_block_hit", "burn_mana", BOOLEAN.reference("is_air"), TRUE, FALSE))
+                // not "is it air": water can be left behind
+                .addAction(GetBlockAction.make("on_block_hit", BLOCK_HIT, "block_after", "", ""))
+                .addAction(BooleanActivationAction.make("on_block_hit", "burn_mana", BOOLEAN.compile(" block_after != block_before "), TRUE, FALSE))
                 .addAction(CallFunctionAction.make("burn_mana", getFunction(SpellFunctions.BURN_MANA_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(CallFunctionAction.make("burn_mana", getFunction(SpellFunctions.SET_COOLDOWN_COST), Map.of(), Map.of(), Map.of()))
                 .addAction(fxBurst("burn_mana", BLOCK_HIT, new String[] {"6B4F2A", "B09060"}, 12, 0.12, 0.5, 14, 0.02))
