@@ -131,32 +131,25 @@ public class ChunkDelayedSpellHolder implements INBTSerializable<ListTag>
             return false;
         }
 
-        LinkedList<PositionedDelayedSpell> theSpells = spells;
-        spells = new LinkedList<>();
-        boolean removed = false;
-
-        for(PositionedDelayedSpell spell : theSpells)
+        // only one, the oldest: new ones are added at the end
+        for(PositionedDelayedSpell spell : spells)
         {
-            if(!removed && uuid.equals(spell.delayed().uuid))
+            if(uuid.equals(spell.delayed().uuid))
             {
+                // removed before the run, so the run sees the real list (and may start the same delayed spell again)
+                spells.remove(spell);
+                chunk.setUnsaved(true);
+
                 if(forceActivate)
                 {
                     activateForced(spell);
                 }
-                removed = true;
-            }
-            else
-            {
-                spells.add(spell);
+
+                return true;
             }
         }
 
-        if(removed)
-        {
-            chunk.setUnsaved(true);
-        }
-
-        return removed;
+        return false;
     }
 
     public void activateEvent(String event, Consumer<SpellContext> toContext, Consumer<SpellContext> fromContext)
@@ -169,34 +162,25 @@ public class ChunkDelayedSpellHolder implements INBTSerializable<ListTag>
      */
     public void activateEvent(String event, Predicate<DelayedSpellHolder.DelayedSpell> filter, Consumer<SpellContext> toContext, Consumer<SpellContext> fromContext)
     {
-        LinkedList<PositionedDelayedSpell> theSpells = spells;
-        spells = new LinkedList<>();
-
-        for(PositionedDelayedSpell spell : theSpells)
+        for(PositionedDelayedSpell spell : new LinkedList<>(spells))
         {
             String activation = spell.delayed().eventsMap.getOrDefault(event, null);
-            if(activation != null && filter.test(spell.delayed()))
+            // skips spells an earlier run of this event removed
+            if(activation != null && filter.test(spell.delayed()) && spells.contains(spell))
             {
                 activate(spell, activation, toContext, fromContext);
             }
-            spells.add(spell);
         }
     }
 
     public void tick()
     {
-        LinkedList<PositionedDelayedSpell> theSpells = spells;
-        spells = new LinkedList<>();
-
-        for(PositionedDelayedSpell spell : theSpells)
+        for(PositionedDelayedSpell spell : new LinkedList<>(spells))
         {
-            if(spell.delayed().tick())
+            if(spells.contains(spell) && spell.delayed().tick())
             {
+                spells.remove(spell);
                 activate(spell);
-            }
-            else
-            {
-                spells.add(spell);
             }
         }
 

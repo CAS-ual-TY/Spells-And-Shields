@@ -106,27 +106,24 @@ public class DelayedSpellHolder implements INBTSerializable<ListTag>
             return false;
         }
 
-        LinkedList<DelayedSpell> theSpells = spells;
-        spells = new LinkedList<>();
-        boolean removed = false;
-
-        for(DelayedSpell spell : theSpells)
+        // only one, the oldest: new ones are added at the end
+        for(DelayedSpell spell : spells)
         {
-            if(!removed && uuid.equals(spell.uuid))
+            if(uuid.equals(spell.uuid))
             {
+                // removed before the run, so the run sees the real list (and may start the same delayed spell again)
+                spells.remove(spell);
+
                 if(forceActivate)
                 {
                     activateForced(spell);
                 }
-                removed = true;
-            }
-            else
-            {
-                spells.add(spell);
+
+                return true;
             }
         }
 
-        return removed;
+        return false;
     }
 
     public void activateEvent(String event, Consumer<SpellContext> toContext, Consumer<SpellContext> fromContext)
