@@ -886,22 +886,37 @@
       "var/tag": "item_tag"
     },
     {
-      "type": "spells_and_shields:override_item",
+      "type": "spells_and_shields:boolean_activation",
+      "a/to_activate": "refill_single",
       "activation": "do_refill",
+      "d/boolean/input": "<< amount == 1 >>"
+    },
+    {
+      "type": "spells_and_shields:boolean_activation",
+      "a/to_activate": "refill_stack",
+      "activation": "do_refill",
+      "d/boolean/input": "<< amount > 1 >>"
+    },
+    {
+      "type": "spells_and_shields:override_item",
+      "activation": "refill_single",
       "d/int/amount": 1,
-      "d/int/damage": "<<amount>>",
+      "d/int/damage": -1,
       "d/string/item": "minecraft:water_bucket",
       "d/tag/tag": {},
       "t/target": "item"
     },
     {
-      "type": "spells_and_shields:give_item",
-      "activation": "do_refill",
-      "d/int/amount": "<< amount - 1 >>",
-      "d/int/damage": "<<amount>>",
-      "d/string/item": "minecraft:bucket",
-      "d/tag/tag": {},
+      "type": "spells_and_shields:consume_item",
+      "activation": "refill_stack",
       "ts/targets": "item"
+    },
+    {
+      "type": "spells_and_shields:give_item",
+      "activation": "refill_stack",
+      "d/int/damage": -1,
+      "d/string/item": "minecraft:water_bucket",
+      "ts/targets": "player"
     },
     {
       "type": "spells_and_shields:play_sound",

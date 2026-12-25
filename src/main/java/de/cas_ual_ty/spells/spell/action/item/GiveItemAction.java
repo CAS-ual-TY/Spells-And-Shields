@@ -17,6 +17,7 @@ import de.cas_ual_ty.spells.spell.variable.DynamicCtxVar;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 
@@ -119,7 +120,19 @@ public class GiveItemAction extends AffectTypeAction<PlayerTarget>
             
             tag.getValue(ctx).ifPresent(t -> itemStack.set(DataComponents.CUSTOM_DATA, CustomData.of(t)));
             
-            playerTarget.getPlayer().getInventory().add(itemStack);
+            Player player = playerTarget.getPlayer();
+            
+            // one legal stack at a time, whatever does not fit into the inventory is dropped
+            while(!itemStack.isEmpty())
+            {
+                ItemStack part = itemStack.split(itemStack.getMaxStackSize());
+                player.getInventory().add(part);
+                
+                if(!part.isEmpty())
+                {
+                    player.drop(part, false);
+                }
+            }
         });
     }
     

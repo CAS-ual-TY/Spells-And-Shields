@@ -1529,7 +1529,8 @@
         "spell:spells_and_shields:blast_smelt",
         "spell:spells_and_shields:blow_arrow",
         "spell:spells_and_shields:spit_metal",
-        "spell:spells_and_shields:summon_animal"
+        "spell:spells_and_shields:summon_animal",
+        "spell:spells_and_shields:water_whip"
       ]
     },
     "spells_and_shields:copy_targets": {
@@ -5856,9 +5857,9 @@
       "class": "OverrideItemAction",
       "example": {
         "type": "spells_and_shields:override_item",
-        "activation": "do_refill",
+        "activation": "refill_single",
         "d/int/amount": 1,
-        "d/int/damage": "<<amount>>",
+        "d/int/damage": -1,
         "d/string/item": "minecraft:water_bucket",
         "d/tag/tag": {},
         "t/target": "item"

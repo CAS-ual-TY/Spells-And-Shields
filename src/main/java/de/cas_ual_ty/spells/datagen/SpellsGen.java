@@ -1397,8 +1397,12 @@ public class SpellsGen
                 .addAction(ActivateAction.make("refill_offhand", "do_refill"))
                 .addAction(ItemEqualsAction.make("do_refill", "item", new ItemStack(Items.BUCKET), TRUE, ONE, INT.immediate(-1)))
                 .addAction(GetItemAttributesAction.make("do_refill", "item", "item", "amount", "item_damage", "item_tag"))
-                .addAction(OverrideItemAction.make("do_refill", "item", ONE, INT.reference("amount"), TAG.immediate(new CompoundTag()), SpellsUtil.objectToString(Items.WATER_BUCKET, BuiltInRegistries.ITEM)))
-                .addAction(GiveItemAction.make("do_refill", "item", INT.compile(" amount - 1 "), INT.reference("amount"), TAG.immediate(new CompoundTag()), SpellsUtil.objectToString(Items.BUCKET, BuiltInRegistries.ITEM)))
+                // like filling a bucket by hand: a single bucket is replaced, from a stack only one is used up and the water bucket goes to the inventory
+                .addAction(BooleanActivationAction.make("do_refill", "refill_single", BOOLEAN.compile(" amount == 1 "), TRUE, FALSE))
+                .addAction(BooleanActivationAction.make("do_refill", "refill_stack", BOOLEAN.compile(" amount > 1 "), TRUE, FALSE))
+                .addAction(OverrideItemAction.make("refill_single", "item", ONE, INT.immediate(-1), TAG.immediate(new CompoundTag()), SpellsUtil.objectToString(Items.WATER_BUCKET, BuiltInRegistries.ITEM)))
+                .addAction(ConsumeItemAction.make("refill_stack", "item", ONE))
+                .addAction(GiveItemAction.make("refill_stack", "player", ONE, INT.immediate(-1), null, SpellsUtil.objectToString(Items.WATER_BUCKET, BuiltInRegistries.ITEM)))
                 .addAction(PlaySoundAction.make("do_refill", "player", SoundEvents.BUCKET_FILL, ONE_D, ONE_D))
                 .addAction(fxBurst("do_refill", "player", new String[] {"2673F2", "66BFFF"}, 10, 0.1, 1.2, 12, 0.04))
                 // unequip has no cast data: hand over the end animation
