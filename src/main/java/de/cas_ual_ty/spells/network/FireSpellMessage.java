@@ -27,7 +27,7 @@ public record FireSpellMessage(int spell) implements CustomPacketPayload
     {
         context.enqueueWork(() ->
         {
-            if(context.player() instanceof ServerPlayer player)
+            if(context.player() instanceof ServerPlayer player && player.isAlive() && !player.isSpectator())
             {
                 SpellHelper.fireSpellSlot(player, msg.spell());
             }
