@@ -306,6 +306,10 @@ public class SpellFunctionsGen
         actions.add(CopyTargetsAction.make("_hit", "_target", "entity_hit"));
         actions.add(BooleanActivationAction.make(ACTIVE_INTERNAL, "_no_pvp", BOOLEAN.compile(" !c_pvp "), TRUE, FALSE));
         actions.add(FilterPlayerTargetsAction.make("_no_pvp", "", "_target", TRUE));
+        // no team: _allow_friendly_fire stays unset, the formula yields nothing and _protect_allies stays off
+        actions.add(GetTeamAction.make(ACTIVE_INTERNAL, OWNER_INTERNAL, "", "", "_allow_friendly_fire", "", "", "", ""));
+        actions.add(BooleanActivationAction.make(ACTIVE_INTERNAL, "_protect_allies", BOOLEAN.compile(" !_allow_friendly_fire "), TRUE, FALSE));
+        actions.add(FilterAlliedTargetsAction.make("_protect_allies", "", "_target", TRUE, OWNER_INTERNAL));
         actions.add(GetTargetGroupSizeAction.make(ACTIVE_INTERNAL, "_target", "_target_count"));
         actions.add(BooleanActivationAction.make(ACTIVE_INTERNAL, "_fail", BOOLEAN.compile(" _target_count <= 0 "), TRUE, FALSE));
         actions.add(DeactivateAction.make("_fail", ACTIVE_INTERNAL));

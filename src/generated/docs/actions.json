@@ -2411,7 +2411,8 @@
       ],
       "used_by": [
         "function:spells_and_shields:filter_protected_targets",
-        "function:spells_and_shields:filter_team_targets"
+        "function:spells_and_shields:filter_team_targets",
+        "function:spells_and_shields:tutorial_strike_target"
       ]
     },
     "spells_and_shields:filter_enemy_targets": {
@@ -4152,7 +4153,8 @@
       ],
       "used_by": [
         "function:spells_and_shields:filter_protected_targets",
-        "function:spells_and_shields:filter_team_targets"
+        "function:spells_and_shields:filter_team_targets",
+        "function:spells_and_shields:tutorial_strike_target"
       ]
     },
     "spells_and_shields:get_team_players_targets": {

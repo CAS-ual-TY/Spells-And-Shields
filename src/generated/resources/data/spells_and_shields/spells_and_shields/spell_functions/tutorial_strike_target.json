@@ -50,6 +50,24 @@
       "ts/source": "_target"
     },
     {
+      "type": "spells_and_shields:get_team",
+      "activation": "_active",
+      "t/source": "_owner",
+      "var/allow_friendly_fire": "_allow_friendly_fire"
+    },
+    {
+      "type": "spells_and_shields:boolean_activation",
+      "a/to_activate": "_protect_allies",
+      "activation": "_active",
+      "d/boolean/input": "<< !_allow_friendly_fire >>"
+    },
+    {
+      "type": "spells_and_shields:filter_allied_targets",
+      "activation": "_protect_allies",
+      "t/reference": "_owner",
+      "ts/source": "_target"
+    },
+    {
       "type": "spells_and_shields:get_target_group_size",
       "activation": "_active",
       "td/source": "_target",
