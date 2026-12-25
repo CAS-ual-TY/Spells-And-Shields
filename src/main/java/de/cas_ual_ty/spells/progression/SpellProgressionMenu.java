@@ -58,7 +58,8 @@ public class SpellProgressionMenu extends AbstractContainerMenu
                     }
                     
                     spellTrees = ProgressionHelper.getStrippedSpellTrees(spellProgressionHolder, access);
-                    spellProgression = spellProgressionHolder.getProgression();
+                    // a copy: the packet may be encoded on the netty thread
+                    spellProgression = new HashMap<>(spellProgressionHolder.getProgression());
                     
                     PacketDistributor.sendToPlayer(player, new SpellProgressionSyncMessage(blockPos, spellTrees, spellProgression));
                 });

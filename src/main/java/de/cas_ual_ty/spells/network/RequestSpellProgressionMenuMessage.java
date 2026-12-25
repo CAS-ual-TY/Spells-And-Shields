@@ -55,7 +55,7 @@ public record RequestSpellProgressionMenuMessage(BlockPos pos) implements Custom
                     access.execute((level, blockPos) ->
                     {
                         List<SpellTree> availableSpellTrees = ProgressionHelper.getStrippedSpellTrees(spellProgressionHolder, access);
-                        HashMap<FullSpellNodeId, SpellStatus> progression = spellProgressionHolder.getProgression();
+                        HashMap<FullSpellNodeId, SpellStatus> progression = new HashMap<>(spellProgressionHolder.getProgression());
 
                         player.openMenu(new MenuProvider()
                         {
