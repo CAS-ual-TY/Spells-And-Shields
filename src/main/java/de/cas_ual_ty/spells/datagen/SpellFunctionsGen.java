@@ -18,6 +18,7 @@ import de.cas_ual_ty.spells.spell.action.item.MainhandItemTargetAction;
 import de.cas_ual_ty.spells.spell.action.item.OffhandItemTargetAction;
 import de.cas_ual_ty.spells.spell.action.item.OverrideItemAction;
 import de.cas_ual_ty.spells.spell.action.level.GetBlockAction;
+import de.cas_ual_ty.spells.spell.action.level.GetBlockAttributesAction;
 import de.cas_ual_ty.spells.spell.action.level.OffsetBlockAction;
 import de.cas_ual_ty.spells.spell.action.target.ClearTargetsAction;
 import de.cas_ual_ty.spells.spell.action.target.CopyTargetsAction;
@@ -799,10 +800,10 @@ public class SpellFunctionsGen
         actions.add(OffsetBlockAction.make(ACTIVE_INTERNAL, below, feet, VEC3.immediate(up)));
         actions.add(OffsetBlockAction.make(ACTIVE_INTERNAL, feet, head, VEC3.immediate(up)));
         actions.add(LabelAction.make(ACTIVE_INTERNAL, "inner_loop"));
-        actions.add(GetBlockAction.make(ACTIVE_INTERNAL, below, "", "", "_below_is_air"));
+        actions.add(GetBlockAttributesAction.make(ACTIVE_INTERNAL, below, "", "", "_below_is_solid"));
         actions.add(GetBlockAction.make(ACTIVE_INTERNAL, feet, "", "", "_feet_is_air"));
         actions.add(GetBlockAction.make(ACTIVE_INTERNAL, head, "", "", "_head_is_air"));
-        actions.add(BooleanActivationAction.make(ACTIVE_INTERNAL, "_success", BOOLEAN.compile(" !_below_is_air && _feet_is_air && _head_is_air "), TRUE, TRUE));
+        actions.add(BooleanActivationAction.make(ACTIVE_INTERNAL, "_success", BOOLEAN.compile(" _below_is_solid && _feet_is_air && _head_is_air "), TRUE, TRUE));
         actions.add(DeactivateAction.make("_success", ACTIVE_INTERNAL));
         // not found yet: move the 3 checked blocks one up
         actions.add(ClearTargetsAction.make(ACTIVE_INTERNAL, below));

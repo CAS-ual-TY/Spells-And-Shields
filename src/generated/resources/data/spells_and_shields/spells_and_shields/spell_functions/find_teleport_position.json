@@ -114,10 +114,10 @@
       "label": "inner_loop"
     },
     {
-      "type": "spells_and_shields:get_block",
+      "type": "spells_and_shields:get_block_attributes",
       "activation": "_active",
       "t/target": "_below",
-      "var/is_air": "_below_is_air"
+      "var/has_collider": "_below_is_solid"
     },
     {
       "type": "spells_and_shields:get_block",
@@ -136,7 +136,7 @@
       "a/to_activate": "_success",
       "activation": "_active",
       "d/boolean/deactivate_if_false": true,
-      "d/boolean/input": "<< !_below_is_air && _feet_is_air && _head_is_air >>"
+      "d/boolean/input": "<< _below_is_solid && _feet_is_air && _head_is_air >>"
     },
     {
       "type": "spells_and_shields:deactivate",

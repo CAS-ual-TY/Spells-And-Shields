@@ -2909,7 +2909,8 @@
         }
       ],
       "used_by": [
-        "spell:spells_and_shields:evoker_fangs"
+        "spell:spells_and_shields:evoker_fangs",
+        "function:spells_and_shields:find_teleport_position"
       ]
     },
     "spells_and_shields:get_cooldown": {
