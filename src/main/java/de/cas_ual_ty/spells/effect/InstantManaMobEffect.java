@@ -28,24 +28,34 @@ public class InstantManaMobEffect extends MobEffect
         return duration >= 1;
     }
 
+    // everything that does not know about instant effects, eg. tipped arrows, /effect give, spells
+    @Override
+    public boolean applyEffectTick(LivingEntity entity, int level)
+    {
+        changeMana(entity, level, 1D);
+        return true;
+    }
+
+    // potions: drunk, thrown (weaker with distance), lingering
     @Override
     public void applyInstantenousEffect(@Nullable Entity directSource, @Nullable Entity indirectSource, LivingEntity entity, int level, double strength)
+    {
+        changeMana(entity, level, strength);
+    }
+
+    private void changeMana(LivingEntity entity, int level, double strength)
     {
         ManaHolder.getManaHolder(entity).ifPresent(manaHolder ->
         {
             if(this == BuiltInRegisters.INSTANT_MANA_EFFECT.get())
             {
-                int health = (int) (strength * (double) (4 << level) + 0.5D);
-                manaHolder.replenish(health);
+                int mana = (int) (strength * (double) (4 << level) + 0.5D);
+                manaHolder.replenish(mana);
             }
             else if(this == BuiltInRegisters.MANA_BOMB_EFFECT.get())
             {
-                int damage = (int) (strength * (double) (6 << level) + 0.5D);
-                manaHolder.burn(damage);
-            }
-            else
-            {
-                applyEffectTick(entity, level);
+                int mana = (int) (strength * (double) (6 << level) + 0.5D);
+                manaHolder.burn(mana);
             }
         });
     }
